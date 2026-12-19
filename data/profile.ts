@@ -1,7 +1,7 @@
 type Profile = {
   name: string;
   shortName: string;
-  location: string;
+  location?: string;
   introduction: string;
   biography: string[];
   about: string[];
@@ -13,15 +13,15 @@ type Profile = {
   interests: string[];
   portrait: { src: string; width: number; height: number };
   aboutImage: { src: string; alt: string };
-  github: string;
-  linkedin?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
   email?: string;
   resume?: string;
 };
 
 const shortName = "Rizky";
 const name = `${shortName} Ramadhan Alfarizi`;
-const location = "Indonesia";
+const country = "Indonesia";
 const education = {
   university: "Universitas Jambi",
   field: "Informatics",
@@ -31,9 +31,9 @@ const education = {
 export const profile: Profile = {
   name,
   shortName,
-  location,
+  location: `Jambi, ${country}`,
   education,
-  introduction: `${education.field} student / ${location}`,
+  introduction: `${education.field} student / ${country}`,
   biography: [
     `I'm an ${education.field} student at ${education.university} with an interest in software development, data, and technology.`,
     "I use this space to share my projects, experiences, and what I'm currently learning.",
@@ -51,5 +51,15 @@ export const profile: Profile = {
   ],
   portrait: { src: "/images/profile/portrait.webp", width: 728, height: 1296 },
   aboutImage: { src: "/images/profile/about.webp", alt: `Portrait of ${name}` },
-  github: "https://github.com/RizkyyRmdhnAlf",
+  githubUrl: "https://github.com/RizkyyRmdhnAlf",
 };
+
+const channels = [
+  { label: "GitHub", href: profile.githubUrl },
+  { label: "LinkedIn", href: profile.linkedinUrl },
+  { label: "Email", href: profile.email && `mailto:${profile.email}` },
+] as const;
+
+export const socialLinks = channels.flatMap(({ label, href }) =>
+  href ? [{ label, href }] : [],
+);

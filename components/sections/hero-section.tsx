@@ -3,14 +3,10 @@ import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ParallaxImage } from "@/components/motion/parallax-image";
 import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
-import { profile } from "@/data/profile";
+import { profile, socialLinks } from "@/data/profile";
 import { HeroActions } from "./hero-actions";
 
-const socialLinks = [
-  { label: "GitHub", href: profile.github, Icon: CodeXml },
-  { label: "LinkedIn", href: profile.linkedin, Icon: BriefcaseBusiness },
-  { label: "Email", href: profile.email && `mailto:${profile.email}`, Icon: Mail },
-];
+const icons = { GitHub: CodeXml, LinkedIn: BriefcaseBusiness, Email: Mail };
 
 export function HeroSection() {
   const [first, middle, last] = profile.name.split(" ");
@@ -37,16 +33,21 @@ export function HeroSection() {
             ))}
           </FadeIn>
           <HeroActions />
-          <StaggerReveal className="mt-4 flex flex-wrap gap-x-6" distance={6}>
-            {socialLinks.map(({ label, href, Icon }) => href && (
-              <li key={label}>
-                <a href={href} className="site-link inline-flex min-h-11 items-center gap-2 text-sm">
-                  <Icon size={16} aria-hidden="true" />
-                  {label}
-                </a>
-              </li>
-            ))}
-          </StaggerReveal>
+          {socialLinks.length > 0 && (
+            <StaggerReveal className="mt-4 flex flex-wrap gap-x-6" distance={6}>
+              {socialLinks.map(({ label, href }) => {
+                const Icon = icons[label];
+                return (
+                  <li key={label}>
+                    <a href={href} className="site-link inline-flex min-h-11 items-center gap-2 text-sm">
+                      <Icon size={16} aria-hidden="true" />
+                      {label}
+                    </a>
+                  </li>
+                );
+              })}
+            </StaggerReveal>
+          )}
         </div>
         <FadeIn duration={600} distance={12} className="w-full max-w-[28rem] md:justify-self-end">
           <figure>

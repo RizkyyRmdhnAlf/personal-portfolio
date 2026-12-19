@@ -119,11 +119,11 @@
 }
 
 @layer components {
-  :is(#work, #about, #experience):focus-visible {
+  :is(#work, #about, #experience, #contact):focus-visible {
     outline: none;
   }
 
-  :is(#work, #about, #experience):focus-visible h2 {
+  :is(#work, #about, #experience, #contact):focus-visible h2 {
     text-decoration: underline 2px var(--accent);
     text-underline-offset: 0.15em;
   }

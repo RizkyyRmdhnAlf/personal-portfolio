@@ -350,13 +350,9 @@ Acceptance criteria:
 - Header and footer follow the design system.
 - No horizontal overflow.
 
-#### Pending navigation destinations
+#### Homepage navigation
 
-Home links to `/`, Work to `/#work`, About to `/#about` and Experience to `/#experience`. Contact stays disabled until its destination is available.
-
-| Label | Planned route | Milestone |
-|---|---|---|
-| Contact | `/contact` | Phase 12 |
+The header and footer share Home, Work, About, Experience and Contact destinations in `data/navigation.ts`.
 
 The footer uses the verified GitHub profile. Other social links await confirmation.
 
@@ -525,14 +521,14 @@ Acceptance criteria:
 
 ### Phase 09 — Contact and Footer
 
-- [ ] Implement contact section.
+- [x] Implement contact section.
 - [ ] Add verified email address.
-- [ ] Add GitHub link.
+- [x] Add GitHub link.
 - [ ] Add LinkedIn link when available.
 - [ ] Add resume link when available.
-- [ ] Implement social interactions.
-- [ ] Implement back-to-top functionality.
-- [ ] Finalize footer.
+- [x] Implement social interactions.
+- [x] Implement back-to-top functionality.
+- [x] Finalize footer.
 
 Acceptance criteria:
 
@@ -540,6 +536,12 @@ Acceptance criteria:
 - No invented contact information.
 - No broken placeholder links.
 - No unnecessary backend dependency.
+
+#### Contact verification and pending destinations
+
+- The homepage ends with Contact and a single root-layout footer. Home targets `/#top` and Contact targets `/#contact`. The dedicated `/contact` page remains scheduled for Phase 12.
+- GitHub is the only confirmed public channel. Email, Say hello, LinkedIn and resume links remain hidden pending owner-approved information. Verify mailto behavior and the magnetic CTA once an email address is available.
+- Production Chrome checks covered nine widths from 320 to 1920px, both themes, reduced motion, mobile Contact navigation, all five header and footer destinations, keyboard focus, wordmark and back-to-top behavior. GitHub returned HTTP 200 and the expected profile name.
 
 ### Phase 10 — Project Archive
 
