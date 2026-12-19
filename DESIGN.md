@@ -676,3 +676,34 @@ It should impress through:
 Minimalist appearance.
 Rich interaction.
 Personal identity.
+
+
+## 25. Authentic Copywriting Rules
+
+- Use simple, natural English.
+- Prefer first-person writing.
+- Use the owner's real name as the main hero headline.
+- Avoid generic motivational slogans.
+- Avoid unnecessary marketing language.
+- Avoid excessive uppercase labels.
+- Avoid repetitive sentence patterns.
+- Avoid unnecessary em dashes.
+- Avoid exaggerated professional claims.
+- Use straightforward section titles.
+- Do not add decorative text without purpose.
+- Keep descriptions concise and specific.
+- Let actual projects and experiences demonstrate ability.
+
+Avoid phrases such as:
+
+- Building the future.
+- Crafting digital experiences.
+- Turning ideas into reality.
+- Where creativity meets technology.
+- Passion meets innovation.
+- Pushing boundaries.
+- Let's create something extraordinary.
+- Transforming ideas into impactful solutions.
+
+The website should sound like a real Informatics student,
+not a marketing agency or an AI-generated portfolio template.

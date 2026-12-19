@@ -306,22 +306,22 @@ Acceptance criteria:
 
 ### Phase 01 — Global Foundation
 
-- [ ] Inspect existing project structure.
-- [ ] Remove unnecessary starter content.
-- [ ] Configure semantic color tokens.
-- [ ] Configure light and dark themes.
-- [ ] Configure Manrope typography.
-- [ ] Configure Inter typography.
-- [ ] Configure IBM Plex Mono typography.
-- [ ] Configure global CSS.
-- [ ] Configure responsive spacing.
-- [ ] Configure base layout.
-- [ ] Configure ThemeProvider.
-- [ ] Implement Container component.
-- [ ] Implement Section component.
-- [ ] Implement utility functions.
-- [ ] Configure default metadata.
-- [ ] Validate TypeScript and production build.
+- [x] Inspect existing project structure.
+- [x] Remove unnecessary starter content.
+- [x] Configure semantic color tokens.
+- [x] Configure light and dark themes.
+- [x] Configure Manrope typography.
+- [x] Configure Inter typography.
+- [x] Configure IBM Plex Mono typography.
+- [x] Configure global CSS.
+- [x] Configure responsive spacing.
+- [x] Configure base layout.
+- [x] Configure ThemeProvider.
+- [x] Implement Container component.
+- [x] Implement Section component.
+- [x] Implement utility functions.
+- [x] Configure default metadata.
+- [x] Validate TypeScript and production build.
 
 Acceptance criteria:
 
@@ -333,15 +333,15 @@ Acceptance criteria:
 
 ### Phase 02 — Navigation and Layout
 
-- [ ] Implement personal wordmark.
-- [ ] Implement desktop navbar.
-- [ ] Implement active navigation indicator.
-- [ ] Implement mobile navigation.
-- [ ] Implement theme toggle.
-- [ ] Implement footer.
-- [ ] Implement keyboard navigation.
-- [ ] Implement visible focus states.
-- [ ] Validate responsive behavior.
+- [x] Implement personal wordmark.
+- [x] Implement desktop navbar.
+- [x] Implement active navigation indicator.
+- [x] Implement mobile navigation.
+- [x] Implement theme toggle.
+- [x] Implement footer.
+- [x] Implement keyboard navigation.
+- [x] Implement visible focus states.
+- [x] Validate responsive behavior.
 
 Acceptance criteria:
 
@@ -349,6 +349,19 @@ Acceptance criteria:
 - Mobile menu is accessible.
 - Header and footer follow the design system.
 - No horizontal overflow.
+
+#### Pending navigation destinations
+
+Home links to `/`. The other labels stay disabled on desktop and mobile until their routes exist. Enable each link in `components/layout/navbar.tsx` when its page is available.
+
+| Label | Planned route | Milestone |
+|---|---|---|
+| Work | `/projects` | Phase 10 |
+| About | `/about` | Phase 12 |
+| Experience | `/experience` | Phase 12 |
+| Contact | `/contact` | Phase 12 |
+
+The footer uses the verified GitHub profile. Other social links await confirmation.
 
 ### Phase 03 — Animation Engine
 

@@ -1,26 +1,198 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f7f2;
+  --foreground: #181818;
+  --accent: #355e3b;
+  --muted-foreground: #737373;
+  --border: #deded6;
+  --surface: #efefe8;
+  --accent-hover: #294a2e;
+
+  --gutter: 1.25rem;
+  --section-space: 3rem;
+  --columns: 4;
+}
+
+:root[data-theme="dark"] {
+  --background: #121512;
+  --foreground: #edefe8;
+  --accent: #a3c9a8;
+  --muted-foreground: #a0a59d;
+  --border: #30362f;
+  --surface: #1b201b;
+  --accent-hover: #b8d9bc;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+    --section-space: 4rem;
+    --columns: 8;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 4rem;
+    --section-space: clamp(6rem, 8vw, 8rem);
+    --columns: 12;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-accent-hover: var(--accent-hover);
+  --font-display: var(--font-manrope), sans-serif;
+  --font-sans: var(--font-inter), sans-serif;
+  --font-mono: var(--font-plex-mono), monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --spacing: 0.25rem;
+  --text-display: clamp(3rem, 7vw, 6rem);
+  --text-display--line-height: 1.04;
+  --text-body-lg: clamp(1.125rem, 1rem + 0.3vw, 1.25rem);
+  --text-meta: clamp(0.6875rem, 0.625rem + 0.15vw, 0.75rem);
+}
+
+@layer base {
+  body {
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), sans-serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-manrope), sans-serif;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    letter-spacing: -0.05em;
+  }
+
+  h2 {
+    font-size: clamp(2.25rem, 4vw, 3rem);
+  }
+
+  h3 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  h4 {
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+  }
+
+  p {
+    max-width: 70ch;
+  }
+
+  small {
+    font-size: 0.875rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body {
+      transition: background-color 150ms ease, color 150ms ease;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  html:has(.mobile-menu[open]) {
+    overflow: hidden;
+  }
+
+  .mobile-menu::backdrop {
+    background: transparent;
+  }
+
+  .site-link:is(:hover, :focus-visible) {
+    color: var(--accent-hover);
+  }
+
+  .nav-link {
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0.3rem;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .nav-link:is([aria-current], :hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-link {
+      transition: color 150ms ease;
+    }
+
+    .nav-link::after {
+      transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mobile-menu {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+      transition:
+        opacity 200ms ease,
+        transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 250ms allow-discrete,
+        overlay 250ms allow-discrete;
+    }
+
+    .mobile-menu[open] {
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      .mobile-menu[open] {
+        opacity: 0;
+        transform: translateY(-0.75rem);
+      }
+
+      .nav-link[aria-current]::after {
+        transform: scaleX(0);
+      }
+    }
+  }
+
+  .layout-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .text-meta {
+    font-family: var(--font-plex-mono), monospace;
+    line-height: 1.5;
+  }
 }
