@@ -391,28 +391,31 @@ Acceptance criteria:
 
 #### Phase 03 verification and deferrals
 
-- The temporary foundation preview at `/` demonstrates the motion components. Remove the preview when the homepage replaces it.
+- Phase 04 replaced the temporary motion preview at `/` with the hero.
 - Production Chrome checks covered pointer interpolation, hover expansion, exit fading, magnetic movement, reveal timing, parallax, keyboard navigation, both themes, and reduced motion. The cursor stopped updating at rest. Touch testing used Chrome emulation. Physical devices and other browsers remain untested.
 - Page transitions are deferred. Next.js 16.5.3 supports React view transitions, but only one portfolio route exists. Revisit in Phase 12 with real routes to verify focus, scroll restoration, browser history, and reduced motion.
 
 ### Phase 04 — Hero Section
 
-- [ ] Create editorial hero layout.
-- [ ] Add personal introduction.
-- [ ] Add display headline.
-- [ ] Add concise biography.
-- [ ] Add primary CTA.
-- [ ] Add secondary CTA.
-- [ ] Add portrait area.
-- [ ] Implement text reveal.
-- [ ] Implement subtle image motion.
-- [ ] Implement magnetic CTA.
-- [ ] Validate mobile composition.
+- [x] Create editorial hero layout.
+- [x] Add personal introduction.
+- [x] Add display headline.
+- [x] Add concise biography.
+- [x] Add primary CTA.
+- [x] Add secondary CTA.
+- [x] Add portrait area.
+- [x] Implement text reveal.
+- [x] Implement subtle image motion.
+- [x] Implement magnetic CTA.
+- [x] Validate mobile composition.
 
-Suggested headline:
+#### Hero content and pending destinations
 
-Building things.
-Learning always.
+- The headline is “Rizky Ramadhan Alfarizi.” The 3:4 frame uses the supplied portrait at `public/images/portrait.webp`.
+- “View projects” opens the verified GitHub repositories list until `/projects` exists in Phase 10.
+- “About me” expands a short profile in the hero until `/about` exists in Phase 12.
+- Only GitHub is verified. LinkedIn, email and a resume remain optional.
+- Production Chrome checks covered widths from 320 to 1920px, both themes, image loading, keyboard controls, reduced motion, cursor effects, magnetic movement and touch emulation.
 
 Acceptance criteria:
 
