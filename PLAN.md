@@ -352,11 +352,10 @@ Acceptance criteria:
 
 #### Pending navigation destinations
 
-Home links to `/` and Work links to `/#work`. The remaining labels stay disabled on desktop and mobile until their routes exist. Enable each link in `components/layout/navbar.tsx` when its page is available.
+Home links to `/`, Work to `/#work` and About to `/#about`. The remaining labels stay disabled on desktop and mobile until their routes exist. Enable each link in `components/layout/navbar.tsx` when its page is available.
 
 | Label | Planned route | Milestone |
 |---|---|---|
-| About | `/about` | Phase 12 |
 | Experience | `/experience` | Phase 12 |
 | Contact | `/contact` | Phase 12 |
 
@@ -412,7 +411,7 @@ Acceptance criteria:
 
 - The headline is “Rizky Ramadhan Alfarizi.” The 3:4 frame uses the supplied portrait at `public/images/profile/portrait.webp`.
 - “View projects” links to the Selected Work section added in Phase 05.
-- “About me” expands a short profile in the hero until `/about` exists in Phase 12.
+- “About me” links to the About section added in Phase 06.
 - Only GitHub is verified. LinkedIn, email and a resume remain optional.
 - Production Chrome checks covered widths from 320 to 1920px, both themes, image loading, keyboard controls, reduced motion, cursor effects, magnetic movement and touch emulation.
 
@@ -458,19 +457,25 @@ Acceptance criteria:
 
 ### Phase 06 — About Section
 
-- [ ] Create personal profile content.
-- [ ] Implement editorial about layout.
-- [ ] Present educational background.
-- [ ] Present technical interests.
-- [ ] Present learning journey.
+- [x] Create personal profile content.
+- [x] Implement editorial about layout.
+- [x] Present educational background.
+- [x] Present technical interests.
+- [x] Present learning journey.
 - [ ] Add link to full About page.
-- [ ] Validate responsive layout.
+- [x] Validate responsive layout.
 
 Acceptance criteria:
 
 - Writing feels personal and natural.
 - No generic marketing claims.
 - Content reflects actual experience.
+
+#### About section verification and pending items
+
+- Both About navigation and the hero’s About me link now focus the homepage section at `/#about`. Add a More about me link only after Phase 12 provides `/about`.
+- The separate photograph at `public/images/profile/about.webp` is missing. The section uses initials until an authentic photo is available. Check the alt text, crop and parallax when adding the photo.
+- Production Chrome checks covered nine widths from 320 to 1920px, both themes, keyboard and emulated touch navigation, reduced motion and the photo fallback. No request was made for the missing photo.
 
 ### Phase 07 — Experience Section
 

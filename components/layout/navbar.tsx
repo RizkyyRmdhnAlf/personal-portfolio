@@ -10,7 +10,7 @@ import { Wordmark } from "./wordmark";
 const destinations: { label: string; href?: string }[] = [
   { label: "Home", href: "/" },
   { label: "Work", href: "/#work" },
-  { label: "About" },
+  { label: "About", href: "/#about" },
   { label: "Experience" },
   { label: "Contact" },
 ];

@@ -119,11 +119,11 @@
 }
 
 @layer components {
-  #work:focus-visible {
+  :is(#work, #about):focus-visible {
     outline: none;
   }
 
-  #work:focus-visible h2 {
+  :is(#work, #about):focus-visible h2 {
     text-decoration: underline 2px var(--accent);
     text-underline-offset: 0.15em;
   }

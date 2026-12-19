@@ -36,7 +36,7 @@ export function HeroSection() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </FadeIn>
-          <HeroActions projectsUrl="#work" about={profile.about} />
+          <HeroActions />
           <StaggerReveal className="mt-4 flex flex-wrap gap-x-6" distance={6}>
             {socialLinks.map(({ label, href, Icon }) => href && (
               <li key={label}>

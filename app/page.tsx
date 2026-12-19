@@ -1,3 +1,4 @@
+import { AboutSection } from "@/components/sections/about-section";
 import { HeroSection } from "@/components/sections/hero-section";
 import { SelectedWorkSection } from "@/components/sections/selected-work-section";
 
@@ -6,6 +7,7 @@ export default function Home() {
     <main>
       <HeroSection />
       <SelectedWorkSection />
+      <AboutSection />
     </main>
   );
 }
