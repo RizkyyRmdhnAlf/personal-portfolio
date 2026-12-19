@@ -1,0 +1,804 @@
+
+# RIZKY — Portfolio Development Plan
+
+## 1. Project Overview
+
+Project: Rizky Personal Portfolio
+Owner: Rizky Ramadhan Alfarizi
+
+Design direction:
+Modern Editorial Minimalism × Creative Developer Portfolio
+
+Design philosophy:
+Minimalist appearance, rich interaction.
+
+Primary objectives:
+
+- Build a professional personal portfolio.
+- Showcase authentic projects and technical experience.
+- Present academic and organizational experience.
+- Establish a distinctive personal identity.
+- Deliver meaningful interactive experiences.
+- Avoid generic AI-generated website aesthetics.
+- Maintain accessibility, performance, and scalability.
+
+## 2. Source of Truth
+
+Before implementation, always read:
+
+1. AGENTS.md
+2. DESIGN.md
+3. PLAN.md
+
+Follow the installed Next.js documentation.
+
+AGENTS.md defines development rules.
+DESIGN.md defines visual and interaction requirements.
+PLAN.md defines implementation milestones.
+
+Do not implement unrelated milestones without approval.
+
+## 3. Technology Stack
+
+Core:
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- React
+
+Interaction:
+
+- Motion for React
+- CSS animations
+- CSS custom properties
+- requestAnimationFrame
+
+Utilities:
+
+- Lucide React
+- next-themes
+- clsx
+- tailwind-merge
+
+Optional:
+
+- GSAP
+- Lenis
+- MDX
+
+Only introduce optional dependencies when necessary.
+
+Package manager: npm
+
+Deployment target: Vercel, subject to owner approval.
+
+## 4. Architecture
+
+Use a component-based architecture.
+
+Prefer Server Components by default.
+
+Use Client Components for:
+
+- Theme switching
+- Interactive navigation
+- Cursor effects
+- Magnetic interactions
+- Motion components
+- Browser-dependent functionality
+
+Separate:
+
+- Content
+- Presentation
+- Animation
+- Business logic
+- Configuration
+
+Do not introduce a database or backend service unless a feature requires it.
+
+## 5. Target Directory Structure
+
+public/
+  images/
+    profile/
+    projects/
+    experience/
+  documents/
+  icons/
+
+src/
+  app/
+    about/
+    projects/
+      [slug]/
+    experience/
+    contact/
+    globals.css
+    layout.tsx
+    page.tsx
+    not-found.tsx
+    sitemap.ts
+    robots.ts
+
+  components/
+    layout/
+    sections/
+    ui/
+    motion/
+    providers/
+
+  data/
+    profile.ts
+    projects.ts
+    experience.ts
+    technologies.ts
+
+  hooks/
+  lib/
+  types/
+
+Create directories and files incrementally.
+
+Adapt this structure to the actual initialized project.
+
+## 6. Route Architecture
+
+| Route | Purpose |
+|---|---|
+| / | Homepage |
+| /about | Personal profile |
+| /projects | Project archive |
+| /projects/[slug] | Project case study |
+| /experience | Academic and organizational experience |
+| /contact | Contact information |
+
+Optional future routes:
+
+- /notes
+- /notes/[slug]
+- /playground
+
+Do not implement optional routes during the initial release.
+
+## 7. Component Architecture
+
+### Layout Components
+
+- Navbar
+- MobileNavigation
+- Footer
+- Container
+- Section
+- SectionHeading
+- ThemeToggle
+- BackToTop
+
+### UI Components
+
+- Button
+- TextLink
+- ProjectPreview
+- ProjectRow
+- ImageFrame
+- SocialLink
+- Divider
+- TechnologyGroup
+- ExperienceItem
+
+### Motion Components
+
+- CursorSpotlight
+- CursorFollower
+- Magnetic
+- TextReveal
+- FadeIn
+- StaggerReveal
+- ParallaxImage
+- PageTransition
+
+### Providers
+
+- ThemeProvider
+
+Add additional providers only when necessary.
+
+### Homepage Sections
+
+- HeroSection
+- SelectedWorkSection
+- AboutSection
+- ExperienceSection
+- TechnologySection
+- ContactSection
+
+Component names may be adjusted to follow existing project conventions.
+
+## 8. Content Architecture
+
+Store structured content separately from UI components.
+
+### Profile Data
+
+- Full name
+- Short name
+- Biography
+- Education
+- Location
+- Technical interests
+- Social links
+- Resume information
+
+### Project Data
+
+Each project should support:
+
+- id
+- slug
+- title
+- description
+- category
+- year
+- technologies
+- cover image
+- gallery
+- background
+- objectives
+- personal contribution
+- development process
+- challenges
+- solutions
+- results
+- lessons learned
+- repository URL
+- demo URL
+- featured status
+
+Optional information must remain optional.
+
+Never fabricate missing information.
+
+### Featured Projects
+
+1. EduConnect
+2. Smart Parking QRIS
+3. IoT Automatic Door Lock
+4. Jambi Workforce Dashboard
+5. OCR KPU Jambi
+
+EduConnect is the primary featured project.
+
+### Experience Data
+
+Include confirmed academic and organizational experience.
+
+Initial content:
+
+- Informatics student at Universitas Jambi
+- HMIF leadership experience
+- Head of PSDA Division
+- Academic project collaboration
+
+Verify dates and responsibilities before publishing.
+
+## 9. Development Milestones
+
+### Phase 00 — Project Initialization
+
+- [x] Create GitHub repository.
+- [x] Initialize Next.js project.
+- [x] Configure Git repository.
+- [x] Push initial commit.
+- [x] Create development branch.
+- [x] Define AGENTS.md.
+- [ ] Define DESIGN.md.
+- [ ] Define PLAN.md.
+- [ ] Verify installed dependencies.
+- [ ] Verify local development server.
+
+Acceptance criteria:
+
+- Project runs locally.
+- Git remote is configured.
+- Development guidelines are available.
+- Required dependencies are installed.
+
+### Phase 01 — Global Foundation
+
+- [ ] Inspect existing project structure.
+- [ ] Remove unnecessary starter content.
+- [ ] Configure semantic color tokens.
+- [ ] Configure light and dark themes.
+- [ ] Configure Manrope typography.
+- [ ] Configure Inter typography.
+- [ ] Configure IBM Plex Mono typography.
+- [ ] Configure global CSS.
+- [ ] Configure responsive spacing.
+- [ ] Configure base layout.
+- [ ] Configure ThemeProvider.
+- [ ] Implement Container component.
+- [ ] Implement Section component.
+- [ ] Implement utility functions.
+- [ ] Configure default metadata.
+- [ ] Validate TypeScript and production build.
+
+Acceptance criteria:
+
+- Global design tokens follow DESIGN.md.
+- Theme switching works correctly.
+- Fonts are configured consistently.
+- No unnecessary starter UI remains.
+- Production build succeeds.
+
+### Phase 02 — Navigation and Layout
+
+- [ ] Implement personal wordmark.
+- [ ] Implement desktop navbar.
+- [ ] Implement active navigation indicator.
+- [ ] Implement mobile navigation.
+- [ ] Implement theme toggle.
+- [ ] Implement footer.
+- [ ] Implement keyboard navigation.
+- [ ] Implement visible focus states.
+- [ ] Validate responsive behavior.
+
+Acceptance criteria:
+
+- Navigation works on all screen sizes.
+- Mobile menu is accessible.
+- Header and footer follow the design system.
+- No horizontal overflow.
+
+### Phase 03 — Animation Engine
+
+- [ ] Implement reduced-motion detection.
+- [ ] Implement fine-pointer detection.
+- [ ] Implement CursorSpotlight.
+- [ ] Implement CursorFollower.
+- [ ] Implement Magnetic component.
+- [ ] Implement TextReveal component.
+- [ ] Implement FadeIn component.
+- [ ] Implement StaggerReveal component.
+- [ ] Implement ParallaxImage component.
+- [ ] Evaluate page transition approach.
+- [ ] Validate animation performance.
+- [ ] Validate touch-device behavior.
+
+Acceptance criteria:
+
+- Cursor spotlight follows desktop pointer.
+- Cursor effects are subtle.
+- Native cursor remains functional.
+- No React state update on every pointer movement.
+- Decorative layers do not intercept interactions.
+- Cursor effects are disabled on touch devices.
+- Reduced-motion preferences are respected.
+- Content remains usable without animation.
+
+### Phase 04 — Hero Section
+
+- [ ] Create editorial hero layout.
+- [ ] Add personal introduction.
+- [ ] Add display headline.
+- [ ] Add concise biography.
+- [ ] Add primary CTA.
+- [ ] Add secondary CTA.
+- [ ] Add portrait area.
+- [ ] Implement text reveal.
+- [ ] Implement subtle image motion.
+- [ ] Implement magnetic CTA.
+- [ ] Validate mobile composition.
+
+Suggested headline:
+
+Building things.
+Learning always.
+
+Acceptance criteria:
+
+- Hero establishes a clear personal identity.
+- Typography is the main visual element.
+- Layout feels editorial rather than template-based.
+- No typing animation.
+- No fabricated availability status.
+- Authentic portrait used when available.
+
+### Phase 05 — Selected Work
+
+- [ ] Define project types.
+- [ ] Create project data source.
+- [ ] Implement featured project layout.
+- [ ] Implement project preview component.
+- [ ] Implement compact project rows.
+- [ ] Add EduConnect as primary project.
+- [ ] Add Smart Parking QRIS.
+- [ ] Add IoT Automatic Door Lock.
+- [ ] Add Jambi Workforce Dashboard.
+- [ ] Add OCR KPU Jambi.
+- [ ] Implement image hover interactions.
+- [ ] Add project archive navigation.
+
+Acceptance criteria:
+
+- Projects have clear visual hierarchy.
+- Layout does not use repetitive generic cards.
+- All project links work.
+- Project information is authentic.
+- Missing assets are clearly identified.
+
+### Phase 06 — About Section
+
+- [ ] Create personal profile content.
+- [ ] Implement editorial about layout.
+- [ ] Present educational background.
+- [ ] Present technical interests.
+- [ ] Present learning journey.
+- [ ] Add link to full About page.
+- [ ] Validate responsive layout.
+
+Acceptance criteria:
+
+- Writing feels personal and natural.
+- No generic marketing claims.
+- Content reflects actual experience.
+
+### Phase 07 — Experience Section
+
+- [ ] Define experience data.
+- [ ] Implement experience timeline.
+- [ ] Add academic experience.
+- [ ] Add organizational experience.
+- [ ] Add leadership responsibilities.
+- [ ] Add team collaboration experience.
+- [ ] Add experience page navigation.
+
+Acceptance criteria:
+
+- Experience is presented clearly.
+- Responsibilities are authentic.
+- No fabricated employment history.
+- Dates are verified before publication.
+
+### Phase 08 — Technology Section
+
+- [ ] Define technology categories.
+- [ ] Add frontend technologies.
+- [ ] Add backend technologies.
+- [ ] Add database technologies.
+- [ ] Add development tools.
+- [ ] Add data and cloud technologies.
+- [ ] Add IoT technologies.
+- [ ] Implement editorial technology layout.
+
+Acceptance criteria:
+
+- Only actual technologies are displayed.
+- No skill percentage progress bars.
+- No excessive badges or icon grids.
+
+### Phase 09 — Contact and Footer
+
+- [ ] Implement contact section.
+- [ ] Add verified email address.
+- [ ] Add GitHub link.
+- [ ] Add LinkedIn link when available.
+- [ ] Add resume link when available.
+- [ ] Implement social interactions.
+- [ ] Implement back-to-top functionality.
+- [ ] Finalize footer.
+
+Acceptance criteria:
+
+- Contact links are functional.
+- No invented contact information.
+- No broken placeholder links.
+- No unnecessary backend dependency.
+
+### Phase 10 — Project Archive
+
+- [ ] Create /projects route.
+- [ ] Display complete project collection.
+- [ ] Implement editorial project listing.
+- [ ] Add categories where useful.
+- [ ] Implement responsive project layouts.
+- [ ] Add route metadata.
+
+Acceptance criteria:
+
+- All available projects can be explored.
+- Navigation is clear.
+- Layout follows DESIGN.md.
+
+### Phase 11 — Project Case Studies
+
+- [ ] Create dynamic project route.
+- [ ] Implement project slug lookup.
+- [ ] Handle invalid project slugs.
+- [ ] Implement project overview.
+- [ ] Implement project hero image.
+- [ ] Implement background and objectives.
+- [ ] Implement personal contribution section.
+- [ ] Implement technology stack.
+- [ ] Implement development process.
+- [ ] Implement challenges and solutions.
+- [ ] Implement results and lessons learned.
+- [ ] Implement repository and demo links.
+- [ ] Implement next project navigation.
+- [ ] Configure dynamic metadata.
+
+Acceptance criteria:
+
+- Each project has a dedicated detail page.
+- Individual contributions are clearly explained.
+- Team contributions are distinguished.
+- Project results are not fabricated.
+- Missing optional content does not break the page.
+
+### Phase 12 — Supporting Pages
+
+- [ ] Implement About page.
+- [ ] Implement Experience page.
+- [ ] Implement Contact page.
+- [ ] Implement custom 404 page.
+- [ ] Configure page metadata.
+- [ ] Validate internal navigation.
+- [ ] Evaluate lightweight page transitions.
+
+Acceptance criteria:
+
+- All required routes work.
+- Pages share a consistent design identity.
+- Navigation remains accessible.
+
+### Phase 13 — Asset and Content Finalization
+
+- [ ] Collect authentic personal portraits.
+- [ ] Collect EduConnect screenshots.
+- [ ] Collect Smart Parking screenshots.
+- [ ] Collect IoT project photographs.
+- [ ] Collect Tableau dashboard screenshots.
+- [ ] Collect OCR project documentation.
+- [ ] Collect relevant organization photographs.
+- [ ] Verify project repository links.
+- [ ] Verify social links.
+- [ ] Prepare resume document.
+- [ ] Optimize image assets.
+- [ ] Remove temporary placeholders.
+
+Acceptance criteria:
+
+- No fake project screenshots.
+- No AI-generated personal portraits.
+- No broken image paths.
+- No unverified personal claims.
+- No temporary content in production.
+
+### Phase 14 — Responsive and Accessibility Audit
+
+Test screen widths:
+
+- 320px
+- 375px
+- 390px
+- 768px
+- 1024px
+- 1280px
+- 1440px
+- 1920px
+
+Tasks:
+
+- [ ] Test mobile navigation.
+- [ ] Test typography scaling.
+- [ ] Test layout overflow.
+- [ ] Test keyboard navigation.
+- [ ] Test focus indicators.
+- [ ] Test theme contrast.
+- [ ] Test reduced-motion mode.
+- [ ] Test touch interactions.
+- [ ] Test image alternative text.
+- [ ] Test semantic heading structure.
+- [ ] Test light and dark themes.
+
+Acceptance criteria:
+
+- Website works across supported screen sizes.
+- No horizontal overflow.
+- Content remains accessible without hover.
+- No critical accessibility issues.
+
+### Phase 15 — SEO and Performance
+
+- [ ] Configure page titles.
+- [ ] Configure meta descriptions.
+- [ ] Configure Open Graph metadata.
+- [ ] Configure social preview image.
+- [ ] Configure favicon.
+- [ ] Configure sitemap.
+- [ ] Configure robots.txt.
+- [ ] Optimize fonts.
+- [ ] Optimize images.
+- [ ] Review client-side JavaScript.
+- [ ] Review animation performance.
+- [ ] Run Lighthouse audit.
+- [ ] Fix identified performance issues.
+
+Performance targets:
+
+- LCP <= 2.5 seconds.
+- CLS <= 0.1.
+- INP <= 200 milliseconds.
+
+Treat these as measurable targets, not guaranteed results.
+
+### Phase 16 — Final Testing
+
+- [ ] Run ESLint.
+- [ ] Run TypeScript validation.
+- [ ] Run production build.
+- [ ] Test all internal links.
+- [ ] Test external links.
+- [ ] Test all project routes.
+- [ ] Test invalid routes.
+- [ ] Test theme persistence.
+- [ ] Test desktop animations.
+- [ ] Test mobile interactions.
+- [ ] Review anti-AI slop checklist.
+- [ ] Review final content accuracy.
+- [ ] Review production readiness.
+
+### Phase 17 — Deployment
+
+- [ ] Review development branch.
+- [ ] Resolve remaining issues.
+- [ ] Obtain owner approval.
+- [ ] Merge development into main.
+- [ ] Connect repository to deployment provider.
+- [ ] Configure production settings.
+- [ ] Deploy production website.
+- [ ] Verify production URL.
+- [ ] Verify metadata and sitemap.
+- [ ] Perform production smoke test.
+- [ ] Configure custom domain if available.
+
+Do not deploy without explicit owner approval.
+
+## 10. Git Workflow
+
+Branches:
+
+- main
+- development
+- feature/*
+- fix/*
+
+Suggested feature branches:
+
+- feature/global-foundation
+- feature/navigation
+- feature/animation-engine
+- feature/hero-section
+- feature/selected-work
+- feature/about-section
+- feature/experience-section
+- feature/technology-section
+- feature/contact-section
+- feature/project-archive
+- feature/project-details
+- feature/supporting-pages
+- feature/seo-performance
+
+Commit conventions:
+
+- feat:
+- fix:
+- docs:
+- style:
+- refactor:
+- chore:
+- perf:
+
+Do not commit or push without explicit approval.
+
+## 11. Validation Commands
+
+Use commands supported by the actual package.json.
+
+Development:
+
+npm run dev
+
+Lint:
+
+npm run lint
+
+TypeScript:
+
+npx tsc --noEmit
+
+Production build:
+
+npm run build
+
+Production preview:
+
+npm run start
+
+Do not claim validation passed unless the commands were actually executed successfully.
+
+## 12. Task Execution Protocol
+
+For every development task:
+
+1. Read AGENTS.md.
+2. Read DESIGN.md.
+3. Read PLAN.md.
+4. Inspect relevant existing files.
+5. Review installed framework documentation.
+6. Identify the current milestone.
+7. Implement only the requested milestone.
+8. Run relevant validation.
+9. Review visual consistency.
+10. Update completed checklist items.
+11. Report changes and remaining issues.
+12. Wait for approval before starting the next milestone.
+
+## 13. Progress Reporting
+
+After each milestone, report:
+
+- Milestone completed.
+- Files created.
+- Files modified.
+- Features implemented.
+- Dependencies added.
+- Validation results.
+- Known issues.
+- Remaining tasks.
+- Recommended next milestone.
+
+Never mark a task complete without evidence.
+
+## 14. Definition of Done
+
+The portfolio is ready for production when:
+
+- Required routes are functional.
+- Design follows DESIGN.md.
+- Content is authentic.
+- Animations are smooth and purposeful.
+- Desktop cursor interactions work.
+- Mobile experience is optimized.
+- Accessibility requirements are satisfied.
+- No known critical errors remain.
+- Production build succeeds.
+- Owner approves the final result.
+
+## 15. Future Enhancements
+
+After the initial release, evaluate:
+
+- Personal blog.
+- Technical notes.
+- Interactive playground.
+- Bilingual content.
+- Project search and filtering.
+- GitHub activity integration.
+- Privacy-friendly analytics.
+- Custom domain.
+- Additional case studies.
+
+These features are outside the initial release scope.
+
+## 16. Final Principle
+
+Build incrementally.
+
+Prioritize quality over quantity.
+
+Avoid unnecessary complexity.
+
+Minimalist appearance.
+Rich interaction.
+Authentic personal identity.
