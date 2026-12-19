@@ -502,20 +502,26 @@ Acceptance criteria:
 
 ### Phase 08 — Technology Section
 
-- [ ] Define technology categories.
-- [ ] Add frontend technologies.
-- [ ] Add backend technologies.
-- [ ] Add database technologies.
-- [ ] Add development tools.
+- [x] Define technology categories.
+- [x] Add frontend technologies.
+- [x] Add backend technologies.
+- [x] Add database technologies.
+- [x] Add development tools.
 - [ ] Add data and cloud technologies.
-- [ ] Add IoT technologies.
-- [ ] Implement editorial technology layout.
+- [x] Add IoT technologies.
+- [x] Implement editorial technology layout.
 
 Acceptance criteria:
 
 - Only actual technologies are displayed.
 - No skill percentage progress bars.
 - No excessive badges or icon grids.
+
+#### Technology index verification
+
+- The homepage index at `#technology` lists 14 technologies and practices in six categories, based on EduConnect, Automatic Door Lock and the portfolio source. Scrum is listed separately as a methodology.
+- The dashboard and OCR project descriptions confirm the subject areas but do not identify the tools used. Confirm specific data, cloud and parallel computing tools before adding them.
+- Production Chrome checks covered both themes, nine widths from 320 to 1920px, text wrapping, hover color, reduced motion, accessible headings and the absence of additional tab stops.
 
 ### Phase 09 — Contact and Footer
 
