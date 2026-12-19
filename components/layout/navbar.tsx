@@ -9,7 +9,7 @@ import { Wordmark } from "./wordmark";
 
 const destinations: { label: string; href?: string }[] = [
   { label: "Home", href: "/" },
-  { label: "Work" },
+  { label: "Work", href: "/#work" },
   { label: "About" },
   { label: "Experience" },
   { label: "Contact" },
@@ -21,24 +21,28 @@ function Navigation({ onSelect }: { onSelect?: () => void }) {
   return (
     <nav aria-label="Primary">
       <ul className="divide-y divide-border font-display text-3xl font-medium md:flex md:gap-8 md:divide-none md:font-sans md:text-sm">
-        {destinations.map(({ label, href }) => (
-          <li key={label} className="flex min-h-16 items-center md:min-h-11">
-            {href ? (
-              <Link
-                href={href}
-                aria-current={pathname === href ? "page" : undefined}
-                onClick={onSelect}
-                className="site-link nav-link inline-flex min-h-11 items-center"
-              >
-                {label}
-              </Link>
-            ) : (
-              <span role="link" aria-disabled="true" className="text-muted-foreground">
-                {label}
-              </span>
-            )}
-          </li>
-        ))}
+        {destinations.map(({ label, href }) => {
+          // Native fragment navigation moves keyboard focus to the section.
+          const Destination = href?.includes("#") ? "a" : Link;
+          return (
+            <li key={label} className="flex min-h-16 items-center md:min-h-11">
+              {href ? (
+                <Destination
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  onClick={onSelect}
+                  className="site-link nav-link inline-flex min-h-11 items-center"
+                >
+                  {label}
+                </Destination>
+              ) : (
+                <span role="link" aria-disabled="true" className="text-muted-foreground">
+                  {label}
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

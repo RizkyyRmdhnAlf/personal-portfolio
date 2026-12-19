@@ -18,6 +18,6 @@ export const profile: Profile = {
     "I use this space to share my projects, experiences, and what I'm currently learning.",
   ],
   about: "At Universitas Jambi, I've worked on academic projects with classmates and served as Head of the PSDA Division in HMIF.",
-  portrait: { src: "/images/portrait.webp", width: 728, height: 1296 },
+  portrait: { src: "/images/profile/portrait.webp", width: 728, height: 1296 },
   github: "https://github.com/RizkyyRmdhnAlf",
 };

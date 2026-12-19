@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowDown, ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { Magnetic } from "@/components/motion/magnetic";
 
@@ -22,10 +22,10 @@ export function HeroActions({ projectsUrl, about }: HeroActionsProps) {
         >
           <Magnetic>
             View projects
-            <ArrowUpRight
+            <ArrowDown
               aria-hidden="true"
               size={16}
-              className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+              className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1"
             />
           </Magnetic>
         </a>

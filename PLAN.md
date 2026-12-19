@@ -352,11 +352,10 @@ Acceptance criteria:
 
 #### Pending navigation destinations
 
-Home links to `/`. The other labels stay disabled on desktop and mobile until their routes exist. Enable each link in `components/layout/navbar.tsx` when its page is available.
+Home links to `/` and Work links to `/#work`. The remaining labels stay disabled on desktop and mobile until their routes exist. Enable each link in `components/layout/navbar.tsx` when its page is available.
 
 | Label | Planned route | Milestone |
 |---|---|---|
-| Work | `/projects` | Phase 10 |
 | About | `/about` | Phase 12 |
 | Experience | `/experience` | Phase 12 |
 | Contact | `/contact` | Phase 12 |
@@ -411,8 +410,8 @@ Acceptance criteria:
 
 #### Hero content and pending destinations
 
-- The headline is “Rizky Ramadhan Alfarizi.” The 3:4 frame uses the supplied portrait at `public/images/portrait.webp`.
-- “View projects” opens the verified GitHub repositories list until `/projects` exists in Phase 10.
+- The headline is “Rizky Ramadhan Alfarizi.” The 3:4 frame uses the supplied portrait at `public/images/profile/portrait.webp`.
+- “View projects” links to the Selected Work section added in Phase 05.
 - “About me” expands a short profile in the hero until `/about` exists in Phase 12.
 - Only GitHub is verified. LinkedIn, email and a resume remain optional.
 - Production Chrome checks covered widths from 320 to 1920px, both themes, image loading, keyboard controls, reduced motion, cursor effects, magnetic movement and touch emulation.
@@ -428,17 +427,17 @@ Acceptance criteria:
 
 ### Phase 05 — Selected Work
 
-- [ ] Define project types.
-- [ ] Create project data source.
-- [ ] Implement featured project layout.
-- [ ] Implement project preview component.
-- [ ] Implement compact project rows.
-- [ ] Add EduConnect as primary project.
-- [ ] Add Smart Parking QRIS.
-- [ ] Add IoT Automatic Door Lock.
-- [ ] Add Jambi Workforce Dashboard.
-- [ ] Add OCR KPU Jambi.
-- [ ] Implement image hover interactions.
+- [x] Define project types.
+- [x] Create project data source.
+- [x] Implement featured project layout.
+- [x] Implement project preview component.
+- [x] Implement compact project rows.
+- [x] Add EduConnect as primary project.
+- [x] Add Smart Parking QRIS.
+- [x] Add Automatic Door Lock.
+- [x] Add Jambi Workforce Dashboard.
+- [x] Add OCR KPU Jambi.
+- [x] Implement image hover interactions.
 - [ ] Add project archive navigation.
 
 Acceptance criteria:
@@ -448,6 +447,14 @@ Acceptance criteria:
 - All project links work.
 - Project information is authentic.
 - Missing assets are clearly identified.
+
+#### Selected Work verification and pending destinations
+
+- Work and View projects now target `/#work`. The section receives focus and accounts for the 80px mobile and 96px desktop headers.
+- All five covers are missing. Numbered 16:9 placeholders reserve the image space. Add authentic images at the paths in `data/projects.ts`, supply descriptive alt text and rebuild.
+- Leave each project unlinked until a verified demo, repository or detail route is available. Years, status, contributions and additional technology details await confirmation.
+- Add the magnetic archive link when `/projects` exists in Phase 10. Phase 11 detail destinations are `/projects/educonnect`, `/projects/smart-parking`, `/projects/automatic-door-lock`, `/projects/jambi-workforce-dashboard` and `/projects/ocr-kpu-jambi`.
+- Production Chrome checks covered 320–1920px, both themes, keyboard and emulated touch navigation, reduced motion and fallback rendering. Hover styles were verified with temporary test elements. Actual project image loading and linked project interactions remain untested.
 
 ### Phase 06 — About Section
 
