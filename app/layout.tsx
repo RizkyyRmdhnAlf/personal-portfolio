@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Manrope } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { CursorEffects } from "@/components/motion/cursor";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import "./globals.css";
 
@@ -29,8 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${manrope.variable} ${inter.variable} ${plexMono.variable} antialiased`}
     >
-      <body className="flex flex-col">
+      <body className="isolate flex flex-col">
         <ThemeProvider>
+          <CursorEffects />
           <Navbar />
           {children}
           <Footer />

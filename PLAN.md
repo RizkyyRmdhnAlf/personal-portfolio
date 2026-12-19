@@ -365,18 +365,18 @@ The footer uses the verified GitHub profile. Other social links await confirmati
 
 ### Phase 03 — Animation Engine
 
-- [ ] Implement reduced-motion detection.
-- [ ] Implement fine-pointer detection.
-- [ ] Implement CursorSpotlight.
-- [ ] Implement CursorFollower.
-- [ ] Implement Magnetic component.
-- [ ] Implement TextReveal component.
-- [ ] Implement FadeIn component.
-- [ ] Implement StaggerReveal component.
-- [ ] Implement ParallaxImage component.
-- [ ] Evaluate page transition approach.
-- [ ] Validate animation performance.
-- [ ] Validate touch-device behavior.
+- [x] Implement reduced-motion detection.
+- [x] Implement fine-pointer detection.
+- [x] Implement CursorSpotlight.
+- [x] Implement CursorFollower.
+- [x] Implement Magnetic component.
+- [x] Implement TextReveal component.
+- [x] Implement FadeIn component.
+- [x] Implement StaggerReveal component.
+- [x] Implement ParallaxImage component.
+- [x] Evaluate page transition approach.
+- [x] Validate animation performance.
+- [x] Validate touch-device behavior.
 
 Acceptance criteria:
 
@@ -388,6 +388,12 @@ Acceptance criteria:
 - Cursor effects are disabled on touch devices.
 - Reduced-motion preferences are respected.
 - Content remains usable without animation.
+
+#### Phase 03 verification and deferrals
+
+- The temporary foundation preview at `/` demonstrates the motion components. Remove the preview when the homepage replaces it.
+- Production Chrome checks covered pointer interpolation, hover expansion, exit fading, magnetic movement, reveal timing, parallax, keyboard navigation, both themes, and reduced motion. The cursor stopped updating at rest. Touch testing used Chrome emulation. Physical devices and other browsers remain untested.
+- Page transitions are deferred. Next.js 16.5.3 supports React view transitions, but only one portfolio route exists. Revisit in Phase 12 with real routes to verify focus, scroll restoration, browser history, and reduced motion.
 
 ### Phase 04 — Hero Section
 
