@@ -352,11 +352,10 @@ Acceptance criteria:
 
 #### Pending navigation destinations
 
-Home links to `/`, Work to `/#work` and About to `/#about`. The remaining labels stay disabled on desktop and mobile until their routes exist. Enable each link in `components/layout/navbar.tsx` when its page is available.
+Home links to `/`, Work to `/#work`, About to `/#about` and Experience to `/#experience`. Contact stays disabled until its destination is available.
 
 | Label | Planned route | Milestone |
 |---|---|---|
-| Experience | `/experience` | Phase 12 |
 | Contact | `/contact` | Phase 12 |
 
 The footer uses the verified GitHub profile. Other social links await confirmation.
@@ -479,12 +478,12 @@ Acceptance criteria:
 
 ### Phase 07 — Experience Section
 
-- [ ] Define experience data.
-- [ ] Implement experience timeline.
-- [ ] Add academic experience.
-- [ ] Add organizational experience.
-- [ ] Add leadership responsibilities.
-- [ ] Add team collaboration experience.
+- [x] Define experience data.
+- [x] Implement experience timeline.
+- [x] Add academic experience.
+- [x] Add organizational experience.
+- [x] Add leadership responsibilities.
+- [x] Add team collaboration experience.
 - [ ] Add experience page navigation.
 
 Acceptance criteria:
@@ -493,6 +492,13 @@ Acceptance criteria:
 - Responsibilities are authentic.
 - No fabricated employment history.
 - Dates are verified before publication.
+
+#### Experience verification and pending items
+
+- Desktop and mobile navigation target `/#experience`. The dedicated `/experience` route and its link remain pending until Phase 12.
+- The timeline uses the supplied year-level periods. It lists HMIF activities without claiming completion and identifies EduConnect as academic collaboration.
+- Optional HMIF documentation is missing from `public/images/experience/hmif/` (`cover.webp`, `iforia.webp`, `makrab.webp`). Verify alt text, loading, crops and reveals when the photos become available.
+- Production Chrome checks covered both themes, nine widths from 320 to 1920px, keyboard and emulated touch navigation, reduced motion and missing-image behavior. No requests for absent HMIF photos were made.
 
 ### Phase 08 — Technology Section
 
