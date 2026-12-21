@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { projectHref } from "@/data/projects";
+import { publicAssetExists } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/project";
 
@@ -19,16 +20,18 @@ const thumbnail = {
   },
 };
 
-function ProjectCover({ project, variant }: { project: Project; variant: Variant }) {
+// `hero` is the full-width cover at the top of a case study.
+export function ProjectCover({ project, variant }: { project: Project; variant: Variant | "hero" }) {
   const { coverImage, imageAlt, title, id } = project;
   const number = String(id).padStart(2, "0");
-  const available = coverImage && existsSync(join(process.cwd(), "public", coverImage));
-  const featured = variant === "featured";
+  const available = publicAssetExists(coverImage);
+  const hero = variant === "hero";
+  const featured = variant === "featured" || hero;
 
   return (
     <div className={cn(
       "relative grid aspect-video place-items-center overflow-hidden rounded-sm bg-surface",
-      !featured && thumbnail[variant].frame,
+      (variant === "row" || variant === "archive") && thumbnail[variant].frame,
     )}>
       {available ? (
         <>
@@ -37,9 +40,12 @@ function ProjectCover({ project, variant }: { project: Project; variant: Variant
             src={coverImage}
             alt={imageAlt ?? `${title} project cover`}
             fill
-            sizes={featured
-              ? "(min-width: 1408px) 820px, (min-width: 1024px) 58vw, 100vw"
-              : thumbnail[variant].sizes}
+            sizes={hero
+              ? "(min-width: 1408px) 1280px, 100vw"
+              : variant === "featured"
+                ? "(min-width: 1408px) 820px, (min-width: 1024px) 58vw, 100vw"
+                : thumbnail[variant].sizes}
+            preload={hero}
             className="object-cover"
           />
         </>
@@ -83,7 +89,6 @@ export function ProjectPreview({ project, variant = project.featured ? "featured
 }) {
   const { title, category, shortDescription, technologies, methodologies } = project;
   const featured = variant === "featured";
-  const href = project.demoUrl ?? project.repositoryUrl;
 
   return (
     <article className={cn(
@@ -105,12 +110,10 @@ export function ProjectPreview({ project, variant = project.featured ? "featured
             ? "mt-3 text-[clamp(2rem,3.6vw,3.5rem)]"
             : "mt-1 text-[clamp(1.125rem,2.2vw,1.75rem)] sm:col-start-1 sm:row-start-1 sm:mt-0",
         )}>
-          {href ? (
-            <a href={href} className="site-link after:absolute after:inset-0">
-              {title}
-              <ArrowUpRight aria-hidden="true" className="ml-2 inline size-[0.8em]" />
-            </a>
-          ) : title}
+          <Link href={projectHref(project)} className="site-link after:absolute after:inset-0">
+            {title}
+            <ArrowRight aria-hidden="true" className="ml-2 inline size-[0.8em]" />
+          </Link>
         </h3>
         {featured && (
           <>

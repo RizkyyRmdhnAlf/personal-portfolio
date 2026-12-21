@@ -570,20 +570,20 @@ Acceptance criteria:
 
 ### Phase 11 — Project Case Studies
 
-- [ ] Create dynamic project route.
-- [ ] Implement project slug lookup.
-- [ ] Handle invalid project slugs.
-- [ ] Implement project overview.
-- [ ] Implement project hero image.
-- [ ] Implement background and objectives.
+- [x] Create dynamic project route.
+- [x] Implement project slug lookup.
+- [x] Handle invalid project slugs.
+- [x] Implement project overview.
+- [x] Implement project hero image.
+- [x] Implement background and objectives.
 - [ ] Implement personal contribution section.
-- [ ] Implement technology stack.
-- [ ] Implement development process.
-- [ ] Implement challenges and solutions.
+- [x] Implement technology stack.
+- [x] Implement development process.
+- [x] Implement challenges and solutions.
 - [ ] Implement results and lessons learned.
 - [ ] Implement repository and demo links.
-- [ ] Implement next project navigation.
-- [ ] Configure dynamic metadata.
+- [x] Implement next project navigation.
+- [x] Configure dynamic metadata.
 
 Acceptance criteria:
 
@@ -592,6 +592,17 @@ Acceptance criteria:
 - Team contributions are distinguished.
 - Project results are not fabricated.
 - Missing optional content does not break the page.
+
+#### Case study verification and pending content
+
+- `app/projects/[slug]/page.tsx` prerenders all five case studies from `data/projects.ts`. Sections render only when their fields exist and are numbered in display order. Challenges without documented solutions appear under Challenges.
+- With Cache Components, the page streams its shell before `notFound()` runs, which fixes the status at 200. `proxy.ts` checks `/projects/:slug` against the dataset first, so unknown slugs return a 404 with the not-found page.
+- Homepage, featured and archive rows link to their case studies. Previous and next links follow dataset order without wrapping.
+- Case studies use only confirmed context. Years, roles, problem statements, outcomes and lessons learned are unconfirmed. EduConnect credits its features to the three-person team until personal contributions are verified (possibly needs reporting, needs category management and the volunteer dashboard). Smart Parking describes Midtrans as a sandbox integration. OCR KPU Jambi states that its output is not an official election result.
+- The contribution, outcome, lessons learned and external link sections are implemented but untested, because no project has that content. Solution text under a challenge is also untested. Link labels come from `links` (for example a Tableau Public dashboard), `repositoryUrl` and `demoUrl`.
+- Covers and gallery images are missing for every project. The cover falls back to the numbered frame, and the gallery is omitted. Gallery files go in the project folder (for example `screenshot-01.webp`) with alt text and intrinsic sizes in `gallery`. The lightbox is deferred until real screenshots show it is needed.
+- Cover images are not used as social previews yet. Without `metadataBase`, Next.js resolves them to `http://localhost:3000`. Add them in Phase 15 after setting the production URL.
+- Production Chrome checks covered all five routes, unknown and miscased slugs, homepage and archive links, filtered archive links, pager and back links, browser history, widths from 320 to 1920px, both themes, reduced motion, keyboard order and route metadata. Temporary local fixtures, removed afterward, covered cover preloading, two-column and one-column galleries, a skipped missing gallery file, zero layout shift and hover scaling.
 
 ### Phase 12 — Supporting Pages
 

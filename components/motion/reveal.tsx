@@ -65,9 +65,12 @@ export function TextReveal({ children, className, ...options }: RevealProps) {
   );
 }
 
+// Animates each direct child. Use `as="dl"` for metadata made of <div> groups.
 export function StaggerReveal({
-  children, className, stagger = 80, ...options
-}: RevealProps & { stagger?: number }) {
-  const ref = useReveal<HTMLUListElement>({ distance: 12, ...options }, stagger);
-  return <ul ref={ref} className={className}>{children}</ul>;
+  children, className, stagger = 80, as: Tag = "ul", ...options
+}: RevealProps & { stagger?: number; as?: "ul" | "ol" | "dl" }) {
+  const ref = useReveal<HTMLUListElement & HTMLOListElement & HTMLDListElement>(
+    { distance: 12, ...options }, stagger,
+  );
+  return <Tag ref={ref} className={className}>{children}</Tag>;
 }

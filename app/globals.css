@@ -139,7 +139,15 @@
     }
 
     .project-preview a:hover svg {
-      transform: translate(4px, -4px);
+      transform: translateX(4px);
+    }
+
+    .gallery-image img {
+      transition: scale 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gallery-image:hover img {
+      scale: 1.03;
     }
   }
 
