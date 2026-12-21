@@ -13,11 +13,15 @@ function Navigation({ onSelect }: { onSelect?: () => void }) {
   return (
     <nav aria-label="Primary">
       <ul className="divide-y divide-border font-display text-3xl font-medium md:flex md:gap-8 md:divide-none md:font-sans md:text-sm">
-        {destinations.map(({ label, href }) => (
+        {destinations.map(({ label, href, sectionPaths }) => (
           <li key={label} className="flex min-h-16 items-center md:min-h-11">
             <a
               href={href}
-              aria-current={href === `${pathname}#top` ? "page" : undefined}
+              aria-current={href === `${pathname}#top`
+                ? "page"
+                : sectionPaths?.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+                  ? "true"
+                  : undefined}
               onClick={onSelect}
               className="site-link nav-link inline-flex min-h-11 items-center"
             >

@@ -432,7 +432,7 @@ Acceptance criteria:
 - [x] Add Jambi Workforce Dashboard.
 - [x] Add OCR KPU Jambi.
 - [x] Implement image hover interactions.
-- [ ] Add project archive navigation.
+- [x] Add project archive navigation.
 
 Acceptance criteria:
 
@@ -447,7 +447,7 @@ Acceptance criteria:
 - Work and View projects now target `/#work`. The section receives focus and accounts for the 80px mobile and 96px desktop headers.
 - All five covers are missing. Numbered 16:9 placeholders reserve the image space. Add authentic images at the paths in `data/projects.ts`, supply descriptive alt text and rebuild.
 - Leave each project unlinked until a verified demo, repository or detail route is available. Years, status, contributions and additional technology details await confirmation.
-- Add the magnetic archive link when `/projects` exists in Phase 10. Phase 11 detail destinations are `/projects/educonnect`, `/projects/smart-parking`, `/projects/automatic-door-lock`, `/projects/jambi-workforce-dashboard` and `/projects/ocr-kpu-jambi`.
+- Phase 10 added the magnetic View all projects link to `/projects`. Phase 11 detail destinations are `/projects/educonnect`, `/projects/smart-parking`, `/projects/automatic-door-lock`, `/projects/jambi-workforce-dashboard` and `/projects/ocr-kpu-jambi`.
 - Production Chrome checks covered 320–1920px, both themes, keyboard and emulated touch navigation, reduced motion and fallback rendering. Hover styles were verified with temporary test elements. Actual project image loading and linked project interactions remain untested.
 
 ### Phase 06 — About Section
@@ -545,18 +545,28 @@ Acceptance criteria:
 
 ### Phase 10 — Project Archive
 
-- [ ] Create /projects route.
-- [ ] Display complete project collection.
-- [ ] Implement editorial project listing.
-- [ ] Add categories where useful.
-- [ ] Implement responsive project layouts.
-- [ ] Add route metadata.
+- [x] Create /projects route.
+- [x] Display complete project collection.
+- [x] Implement editorial project listing.
+- [x] Add categories where useful.
+- [x] Implement responsive project layouts.
+- [x] Add route metadata.
 
 Acceptance criteria:
 
 - All available projects can be explored.
 - Navigation is clear.
 - Layout follows DESIGN.md.
+
+#### Project archive verification and pending destinations
+
+- `/projects` is prerendered. Its rows reuse `ProjectRow` with larger thumbnails and confirmed stack and year details. Project numbers come from `id` and stay fixed when filtering.
+- Each project has a `filterCategory` (web, iot, data or cloud) alongside its detailed `category`. Filters list only groups that contain projects, in the order of `projectFilterLabels` in `data/projects.ts`.
+- The filter is stored in `?category=`. Buttons call `history.pushState`, and `useSearchParams` reads the value inside a Suspense boundary, as Cache Components requires. The static shell shows All, so a shared filtered link shows every project until hydration finishes. Unknown values fall back to All. A known group without projects shows the empty state and its reset.
+- Homepage Work navigation still targets `/#work`. On `/projects`, Work is marked with `aria-current="true"` as the current section.
+- No project is linked yet. Pending Phase 11 destinations are `/projects/educonnect`, `/projects/smart-parking`, `/projects/automatic-door-lock`, `/projects/jambi-workforce-dashboard` and `/projects/ocr-kpu-jambi`. Link rows only after each route exists.
+- All five covers are still missing, so the archive uses the numbered fallback and makes no image requests. The optional hover preview is omitted until authentic images exist.
+- Production Chrome checks covered every filter, counts, numbering, back and forward navigation, direct and invalid query values, the empty state and reset (with a temporarily emptied group), widths from 320 to 1920px, both themes, reduced motion, keyboard activation, the homepage CTA and all header, mobile menu and footer destinations. Image loading, image hover and linked-row arrows remain untested because no images or destinations exist.
 
 ### Phase 11 — Project Case Studies
 

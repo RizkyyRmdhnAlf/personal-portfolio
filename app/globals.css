@@ -169,7 +169,7 @@
     transform-origin: left;
   }
 
-  .nav-link:is([aria-current], :hover, :focus-visible)::after {
+  .nav-link:is([aria-current], [aria-pressed="true"], :hover, :focus-visible)::after {
     transform: scaleX(1);
   }
 
@@ -205,6 +205,20 @@
 
       .nav-link[aria-current]::after {
         transform: scaleX(0);
+      }
+    }
+
+    /* Rows that appear after a filter change fade in; the first load uses StaggerReveal. */
+    .project-archive[data-filtered] ul > li {
+      transition:
+        opacity 250ms ease,
+        translate 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @starting-style {
+      .project-archive[data-filtered] ul > li {
+        opacity: 0;
+        translate: 0 0.5rem;
       }
     }
   }

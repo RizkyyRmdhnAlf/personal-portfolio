@@ -5,15 +5,30 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/project";
 
-function ProjectCover({ project }: { project: Project }) {
-  const { coverImage, imageAlt, title, id, featured } = project;
+// `archive` rows use larger thumbnails and list confirmed stack and year details.
+type Variant = "featured" | "row" | "archive";
+
+const thumbnail = {
+  row: {
+    frame: "w-24 sm:row-span-2 sm:w-36 lg:w-48",
+    sizes: "(min-width: 1024px) 192px, (min-width: 640px) 144px, 96px",
+  },
+  archive: {
+    frame: "w-24 sm:row-span-2 sm:w-40 lg:w-64",
+    sizes: "(min-width: 1024px) 256px, (min-width: 640px) 160px, 96px",
+  },
+};
+
+function ProjectCover({ project, variant }: { project: Project; variant: Variant }) {
+  const { coverImage, imageAlt, title, id } = project;
   const number = String(id).padStart(2, "0");
   const available = coverImage && existsSync(join(process.cwd(), "public", coverImage));
+  const featured = variant === "featured";
 
   return (
     <div className={cn(
       "relative grid aspect-video place-items-center overflow-hidden rounded-sm bg-surface",
-      !featured && "w-24 sm:row-span-2 sm:w-36 lg:w-48",
+      !featured && thumbnail[variant].frame,
     )}>
       {available ? (
         <>
@@ -24,7 +39,7 @@ function ProjectCover({ project }: { project: Project }) {
             fill
             sizes={featured
               ? "(min-width: 1408px) 820px, (min-width: 1024px) 58vw, 100vw"
-              : "(min-width: 1024px) 192px, (min-width: 640px) 144px, 96px"}
+              : thumbnail[variant].sizes}
             className="object-cover"
           />
         </>
@@ -40,8 +55,34 @@ function ProjectCover({ project }: { project: Project }) {
   );
 }
 
-export function ProjectPreview({ project }: { project: Project }) {
-  const { title, featured, category, shortDescription, technologies, methodologies } = project;
+function ProjectDetails({ project }: { project: Project }) {
+  const { technologies, year } = project;
+  if (!technologies?.length && !year) return null;
+
+  return (
+    <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-meta">
+      {!!technologies?.length && (
+        <div className="flex flex-wrap gap-x-2">
+          <dt className="text-muted-foreground">Stack</dt>
+          <dd>{technologies.join(" / ")}</dd>
+        </div>
+      )}
+      {year && (
+        <div className="flex gap-x-2">
+          <dt className="text-muted-foreground">Year</dt>
+          <dd>{year}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
+export function ProjectPreview({ project, variant = project.featured ? "featured" : "row" }: {
+  project: Project;
+  variant?: Variant;
+}) {
+  const { title, category, shortDescription, technologies, methodologies } = project;
+  const featured = variant === "featured";
   const href = project.demoUrl ?? project.repositoryUrl;
 
   return (
@@ -51,7 +92,7 @@ export function ProjectPreview({ project }: { project: Project }) {
         ? "gap-6 lg:grid-cols-[2fr_1fr] lg:gap-12"
         : "grid-cols-[auto_1fr] gap-x-4 gap-y-3 py-6 sm:gap-x-8 sm:grid-rows-2 lg:py-8",
     )}>
-      <ProjectCover project={project} />
+      <ProjectCover project={project} variant={variant} />
       <div className={cn(
         "min-w-0",
         !featured && "sm:self-end sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-6",
@@ -90,17 +131,21 @@ export function ProjectPreview({ project }: { project: Project }) {
             </dl>
           </>
         )}
-
       </div>
-      {!featured && <p className="col-span-full max-w-[56ch] text-sm sm:col-start-2 sm:self-start sm:-mt-1">{shortDescription}</p>}
+      {!featured && (
+        <div className="col-span-full min-w-0 sm:col-start-2 sm:self-start sm:-mt-1">
+          <p className="max-w-[56ch] text-sm">{shortDescription}</p>
+          {variant === "archive" && <ProjectDetails project={project} />}
+        </div>
+      )}
     </article>
   );
 }
 
-export function ProjectRow({ project }: { project: Project }) {
+export function ProjectRow({ project, archive = false }: { project: Project; archive?: boolean }) {
   return (
     <li className="border-t border-border">
-      <ProjectPreview project={project} />
+      <ProjectPreview project={project} variant={archive ? "archive" : "row"} />
     </li>
   );
 }

@@ -1,5 +1,8 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
+import { Magnetic } from "@/components/motion/magnetic";
 import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
 import { ProjectPreview, ProjectRow } from "@/components/projects/project-preview";
 import { projects } from "@/data/projects";
@@ -34,6 +37,21 @@ export function SelectedWorkSection() {
             <ProjectRow key={project.slug} project={project} />
           ))}
         </StaggerReveal>
+        <div className="flex border-t border-border pt-4 md:justify-end">
+          <Link
+            href="/projects"
+            className="site-link group inline-flex text-sm font-medium text-accent"
+          >
+            <Magnetic>
+              View all projects
+              <ArrowRight
+                aria-hidden="true"
+                size={16}
+                className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+              />
+            </Magnetic>
+          </Link>
+        </div>
       </Section>
     </Container>
   );
