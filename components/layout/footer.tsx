@@ -1,5 +1,6 @@
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { cacheLife } from "next/cache";
+import Link from "next/link";
 import { destinations } from "@/data/navigation";
 import { profile, socialLinks } from "@/data/profile";
 import { Container } from "./container";
@@ -38,9 +39,9 @@ export async function Footer() {
             <ul>
               {destinations.map(({ label, href }) => (
                 <li key={label}>
-                  <a className="site-link inline-flex min-h-11 items-center" href={href}>
+                  <Link className="site-link inline-flex min-h-11 items-center" href={href}>
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

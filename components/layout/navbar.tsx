@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { destinations } from "@/data/navigation";
+import { currentState, destinations } from "@/data/navigation";
 import { Container } from "./container";
 import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
@@ -13,20 +14,16 @@ function Navigation({ onSelect }: { onSelect?: () => void }) {
   return (
     <nav aria-label="Primary">
       <ul className="divide-y divide-border font-display text-3xl font-medium md:flex md:gap-8 md:divide-none md:font-sans md:text-sm">
-        {destinations.map(({ label, href, sectionPaths }) => (
+        {destinations.map(({ label, href }) => (
           <li key={label} className="flex min-h-16 items-center md:min-h-11">
-            <a
+            <Link
               href={href}
-              aria-current={href === `${pathname}#top`
-                ? "page"
-                : sectionPaths?.some((path) => pathname === path || pathname.startsWith(`${path}/`))
-                  ? "true"
-                  : undefined}
+              aria-current={currentState(href, pathname)}
               onClick={onSelect}
               className="site-link nav-link inline-flex min-h-11 items-center"
             >
               {label}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

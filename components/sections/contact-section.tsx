@@ -1,9 +1,10 @@
-import { ArrowUpRight, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { ContactLinks } from "@/components/contact/contact-links";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { Magnetic } from "@/components/motion/magnetic";
-import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
-import { profile, socialLinks } from "@/data/profile";
+import { FadeIn, TextReveal } from "@/components/motion/reveal";
+import { profile } from "@/data/profile";
 
 export function ContactSection() {
   const { email } = profile;
@@ -38,29 +39,7 @@ export function ContactSection() {
             </a>
           )}
         </div>
-        {socialLinks.length > 0 && (
-          <StaggerReveal distance={8} className="min-w-0 divide-y divide-border border-y border-border">
-            {socialLinks.map(({ label, href }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  rel={label === "Email" ? undefined : "me"}
-                  className="site-link group flex min-h-14 items-center justify-between gap-4 py-4 text-accent"
-                >
-                  <span>
-                    {label}
-                    {label === "Email" && <span className="block text-sm">{email}</span>}
-                  </span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    size={20}
-                    className="shrink-0 motion-safe:transition-transform motion-safe:duration-250 motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1"
-                  />
-                </a>
-              </li>
-            ))}
-          </StaggerReveal>
-        )}
+        <ContactLinks />
       </Section>
     </Container>
   );

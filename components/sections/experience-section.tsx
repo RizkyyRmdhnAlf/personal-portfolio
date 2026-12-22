@@ -4,7 +4,9 @@ import Image from "next/image";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
+import { TextLink } from "@/components/ui/text-link";
 import { experiences } from "@/data/experience";
+import { getProject, projectHref } from "@/data/projects";
 import type { Experience } from "@/types/experience";
 
 function ExperienceImages({ entry }: { entry: Experience }) {
@@ -43,7 +45,12 @@ function ExperienceImages({ entry }: { entry: Experience }) {
 }
 
 export function ExperienceEntry({ entry }: { entry: Experience }) {
-  const { id, startDate, endDate, responsibilities, activities, skills } = entry;
+  const { id, startDate, endDate, responsibilities, activities, skills, contributions, lessonsLearned } = entry;
+  const project = entry.relatedProject ? getProject(entry.relatedProject) : undefined;
+  const notes = [
+    { label: "My contributions", items: contributions },
+    { label: "What I learned", items: lessonsLearned },
+  ].filter((note): note is { label: string; items: readonly string[] } => !!note.items?.length);
 
   return (
     <li className="border-t border-border py-8 last:pb-0 md:py-12">
@@ -87,6 +94,19 @@ export function ExperienceEntry({ entry }: { entry: Experience }) {
               {skills.join(" / ")}
             </p>
           )}
+          {notes.map(({ label, items }) => (
+            <div key={label} className="mt-6 max-w-[58ch]">
+              <h4 className="text-meta mb-2 font-normal tracking-normal text-accent">{label}</h4>
+              <ul className="list-disc space-y-1 pl-5 text-sm">
+                {items.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+          {project && (
+            <TextLink href={projectHref(project)} className="mt-4">
+              View the {project.title} case study
+            </TextLink>
+          )}
           <ExperienceImages entry={entry} />
         </div>
       </article>
@@ -118,6 +138,9 @@ export function ExperienceSection() {
             <ExperienceEntry key={entry.id} entry={entry} />
           ))}
         </StaggerReveal>
+        <div className="mt-8 flex border-t border-border pt-4 md:mt-12 md:justify-end">
+          <TextLink href="/experience">View experience</TextLink>
+        </div>
       </Section>
     </Container>
   );

@@ -1,14 +1,15 @@
-type Destination = {
-  label: string;
-  href: `/#${string}`;
-  // Routes that belong to this destination, marked as the current section.
-  sectionPaths?: readonly string[];
-};
+export const destinations = [
+  { label: "Home", href: "/" },
+  { label: "Work", href: "/projects" },
+  { label: "About", href: "/about" },
+  { label: "Experience", href: "/experience" },
+  { label: "Contact", href: "/contact" },
+] as const;
 
-export const destinations: readonly Destination[] = [
-  { label: "Home", href: "/#top" },
-  { label: "Work", href: "/#work", sectionPaths: ["/projects"] },
-  { label: "About", href: "/#about" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Contact", href: "/#contact" },
-];
+// The destination's own page is the current page; nested routes, such as case studies,
+// mark it as the current section.
+export function currentState(href: string, pathname: string) {
+  if (pathname === href) return "page";
+  if (href !== "/" && pathname.startsWith(`${href}/`)) return "true";
+  return undefined;
+}

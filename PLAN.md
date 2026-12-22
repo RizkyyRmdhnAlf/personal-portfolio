@@ -457,7 +457,7 @@ Acceptance criteria:
 - [x] Present educational background.
 - [x] Present technical interests.
 - [x] Present learning journey.
-- [ ] Add link to full About page.
+- [x] Add link to full About page.
 - [x] Validate responsive layout.
 
 Acceptance criteria:
@@ -480,7 +480,7 @@ Acceptance criteria:
 - [x] Add organizational experience.
 - [x] Add leadership responsibilities.
 - [x] Add team collaboration experience.
-- [ ] Add experience page navigation.
+- [x] Add experience page navigation.
 
 Acceptance criteria:
 
@@ -563,7 +563,7 @@ Acceptance criteria:
 - `/projects` is prerendered. Its rows reuse `ProjectRow` with larger thumbnails and confirmed stack and year details. Project numbers come from `id` and stay fixed when filtering.
 - Each project has a `filterCategory` (web, iot, data or cloud) alongside its detailed `category`. Filters list only groups that contain projects, in the order of `projectFilterLabels` in `data/projects.ts`.
 - The filter is stored in `?category=`. Buttons call `history.pushState`, and `useSearchParams` reads the value inside a Suspense boundary, as Cache Components requires. The static shell shows All, so a shared filtered link shows every project until hydration finishes. Unknown values fall back to All. A known group without projects shows the empty state and its reset.
-- Homepage Work navigation still targets `/#work`. On `/projects`, Work is marked with `aria-current="true"` as the current section.
+- Phase 12 moved Work navigation to `/projects`. Case studies mark Work with `aria-current="true"` as the current section.
 - No project is linked yet. Pending Phase 11 destinations are `/projects/educonnect`, `/projects/smart-parking`, `/projects/automatic-door-lock`, `/projects/jambi-workforce-dashboard` and `/projects/ocr-kpu-jambi`. Link rows only after each route exists.
 - All five covers are still missing, so the archive uses the numbered fallback and makes no image requests. The optional hover preview is omitted until authentic images exist.
 - Production Chrome checks covered every filter, counts, numbering, back and forward navigation, direct and invalid query values, the empty state and reset (with a temporarily emptied group), widths from 320 to 1920px, both themes, reduced motion, keyboard activation, the homepage CTA and all header, mobile menu and footer destinations. Image loading, image hover and linked-row arrows remain untested because no images or destinations exist.
@@ -606,19 +606,30 @@ Acceptance criteria:
 
 ### Phase 12 — Supporting Pages
 
-- [ ] Implement About page.
-- [ ] Implement Experience page.
-- [ ] Implement Contact page.
-- [ ] Implement custom 404 page.
-- [ ] Configure page metadata.
-- [ ] Validate internal navigation.
-- [ ] Evaluate lightweight page transitions.
+- [x] Implement About page.
+- [x] Implement Experience page.
+- [x] Implement Contact page.
+- [x] Implement custom 404 page.
+- [x] Configure page metadata.
+- [x] Validate internal navigation.
+- [x] Evaluate lightweight page transitions.
 
 Acceptance criteria:
 
 - All required routes work.
 - Pages share a consistent design identity.
 - Navigation remains accessible.
+
+#### Supporting pages verification and pending content
+
+- Header and footer now link to `/`, `/projects`, `/about`, `/experience` and `/contact` with `<Link>`. A page's own link is `aria-current="page"`, and nested routes mark their section. Homepage section IDs and hero anchors are unchanged. The homepage adds More about me and View experience links.
+- `/about` uses `profile.story`, which was drafted from confirmed facts and should be reviewed by the owner. It falls back to the hero portrait until `about.webp` exists. Interests link to projects in the matching archive group.
+- `/experience` reuses `ExperienceEntry`. Entries can now show contributions, lessons learned and a related case study, and the EduConnect entry links to its case study. A Professional category is supported but has no entries.
+- `/contact` shows GitHub and the general location. Email, the mailto CTA, copy-email and LinkedIn appear once `profile.email` and `profile.linkedinUrl` are set. The resume link appears on About and Contact only when `profile.resume` is set and the file exists, for example `public/documents/resume.pdf`.
+- `app/not-found.tsx` handles unmatched routes, `notFound()` and the project slug rewrite in `proxy.ts`. All return 404 with `noindex`.
+- `PageTransition` wraps each page in React's `<ViewTransition>` for a 150ms fade-out and 250ms fade-in on `<Link>` navigations. Archive filtering, Suspense reveals and browser back and forward do not animate. Reduced motion removes the animation.
+- `main` has a 6rem scroll margin so a link navigation that scrolls a new page into view keeps the header visible. Next.js keeps the existing scroll position when the new page is already visible, so arriving on a short page from the footer can leave the header scrolled out of view.
+- Production Chrome checks covered direct access, metadata, active states, header, footer and mobile navigation, contextual links, 404 handling, browser history, widths from 320 to 1920px, both themes, reduced motion, keyboard order and the GitHub link. Temporary fixtures, removed afterward, covered the mailto CTA, copy-email success and failure, and the resume link.
 
 ### Phase 13 — Asset and Content Finalization
 

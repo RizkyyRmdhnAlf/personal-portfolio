@@ -102,6 +102,11 @@
     max-width: 70ch;
   }
 
+  /* When a link navigation scrolls a new page into view, keep the site header visible. */
+  main {
+    scroll-margin-top: 6rem;
+  }
+
   small {
     font-size: 0.875rem;
   }
@@ -304,5 +309,40 @@
   .cursor-spotlight[data-visible]::before,
   .cursor-follower[data-visible] span {
     opacity: var(--intensity);
+  }
+}
+
+/* Page cross-fade from PageTransition. Kept within the 200-350ms page transition range. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: 150ms ease-in both page-fade-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation: 250ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both page-fade-in;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

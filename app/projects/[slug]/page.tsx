@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
+import { PageTransition } from "@/components/motion/page-transition";
 import { CaseStudy } from "@/components/projects/case-study";
 import { getProject, projects } from "@/data/projects";
 
@@ -21,11 +22,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const project = getProject((await params).slug);
   if (!project) notFound();
 
+  // Keyed by slug so moving between case studies also cross-fades.
   return (
-    <main>
-      <Container>
-        <CaseStudy project={project} />
-      </Container>
-    </main>
+    <PageTransition key={project.slug}>
+      <main>
+        <Container>
+          <CaseStudy project={project} />
+        </Container>
+      </main>
+    </PageTransition>
   );
 }

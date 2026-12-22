@@ -4,6 +4,7 @@ import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ParallaxImage } from "@/components/motion/parallax-image";
 import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
+import { TextLink } from "@/components/ui/text-link";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +56,7 @@ export function AboutSection() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </FadeIn>
+          <TextLink href="/about" className="mt-4">More about me</TextLink>
         </div>
         <AboutPhoto />
         <div className="grid gap-6 border-t border-border pt-6 sm:grid-cols-2 md:col-start-2 lg:gap-10">
@@ -69,7 +71,7 @@ export function AboutSection() {
           <div>
             <h3 className="text-meta mb-3 font-normal tracking-normal text-accent">Areas of interest</h3>
             <StaggerReveal distance={6} className="space-y-1">
-              {interests.map((interest) => <li key={interest}>{interest}</li>)}
+              {interests.map(({ label }) => <li key={label}>{label}</li>)}
             </StaggerReveal>
           </div>
         </div>

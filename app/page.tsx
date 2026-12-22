@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/motion/page-transition";
 import { AboutSection } from "@/components/sections/about-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { ExperienceSection } from "@/components/sections/experience-section";
@@ -7,13 +8,15 @@ import { TechnologySection } from "@/components/sections/technology-section";
 
 export default function Home() {
   return (
-    <main>
-      <HeroSection />
-      <SelectedWorkSection />
-      <AboutSection />
-      <ExperienceSection />
-      <TechnologySection />
-      <ContactSection />
-    </main>
+    <PageTransition>
+      <main>
+        <HeroSection />
+        <SelectedWorkSection />
+        <AboutSection />
+        <ExperienceSection />
+        <TechnologySection />
+        <ContactSection />
+      </main>
+    </PageTransition>
   );
 }

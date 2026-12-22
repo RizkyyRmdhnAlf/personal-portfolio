@@ -1,3 +1,5 @@
+import type { ProjectFilterCategory } from "@/types/project";
+
 type Profile = {
   name: string;
   shortName: string;
@@ -5,17 +7,21 @@ type Profile = {
   introduction: string;
   biography: string[];
   about: string[];
+  // Longer first-person introduction for the About page.
+  story: string[];
   education: {
     university: string;
     field: string;
     startYear: number;
   };
-  interests: string[];
-  portrait: { src: string; width: number; height: number };
+  // Each interest links to archive projects in the same filter group.
+  interests: { label: string; projectCategory: ProjectFilterCategory }[];
+  portrait: { src: string; alt: string; width: number; height: number };
   aboutImage: { src: string; alt: string };
   githubUrl?: string;
   linkedinUrl?: string;
   email?: string;
+  // Path in public/, set only after the owner approves publishing the file.
   resume?: string;
 };
 
@@ -43,13 +49,23 @@ export const profile: Profile = {
     "Most of my time is spent working on university projects, exploring software development, and learning about different areas of computing.",
     "Outside of coursework, I'm involved in student organizations, where I get to work with people, organize activities, and learn about teamwork.",
   ],
-  interests: [
-    "Software Development",
-    "Data & Visualization",
-    "Internet of Things",
-    "Cloud Computing",
+  story: [
+    `I study ${education.field} at ${education.university}. I started in ${education.startYear}, and a lot of my learning happens through course projects.`,
+    "Those projects have gone in different directions: a Laravel platform built with a three-person team, an RFID door lock running on an ESP32, a Tableau dashboard built on BPS workforce data, and an OCR project on AWS EC2.",
+    "Outside of class, I'm part of HMIF, the Informatics student association. I currently head its PSDA division, where I help run student development programs and activities.",
   ],
-  portrait: { src: "/images/profile/portrait.webp", width: 728, height: 1296 },
+  interests: [
+    { label: "Software Development", projectCategory: "web" },
+    { label: "Data & Visualization", projectCategory: "data" },
+    { label: "Internet of Things", projectCategory: "iot" },
+    { label: "Cloud Computing", projectCategory: "cloud" },
+  ],
+  portrait: {
+    src: "/images/profile/portrait.webp",
+    alt: `Portrait of ${name} outdoors`,
+    width: 728,
+    height: 1296,
+  },
   aboutImage: { src: "/images/profile/about.webp", alt: `Portrait of ${name}` },
   githubUrl: "https://github.com/RizkyyRmdhnAlf",
 };

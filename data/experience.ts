@@ -47,6 +47,7 @@ export const experiences: readonly Experience[] = [
     description:
       "Worked in a three-person team to develop an educational platform using Laravel and Scrum.",
     skills: ["Team collaboration", "Git and GitHub", "Scrum", "Software development"],
+    relatedProject: "educonnect",
   },
   {
     id: "informatics",

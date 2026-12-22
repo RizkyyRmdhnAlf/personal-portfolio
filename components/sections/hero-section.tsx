@@ -54,7 +54,6 @@ export function HeroSection() {
             <div className="flex aspect-[3/4] items-end overflow-hidden rounded-sm bg-surface">
               <ParallaxImage
                 {...profile.portrait}
-                alt={`Portrait of ${profile.name} outdoors`}
                 sizes="(min-width: 1280px) 448px, (min-width: 768px) 37vw, (min-width: 488px) 448px, calc(100vw - 40px)"
                 preload
               />
