@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rizky OS
 
-## Getting Started
+The portfolio of Rizky Ramadhan Alfarizi, built as a small desktop in the browser: a menu bar, widgets, a dock, and apps that open as windows. Phones and tablets get full-screen pages instead.
 
-First, run the development server:
+- `DESIGN.md`: visual and interaction rules
+- `WORKSPACE_PLAN.md`: architecture, saved state, and progress
+- `PLAN.md`: the original project plan
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run lint
+npx tsc --noEmit
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+All personal content is in `data/`. Components contain no facts about the owner.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+```
 
-## Learn More
+This builds the site, starts it on port 3210, and runs the Playwright tests in `tests/` with the installed Google Chrome. If something already runs on port 3210, the tests use that. To add Firefox and WebKit (Safari's engine):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx playwright install firefox webkit
+BROWSERS=all npm test                       # PowerShell: $env:BROWSERS="all"; npm test
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Needed | Use |
+|---|---|---|
+| `GITHUB_TOKEN` | No | Read only on the server, for the official contribution calendar. Without it, the site shows recent public events. |
 
-## Deploy on Vercel
+## Dependencies
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Package | Why |
+|---|---|
+| `next`, `react`, `react-dom` | Framework, server rendering, routing |
+| `tailwindcss` | Styles, with the design tokens in `app/globals.css` |
+| `motion` | Dock springs and window animations |
+| `next-themes` | Light, dark, and system theme without a flash |
+| `lucide-react` | Small interface icons. App icons are drawn for this project. |
+| `clsx`, `tailwind-merge` | Combining class names |
+| `@playwright/test` (development) | End-to-end tests |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Window dragging and resizing, the widget grid, and state are written in this project.

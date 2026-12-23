@@ -1,16 +1,25 @@
 import type { ReactNode } from "react";
 import { FadeIn, TextReveal } from "@/components/motion/reveal";
 
-// Editorial page heading with an optional supporting paragraph on the right.
-export function PageHeader({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
+// Opening heading of an app: h1 on its page, h2 in a window.
+export type Level = 1 | 2;
+
+export function PageHeader({ id, title, level = 1, children }: {
+  id: string;
+  title: string;
+  level?: Level;
+  children?: ReactNode;
+}) {
+  const Heading = `h${level}` as const;
+
   return (
-    <div className="grid gap-6 md:grid-cols-[3fr_2fr] md:items-end md:gap-12">
-      <h1 id={id} className="text-display tracking-[-0.05em]">
+    <div className="grid gap-4 @2xl:grid-cols-[3fr_2fr] @2xl:items-end @2xl:gap-10">
+      <Heading id={id} className="text-display tracking-[-0.05em]">
         <TextReveal>{title}</TextReveal>
-      </h1>
+      </Heading>
       {children && (
-        <FadeIn distance={8} delay={150}>
-          <p className="text-body-lg max-w-[34ch] md:pb-3">{children}</p>
+        <FadeIn distance={8} delay={120}>
+          <p className="text-body-lg max-w-[34ch] text-muted-foreground @2xl:pb-1.5">{children}</p>
         </FadeIn>
       )}
     </div>

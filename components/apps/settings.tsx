@@ -1,0 +1,150 @@
+"use client";
+
+import { LayoutPanelTop, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
+import { useId, type ReactNode } from "react";
+import { PageHeader, type Level } from "@/components/layout/page-header";
+import { useThemeSwitch } from "@/components/workspace/use-theme-switch";
+import { layoutStore } from "@/components/workspace/desk/widget-grid";
+import { resetLayout } from "@/components/workspace/window-store";
+import { notify } from "@/lib/notice";
+import { accents, defaultPreferences, dockSizes, wallpapers } from "@/lib/preference-options";
+import { setPreferences, usePreferences } from "@/lib/preferences";
+import { useHydrated } from "@/lib/store";
+
+const themes = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+] as const;
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div role="radiogroup" aria-labelledby={id} className="grid gap-3 border-t border-border py-5 @lg:grid-cols-[9rem_1fr] @lg:items-center @lg:gap-6">
+      <p id={id} className="font-medium">{label}</p>
+      <div className="flex min-w-0 flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
+function Choice({ name, value, checked, onSelect, label, children }: {
+  name: string;
+  value: string;
+  checked: boolean;
+  onSelect: () => void;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-border px-3 text-sm has-checked:border-accent has-checked:bg-surface has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+      <input type="radio" name={name} value={value} checked={checked} onChange={onSelect} className="sr-only" />
+      {children}
+      {label}
+    </label>
+  );
+}
+
+function Toggle({ label, note, checked, onChange }: { label: string; note: string; checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-6 border-t border-border py-4">
+      <span>
+        <span className="block font-medium">{label}</span>
+        <span className="block text-sm text-muted-foreground">{note}</span>
+      </span>
+      <input type="checkbox" role="switch" checked={checked} onChange={(event) => onChange(event.target.checked)} className="peer sr-only" />
+      <span
+        aria-hidden="true"
+        className="relative h-6 w-10 shrink-0 rounded-full border border-border bg-surface peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent after:absolute after:top-[3px] after:left-[3px] after:size-4 after:rounded-full after:bg-muted-foreground peer-checked:after:translate-x-4 peer-checked:after:bg-background motion-safe:after:transition-transform"
+      />
+    </label>
+  );
+}
+
+// Saved in this browser only.
+export function SettingsApp({ level = 1 }: { level?: Level }) {
+  const hydrated = useHydrated();
+  const { accent, wallpaper, dockSize, cursor, motion } = usePreferences();
+  const { theme, change } = useThemeSwitch();
+  // Two copies could share a document (page and window), and radio groups are matched by name.
+  const scope = `settings-${level}`;
+
+  return (
+    <div className="px-5 py-8 @2xl:px-10">
+      <PageHeader id="settings-title" title="Settings" level={level}>
+        Make the workspace yours. Everything here is saved in this browser only.
+      </PageHeader>
+      <div className="mt-8">
+        <Group label="Theme">
+          {themes.map(({ value, label, icon: Icon }) => (
+            <Choice key={value} name={`${scope}-theme`} value={value} label={label} checked={hydrated && theme === value} onSelect={() => change(value)}>
+              <Icon size={16} aria-hidden="true" />
+            </Choice>
+          ))}
+        </Group>
+        <Group label="Accent color">
+          {accents.map(({ value, label }) => (
+            <Choice key={value} name={`${scope}-accent`} value={value} label={label} checked={accent === value} onSelect={() => setPreferences({ accent: value })}>
+              <span aria-hidden="true" className="size-4 rounded-full" style={{ background: `var(--art-${value})` }} />
+            </Choice>
+          ))}
+        </Group>
+        <Group label="Background">
+          {wallpapers.map(({ value, label }) => (
+            <Choice key={value} name={`${scope}-wallpaper`} value={value} label={label} checked={wallpaper === value} onSelect={() => setPreferences({ wallpaper: value })}>
+              <WallpaperSample value={value} />
+            </Choice>
+          ))}
+        </Group>
+        {/* Phones have a fixed tab bar instead of the dock. */}
+        <div className="hidden md:block">
+          <Group label="Dock size">
+            {dockSizes.map(({ value, label }, index) => (
+              <Choice key={value} name={`${scope}-dock`} value={value} label={label} checked={dockSize === value} onSelect={() => setPreferences({ dockSize: value })}>
+                <span aria-hidden="true" className="rounded-[23%] bg-muted-foreground" style={{ width: 10 + index * 4, height: 10 + index * 4 }} />
+              </Choice>
+            ))}
+          </Group>
+        </div>
+        <Toggle
+          label="Cursor effects"
+          note="A soft light and a small ring that follow the mouse. Never shown on touch screens."
+          checked={cursor === "on"}
+          onChange={(on) => setPreferences({ cursor: on ? "on" : "off" })}
+        />
+        <Toggle
+          label="Reduce motion"
+          note="Turns off animations here. If your system already asks for less motion, that is always respected."
+          checked={motion === "reduce"}
+          onChange={(on) => setPreferences({ motion: on ? "reduce" : "system" })}
+        />
+        <div className="flex flex-wrap gap-x-8 border-t border-border pt-3">
+          <button
+            type="button"
+            onClick={() => { resetLayout(); layoutStore.set(null); notify("Windows and widgets reset"); }}
+            className="site-link hidden min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-accent desk:inline-flex"
+          >
+            <LayoutPanelTop size={15} aria-hidden="true" />
+            Reset windows and widgets
+          </button>
+          <button
+            type="button"
+            onClick={() => { setPreferences(defaultPreferences); change("system"); }}
+            className="site-link inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-accent"
+          >
+            <RotateCcw size={15} aria-hidden="true" />
+            Restore the defaults
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WallpaperSample({ value }: { value: (typeof wallpapers)[number]["value"] }) {
+  return (
+    <svg viewBox="0 0 28 18" aria-hidden="true" className="h-[1.125rem] w-7 rounded-sm bg-background text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1">
+      {value === "river" && <path d="M0 5c7-6 11 4 18 1s7-3 10-2M0 9c7-6 11 5 18 2s7-3 10-2M0 13c7-6 11 5 18 2s7-3 10-2" />}
+      {value === "grid" && <path d="M7 0v18M14 0v18M21 0v18M0 6h28M0 12h28" />}
+    </svg>
+  );
+}

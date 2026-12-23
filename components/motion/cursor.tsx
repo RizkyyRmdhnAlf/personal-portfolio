@@ -1,18 +1,13 @@
 "use client";
 
-import { useEffect, useRef, type Ref } from "react";
+import { useEffect, useRef } from "react";
+import { usePreferences } from "@/lib/preferences";
 import { usePointerMotion } from "./settings";
 
-export function CursorSpotlight({ ref }: { ref: Ref<HTMLDivElement> }) {
-  return <div ref={ref} aria-hidden="true" className="cursor-spotlight" />;
-}
-
-export function CursorFollower({ ref }: { ref: Ref<HTMLDivElement> }) {
-  return <div ref={ref} aria-hidden="true" className="cursor-follower"><span /></div>;
-}
-
+// A soft lens behind the content and a small ring that trails the native cursor.
 export function CursorEffects() {
-  const enabled = usePointerMotion();
+  const { cursor } = usePreferences();
+  const enabled = usePointerMotion() && cursor === "on";
   const light = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
 
@@ -20,6 +15,7 @@ export function CursorEffects() {
     const spotlight = light.current;
     const follower = ring.current;
     if (!enabled || !spotlight || !follower) return;
+    const layers = [spotlight, follower];
 
     let x = 0, y = 0, targetX = 0, targetY = 0;
     let frame = 0;
@@ -29,8 +25,9 @@ export function CursorEffects() {
       const settled = Math.hypot(targetX - x, targetY - y) < 0.2;
       x = settled ? targetX : x + (targetX - x) * 0.24;
       y = settled ? targetY : y + (targetY - y) * 0.24;
-      for (const layer of [spotlight, follower]) {
-        layer?.style.setProperty("--pointer", `${x}px, ${y}px`);
+      for (const layer of layers) {
+        layer.style.setProperty("--x", `${x}px`);
+        layer.style.setProperty("--y", `${y}px`);
       }
       frame = settled ? 0 : requestAnimationFrame(draw);
     }
@@ -39,8 +36,7 @@ export function CursorEffects() {
       visible = false;
       cancelAnimationFrame(frame);
       frame = 0;
-      spotlight?.removeAttribute("data-visible");
-      follower?.removeAttribute("data-visible");
+      layers.forEach((layer) => layer.removeAttribute("data-visible"));
     }
 
     function move(event: PointerEvent) {
@@ -57,11 +53,10 @@ export function CursorEffects() {
         x = targetX;
         y = targetY;
         visible = true;
-        spotlight?.toggleAttribute("data-visible", true);
-        follower?.toggleAttribute("data-visible", true);
+        layers.forEach((layer) => layer.toggleAttribute("data-visible", true));
       }
       follower?.toggleAttribute("data-interactive", !!target.closest(
-        "a[href], button:enabled, summary, [role=button]:not([aria-disabled=true])",
+        "a[href], button:enabled, summary, label, [role=button]:not([aria-disabled=true])",
       ));
       if (!frame) frame = requestAnimationFrame(draw);
     }
@@ -81,8 +76,10 @@ export function CursorEffects() {
   if (!enabled) return null;
   return (
     <>
-      <CursorSpotlight ref={light} />
-      <CursorFollower ref={ring} />
+      <div ref={light} aria-hidden="true" className="cursor-spotlight">
+        <div className="lens"><div className="river" /></div>
+      </div>
+      <div ref={ring} aria-hidden="true" className="cursor-follower"><div className="follower" /></div>
     </>
   );
 }

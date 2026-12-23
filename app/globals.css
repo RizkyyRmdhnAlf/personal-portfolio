@@ -1,44 +1,110 @@
 @import "tailwindcss";
 
+/* A screen with room for the desktop. The same condition as useDesk() in launch.tsx.
+   desk-wide fits seven widget columns; desk-narrow fits six. */
+@custom-variant desk {
+  @media (min-width: 64rem) and (min-height: 35.5rem) { @slot; }
+}
+
+@custom-variant desk-wide {
+  @media (min-width: 71rem) and (min-height: 35.5rem) { @slot; }
+}
+
+@custom-variant desk-narrow {
+  @media (min-width: 64rem) and (max-width: 70.99rem) and (min-height: 35.5rem) { @slot; }
+}
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --background: #f7f7f2;
-  --foreground: #181818;
-  --accent: #355e3b;
-  --muted-foreground: #737373;
-  --border: #deded6;
-  --surface: #efefe8;
-  --accent-hover: #294a2e;
+  --background: #ebe6d9;
+  --panel: #f8f5ec;
+  --surface: #e3ddcd;
+  --border: #d0c8b5;
+  --foreground: #1b211d;
+  --muted-foreground: #5c6358;
+  --accent: #2e5c3c;
+  --accent-hover: #1f4530;
+  --line: #d3ccb9;
+  --danger: #9b2f1d;
+  --shadow: 60 50 30;
 
-  --gutter: 1.25rem;
-  --section-space: 3rem;
-  --columns: 4;
+  /* Paper-cut artwork. The same in both themes, like printed objects. */
+  --art-ink: #17201b;
+  --art-forest: #2f5f42;
+  --art-moss: #9bbf95;
+  --art-bone: #efe8d6;
+  --art-ochre: #dba548;
+  --art-clay: #c2603f;
+  --art-lake: #4d7f7c;
+  --art-stone: #4a564e;
+  --art-pine: #1f4330;
+  /* Note paper, which has to stand apart from the desk in each theme. */
+  --paper: #f5e6bd;
+  --photo: #fffdf6;
+
+  /* Never less than the notch beside a phone held sideways. */
+  --gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --section-space: 2.5rem;
+  --bar: 3rem;
+  --dock-icon: 2.75rem;
+  /* Room kept below the page for the fixed dock. */
+  --dock-space: calc(5rem + env(safe-area-inset-bottom));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme="dark"] {
-  --background: #121512;
-  --foreground: #edefe8;
-  --accent: #a3c9a8;
-  --muted-foreground: #a0a59d;
-  --border: #30362f;
-  --surface: #1b201b;
-  --accent-hover: #b8d9bc;
+  --background: #0e1411;
+  --panel: #161e19;
+  --surface: #202a24;
+  --border: #2d3a32;
+  --foreground: #ebe8da;
+  --muted-foreground: #a1ac9f;
+  --accent: #9fcf9f;
+  --accent-hover: #bfe3bd;
+  --line: #1b2520;
+  --danger: #f2a48f;
+  --shadow: 0 0 0;
+  --paper: #efe8d6;
+  --photo: #efe8d6;
 }
+
+:root[data-accent="ochre"] { --accent: #7a5410; --accent-hover: #5c3e08; }
+:root[data-accent="clay"] { --accent: #97401f; --accent-hover: #752f14; }
+:root[data-accent="lake"] { --accent: #235c62; --accent-hover: #17454a; }
+:root[data-theme="dark"][data-accent="ochre"] { --accent: #e3b45f; --accent-hover: #f0ca86; }
+:root[data-theme="dark"][data-accent="clay"] { --accent: #eb9b79; --accent-hover: #f6b89d; }
+:root[data-theme="dark"][data-accent="lake"] { --accent: #8ec9cb; --accent-hover: #afdfe0; }
+
+:root[data-dock-size="small"] { --dock-icon: 2.25rem; }
+/* Follows the screen, so a full dock still fits at 1024px. */
+:root[data-dock-size="large"] { --dock-icon: min(3.25rem, 4.4vw); }
 
 @media (min-width: 48rem) {
   :root {
-    --gutter: 2rem;
-    --section-space: 4rem;
-    --columns: 8;
+    --gutter: max(1.75rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    --section-space: 3.5rem;
+    --dock-space: calc(6.25rem + env(safe-area-inset-bottom));
   }
 }
 
-@media (min-width: 64rem) {
+/* A phone held sideways: a low dock, so the page keeps the screen. */
+@media (min-width: 48rem) and (max-height: 30rem) {
+  html:root[data-dock-size] {
+    --dock-icon: 1.5rem;
+    --dock-space: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 64rem) and (min-height: 35.5rem) {
   :root {
-    --gutter: 4rem;
-    --section-space: clamp(6rem, 8vw, 8rem);
-    --columns: 12;
+    --bar: 2rem;
+    --dock-space: 5.5rem;
+  }
+
+  /* Without hover the dock keeps its labels, so it is taller. */
+  @media (hover: none) {
+    :root { --dock-space: 6.75rem; }
   }
 }
 
@@ -50,6 +116,7 @@
   --color-border: var(--border);
   --color-surface: var(--surface);
   --color-accent-hover: var(--accent-hover);
+  --color-panel: var(--panel);
   --font-display: var(--font-manrope), sans-serif;
   --font-sans: var(--font-inter), sans-serif;
   --font-mono: var(--font-plex-mono), monospace;
@@ -57,117 +124,83 @@
 
 @theme {
   --spacing: 0.25rem;
-  --text-display: clamp(3rem, 7vw, 6rem);
-  --text-display--line-height: 1.04;
-  --text-body-lg: clamp(1.125rem, 1rem + 0.3vw, 1.25rem);
-  --text-meta: clamp(0.6875rem, 0.625rem + 0.15vw, 0.75rem);
+  /* Container units, so shared content fits a page and a window alike. */
+  --text-display: clamp(2.5rem, 8cqi, 5.5rem);
+  --text-display--line-height: 1.02;
+  --text-title: clamp(1.375rem, 3.2cqi, 2rem);
+  --text-title--line-height: 1.15;
+  --text-body-lg: clamp(1.0625rem, 1rem + 0.3cqi, 1.1875rem);
+  --text-meta: 0.75rem;
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: calc(var(--bar) + 1rem);
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   body {
     min-height: 100dvh;
+    padding-top: var(--bar);
+    padding-bottom: var(--dock-space);
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-inter), sans-serif;
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.6;
     overflow-wrap: anywhere;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2, h3, h4 {
     font-family: var(--font-manrope), sans-serif;
     font-weight: 600;
     line-height: 1.15;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
   }
 
-  h1 {
-    font-size: clamp(3rem, 5vw, 4.5rem);
-    letter-spacing: -0.05em;
-  }
-
-  h2 {
-    font-size: clamp(2.25rem, 4vw, 3rem);
-  }
-
-  h3 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-  }
-
-  h4 {
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
+  main:focus,
+  header:focus {
+    outline: none;
   }
 
   p {
     max-width: 70ch;
+    text-wrap: pretty;
   }
 
-  /* When a link navigation scrolls a new page into view, keep the site header visible. */
-  main {
-    scroll-margin-top: 6rem;
-  }
-
-  small {
-    font-size: 0.875rem;
+  ::selection {
+    background: var(--accent);
+    color: var(--background);
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 4px;
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     body {
-      transition: background-color 150ms ease, color 150ms ease;
+      transition: background-color 250ms ease, color 250ms ease;
     }
   }
 }
 
 @layer components {
-  :is(#work, #about, #experience, #contact):focus-visible {
-    outline: none;
-  }
-
-  :is(#work, #about, #experience, #contact):focus-visible h2 {
-    text-decoration: underline 2px var(--accent);
-    text-underline-offset: 0.15em;
-  }
-
-  @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (prefers-reduced-motion: no-preference) {
-    .project-preview :is(img, svg) {
-      transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .project-preview img:hover,
-    .project-preview:has(a:hover) img {
-      transform: scale(1.035);
-    }
-
-    .project-preview a:hover svg {
-      transform: translateX(4px);
-    }
-
-    .gallery-image img {
-      transition: scale 350ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .gallery-image:hover img {
-      scale: 1.03;
-    }
-  }
-
-  html:has(.mobile-menu[open]) {
-    overflow: hidden;
-  }
-
-  .mobile-menu::backdrop {
-    background: transparent;
+  .text-meta {
+    font-family: var(--font-plex-mono), monospace;
+    line-height: 1.5;
   }
 
   .site-link:is(:hover, :focus-visible) {
     color: var(--accent-hover);
   }
 
+  /* Underlined state for filters. */
   .nav-link {
     position: relative;
   }
@@ -182,70 +215,697 @@
     transform-origin: left;
   }
 
-  .nav-link:is([aria-current], [aria-pressed="true"], :hover, :focus-visible)::after {
+  .nav-link:is([aria-pressed="true"], :hover, :focus-visible)::after {
     transform: scaleX(1);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .site-link {
-      transition: color 150ms ease;
-    }
+  /* ---- Desk ---- */
 
-    .nav-link::after {
-      transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .mobile-menu {
-      opacity: 0;
-      transform: translateY(-0.75rem);
-      transition:
-        opacity 200ms ease,
-        transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
-        display 250ms allow-discrete,
-        overlay 250ms allow-discrete;
-    }
-
-    .mobile-menu[open] {
-      opacity: 1;
-      transform: none;
-    }
-
-    @starting-style {
-      .mobile-menu[open] {
-        opacity: 0;
-        transform: translateY(-0.75rem);
-      }
-
-      .nav-link[aria-current]::after {
-        transform: scaleX(0);
-      }
-    }
-
-    /* Rows that appear after a filter change fade in; the first load uses StaggerReveal. */
-    .project-archive[data-filtered] ul > li {
-      transition:
-        opacity 250ms ease,
-        translate 400ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @starting-style {
-      .project-archive[data-filtered] ul > li {
-        opacity: 0;
-        translate: 0 0.5rem;
-      }
-    }
+  .wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: var(--line);
   }
 
-  .layout-grid {
+  :root[data-wallpaper="river"] .river {
+    mask: url("/wallpapers/river.svg") center / cover no-repeat;
+  }
+
+  :root[data-wallpaper="grid"] .river {
+    opacity: 0.6;
+    mask:
+      linear-gradient(#000 1px, transparent 1px) 0 0 / 100% 32px,
+      linear-gradient(90deg, #000 1px, transparent 1px) 0 0 / 32px 100%;
+  }
+
+  :root[data-wallpaper="plain"] .river {
+    display: none;
+  }
+
+  .panel {
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--panel);
+  }
+
+  /* A sheet of paper: stays light in both themes, with one corner cut. */
+  .slip {
+    --accent: #2e5c3c;
+    background: var(--paper);
+    color: var(--art-ink);
+    clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 0 100%);
+    position: relative;
+  }
+
+  .slip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--art-ochre);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+
+  .slip textarea {
+    background: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), rgb(23 32 27 / 0.16) calc(1.75rem - 1px) 1.75rem) local;
+    line-height: 1.75rem;
+  }
+
+  .row-link {
+    border-radius: 0.5rem;
+  }
+
+  .row-link:is(:hover, :focus-visible, [data-current="true"]) {
+    background: var(--surface);
+  }
+
+  /* ---- Desktop widgets ---- */
+
+  .desk-grid {
+    --cell: 148px;
     display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
-  .text-meta {
-    font-family: var(--font-plex-mono), monospace;
-    line-height: 1.5;
+  @media (min-width: 40rem) {
+    .desk-grid { grid-template-columns: 1fr 1fr; }
+    [data-widget="profile"] { grid-row: span 2; }
   }
+
+  /* Cells shrink from 148 to 128px so the grid stays above the dock and left of the icons. */
+  @media (min-width: 64rem) and (min-height: 35.5rem) {
+    .desk-grid {
+      --fit: calc((100dvh - var(--bar) - var(--dock-space) - 1.5rem - 2rem) / 3);
+      --cell: clamp(128px, min((100vw - 224px) / 6, var(--fit)), 148px);
+      position: absolute;
+      top: 1.5rem;
+      left: 1.5rem;
+      grid-template-columns: repeat(6, var(--cell));
+      grid-template-rows: repeat(3, var(--cell));
+      /* Larger screens have room for more columns and rows. */
+      grid-auto-columns: var(--cell);
+      grid-auto-rows: var(--cell);
+    }
+
+    .desk-widget {
+      grid-area: var(--at-row, var(--narrow-row)) / var(--at-col, var(--narrow-col)) / span var(--h) / span var(--w);
+      user-select: none;
+    }
+
+    .desk-widget textarea { user-select: text; }
+  }
+
+  @media (min-width: 71rem) and (min-height: 35.5rem) {
+    .desk-grid {
+      --cell: clamp(128px, min((100vw - 240px) / 7, var(--fit)), 148px);
+      grid-template-columns: repeat(7, var(--cell));
+    }
+
+    .desk-widget {
+      grid-area: var(--at-row, var(--row)) / var(--at-col, var(--col)) / span var(--h) / span var(--w);
+    }
+  }
+
+  .desk-widget {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  :root[data-widgets="pending"] .desk-grid { visibility: hidden; }
+
+  .desk-widget[data-dragging] {
+    z-index: 5;
+    cursor: grabbing;
+  }
+
+  .desk-widget[data-dragging] .panel {
+    box-shadow: 0 24px 48px -18px rgb(var(--shadow) / 0.6);
+  }
+
+  .drop-mark {
+    border: 2px dashed var(--accent);
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    pointer-events: none;
+  }
+
+  .drop-mark[data-fits="false"] {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+  }
+
+  .widget-handle {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 2px dashed var(--accent);
+    border-radius: 0.875rem;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .widget-handle:active { cursor: grabbing; }
+
+  /* In the empty middle of the menu bar, so it covers no widget. */
+  .arrange-bar {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    z-index: 1101;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: calc(var(--bar) - 1px);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .context-menu .menu {
+    position: fixed;
+    z-index: 1200;
+  }
+
+  .tile {
+    position: relative;
+    min-width: 0;
+    padding: calc(var(--cell) * 0.108);
+  }
+
+  .desk-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    width: 6rem;
+    padding: 0.5rem 0.25rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    user-select: none;
+  }
+
+  /* The label has its own background, so wallpaper lines never cross it. */
+  .desk-icon span {
+    padding: 0 0.375rem;
+    border-radius: 0.3125rem;
+    background: var(--background);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .desk-icon[data-selected="true"] {
+    border-color: var(--border);
+    background: var(--surface);
+  }
+
+  .desk-icon[data-selected="true"] span {
+    background: var(--accent);
+    color: var(--background);
+  }
+
+  /* ---- Menu bar ---- */
+
+  .menu-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1100;
+    height: var(--bar);
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+
+  .skip-link {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: var(--gutter);
+    z-index: 1;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* ---- Dock ---- */
+
+  .dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1000;
+    padding: 0.25rem 0.5rem env(safe-area-inset-bottom);
+  }
+
+  .dock-base {
+    position: absolute;
+    inset: 0;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+  }
+
+  .dock-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted-foreground);
+  }
+
+  .dock-link:is(:hover, :focus-visible, [data-active="true"]) {
+    color: var(--foreground);
+  }
+
+  .dock-tip {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .dock-mark {
+    position: absolute;
+    bottom: 0.0625rem;
+    height: 3px;
+    width: 0;
+    border-radius: 2px;
+    background: var(--muted-foreground);
+  }
+
+  .dock-link[data-open="true"] .dock-mark {
+    width: 0.5rem;
+  }
+
+  .dock-link[data-active="true"] .dock-mark {
+    width: 1.25rem;
+    background: var(--accent);
+  }
+
+  @media (min-width: 48rem) {
+    .dock {
+      inset: auto auto calc(0.75rem + env(safe-area-inset-bottom)) 50%;
+      translate: -50% 0;
+      padding: 0.5rem 0.875rem 0.375rem;
+    }
+
+    .dock-base {
+      border: 1px solid var(--border);
+      border-radius: 1.125rem;
+      box-shadow: 0 10px 30px -14px rgb(var(--shadow) / 0.45);
+    }
+
+    /* The label becomes a tooltip above the icon. */
+    .dock-tip {
+      position: absolute;
+      bottom: calc(100% + 1.375rem);
+      padding: 0.4375rem 0.625rem;
+      border-radius: 0.375rem;
+      background: var(--foreground);
+      color: var(--background);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      opacity: 0;
+      translate: 0 0.375rem;
+      scale: 0.96;
+      pointer-events: none;
+    }
+
+    .dock-link:is(:hover, :focus-visible) .dock-tip {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  /* No hover: keep the labels visible under the icons. */
+  @media (min-width: 48rem) and (hover: none) {
+    .dock-tip {
+      position: static;
+      padding: 0.25rem 0 0.375rem;
+      background: none;
+      color: inherit;
+      font-size: 0.6875rem;
+      opacity: 1;
+      translate: none;
+      scale: none;
+    }
+  }
+
+  @media (min-width: 48rem) and (max-height: 30rem) {
+    .dock {
+      bottom: 0;
+      padding: 0.25rem 0.875rem env(safe-area-inset-bottom);
+    }
+
+    .dock-base {
+      border-bottom: 0;
+      border-radius: 1rem 1rem 0 0;
+    }
+
+    .dock-link { min-width: 2.75rem; padding-bottom: 0.125rem; }
+  }
+
+  .menu-button {
+    height: 1.625rem;
+    padding: 0 0.625rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+
+  .menu-button:is(:hover, [aria-expanded="true"]) {
+    background: var(--surface);
+  }
+
+  .menu {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    min-width: 14rem;
+    max-height: calc(100dvh - var(--bar) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.3125rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--panel);
+    box-shadow: 0 18px 40px -16px rgb(var(--shadow) / 0.6);
+  }
+
+  .menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 1.875rem;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0 0.625rem 0 0.375rem;
+    border-radius: 0.375rem;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .menu-item:is(:hover, :focus) {
+    outline: none;
+    background: var(--accent);
+    color: var(--background);
+  }
+
+  /* ---- Windows ---- */
+
+  .window {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--panel);
+    box-shadow: 0 4px 12px -8px rgb(var(--shadow) / 0.4);
+  }
+
+  .window[data-active="true"] {
+    border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+    box-shadow: 0 28px 60px -20px rgb(var(--shadow) / 0.65), 0 6px 18px -8px rgb(var(--shadow) / 0.4);
+  }
+
+  .window-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted-foreground);
+  }
+
+  .window[data-active="true"] .window-bar,
+  .page-sheet .window-bar {
+    color: var(--foreground);
+  }
+
+  .window-title:focus-visible {
+    outline-offset: -4px;
+  }
+
+  /* Paper dots in a 24px target each. Grey while the window is in the back, colored in front or
+     when the pointer or focus is on them. */
+  .window-controls {
+    display: flex;
+    flex: none;
+    padding-left: 0.5rem;
+  }
+
+  .window-controls > * {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    color: transparent;
+    cursor: pointer;
+  }
+
+  .window-controls > *::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--muted-foreground) 55%, var(--panel));
+  }
+
+  .window-controls svg {
+    grid-area: 1 / 1;
+    z-index: 1;
+  }
+
+  :is(.window[data-active="true"], .page-sheet) .window-controls > *::before,
+  .window-controls:is(:hover, :focus-within) > *::before {
+    background: var(--dot);
+  }
+
+  .window-controls:is(:hover, :focus-within) > * {
+    color: var(--art-ink);
+  }
+
+  .window-controls [data-control="close"] { --dot: #c2603f; }
+  .window-controls [data-control="minimize"] { --dot: #dba548; }
+  .window-controls [data-control="maximize"] { --dot: #9fcf9f; }
+
+  .window-controls > :focus-visible {
+    outline-offset: -1px;
+  }
+
+  /* Resize handles: a strip along each side and a square on each corner, half outside. */
+  .window-edge {
+    position: absolute;
+    touch-action: none;
+  }
+
+  .window-edge:is([data-edge="n"], [data-edge="s"]) { inset-inline: 0.5rem; height: 0.5rem; cursor: ns-resize; }
+  .window-edge:is([data-edge="e"], [data-edge="w"]) { inset-block: 0.5rem; width: 0.5rem; cursor: ew-resize; }
+  .window-edge:is([data-edge="ne"], [data-edge="nw"], [data-edge="se"], [data-edge="sw"]) { width: 0.875rem; height: 0.875rem; }
+  .window-edge:is([data-edge="nw"], [data-edge="se"]) { cursor: nwse-resize; }
+  .window-edge:is([data-edge="ne"], [data-edge="sw"]) { cursor: nesw-resize; }
+  .window-edge[data-edge^="n"] { top: -0.25rem; }
+  .window-edge[data-edge^="s"] { bottom: -0.25rem; }
+  .window-edge:is([data-edge="e"], [data-edge="ne"], [data-edge="se"]) { right: -0.25rem; }
+  .window-edge:is([data-edge="w"], [data-edge="nw"], [data-edge="sw"]) { left: -0.25rem; }
+
+  /* Fingers need 44px. The menu bar keeps its height; its targets reach a little below it. */
+  @media (pointer: coarse) {
+    .menu-item { min-height: 2.75rem; }
+    .window-bar { height: 2.75rem; }
+    .window-controls { padding-left: 0; }
+    .window-controls > * { width: 2.75rem; height: 2.75rem; }
+    .window-edge:is([data-edge="n"], [data-edge="s"]) { height: 1rem; }
+    .window-edge:is([data-edge="e"], [data-edge="w"]) { width: 1rem; }
+    .window-edge:is([data-edge="ne"], [data-edge="nw"], [data-edge="se"], [data-edge="sw"]) { width: 1.75rem; height: 1.75rem; }
+    .window-edge[data-edge^="n"] { top: -0.75rem; }
+    .window-edge[data-edge^="s"] { bottom: -0.75rem; }
+    .window-edge:is([data-edge="e"], [data-edge="ne"], [data-edge="se"]) { right: -0.75rem; }
+    .window-edge:is([data-edge="w"], [data-edge="nw"], [data-edge="sw"]) { left: -0.75rem; }
+  }
+
+  @media (min-width: 64rem) and (min-height: 35.5rem) and (pointer: coarse) {
+    .menu-bar :is(a, button):not(.menu *, .skip-link) {
+      position: relative;
+      min-width: 2.75rem;
+    }
+
+    .menu-bar :is(a, button):not(.menu *, .skip-link)::after {
+      content: "";
+      position: absolute;
+      inset: -0.1875rem 0 auto;
+      height: 2.9375rem;
+    }
+  }
+
+  .snap-preview {
+    position: absolute;
+    border: 2px solid var(--accent);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+
+  /* ---- Mission Control ---- */
+
+  .mission-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--background);
+  }
+
+  .mission-spot {
+    position: absolute;
+    border-radius: 0.625rem;
+    cursor: pointer;
+  }
+
+  .mission-spot:hover { outline: 2px solid var(--muted-foreground); outline-offset: 4px; }
+
+  .mission-spot:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+  .mission-label {
+    position: absolute;
+    top: calc(100% + 0.625rem);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    font-family: var(--font-manrope), sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* A minimized window in the dock. */
+  .mini-window {
+    display: grid;
+    place-items: center;
+    width: var(--dock-icon);
+    height: var(--dock-icon);
+    padding-top: 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: linear-gradient(var(--border) 0.4375rem, var(--surface) 0.4375rem);
+  }
+
+  /* ---- Heatmap ---- */
+
+  .heatmap {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .heat-cell {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--surface);
+  }
+
+  .heat-cell[data-level="1"] { background: color-mix(in oklab, var(--accent) 34%, var(--panel)); }
+  .heat-cell[data-level="2"] { background: color-mix(in oklab, var(--accent) 56%, var(--panel)); }
+  .heat-cell[data-level="3"] { background: color-mix(in oklab, var(--accent) 78%, var(--panel)); }
+  .heat-cell[data-level="4"] { background: var(--accent); }
+
+  .heat-cell[data-level="none"] {
+    background: transparent;
+    outline: 1px dashed var(--border);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .wallpaper { display: none; }
+    .heat-cell { forced-color-adjust: none; }
+  }
+
+  /* ---- Hover and state transitions ---- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-link,
+    .row-link,
+    .dock-link {
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .nav-link::after { transition: transform 250ms var(--ease); }
+    .dock-mark { transition: width 250ms var(--ease), background-color 150ms ease; }
+    .dock-tip { transition: opacity 120ms ease, translate 200ms var(--ease), scale 200ms var(--ease); }
+    .window { transition: box-shadow 200ms ease, border-color 200ms ease; }
+    .snap-preview { animation: page-fade-in-only 120ms ease; }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cover-zoom :is(img, svg) { transition: scale 400ms var(--ease); }
+    .cover-zoom:is(:hover, :focus-visible) :is(img, svg),
+    .gallery-image:hover img { scale: 1.035; }
+    .gallery-image img { transition: scale 350ms var(--ease); }
+  }
+
+  /* ---- Command palette ---- */
+
+  .palette {
+    margin: 12vh auto auto;
+    width: min(38rem, calc(100vw - 2rem));
+    max-height: min(32rem, 70dvh);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--panel);
+    color: var(--foreground);
+    box-shadow: 0 30px 70px -20px rgb(var(--shadow) / 0.6);
+  }
+
+  .palette::backdrop {
+    background: rgb(10 14 12 / 0.45);
+  }
+
+  @media (max-width: 47.99rem) {
+    .palette {
+      margin: auto 0 0;
+      width: 100%;
+      max-width: none;
+      max-height: 82dvh;
+      border-radius: 1rem 1rem 0 0;
+    }
+  }
+
+  /* With reduced motion, a short fade takes the place of movement. */
+  :is(.palette[open], .mission-backdrop, .mission-spot) { animation: page-fade-in-only 120ms linear; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .palette[open] { animation: palette-in 200ms var(--ease); }
+    .palette[open]::backdrop { animation: page-fade-in-only 150ms ease; }
+  }
+}
+
+@keyframes palette-in {
+  from { opacity: 0; translate: 0 -0.75rem; scale: 0.985; }
+}
+
+@keyframes page-fade-in-only {
+  from { opacity: 0; }
 }
 
 @layer components {
@@ -255,64 +915,67 @@
     inset: 0;
     pointer-events: none;
     overflow: clip;
-  }
-
-  .cursor-spotlight {
-    z-index: -1;
-    --intensity: 0.065;
-  }
-
-  [data-theme="dark"] .cursor-spotlight {
-    --intensity: 0.14;
-  }
-
-  .cursor-follower {
-    z-index: 10;
-    --intensity: 0.7;
-  }
-
-  .cursor-spotlight::before,
-  .cursor-follower span {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
     opacity: 0;
-    translate: -50% -50%;
-    transform: translate3d(var(--pointer, 0px, 0px), 0);
-    transition: opacity 150ms ease;
+    transition: opacity 200ms ease;
   }
 
-  .cursor-spotlight::before {
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(closest-side, var(--accent), transparent);
+  .cursor-spotlight[data-visible],
+  .cursor-follower[data-visible] {
+    opacity: 1;
   }
 
-  .cursor-follower span {
+  .cursor-spotlight { z-index: -1; }
+  .cursor-follower { z-index: 1400; }
+
+  /* A lens that follows the pointer: a soft glow, plus the wallpaper lines redrawn in the accent.
+     The lines are shifted back by the same amount, so they stay aligned with the wallpaper. */
+  .lens {
+    position: absolute;
+    width: 32rem;
+    height: 32rem;
+    margin: -16rem;
+    overflow: hidden;
+    transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+    mask: radial-gradient(closest-side, #000, transparent);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+  }
+
+  .lens .river {
+    position: absolute;
+    top: 16rem;
+    left: 16rem;
+    width: 100vw;
+    height: 100vh;
+    transform: translate3d(calc(-1 * var(--x, 0px)), calc(-1 * var(--y, 0px)), 0);
+    background: var(--accent);
+    opacity: 0.34;
+  }
+
+  .follower {
+    position: absolute;
     width: 28px;
     height: 28px;
+    margin: -14px;
+    transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
   }
 
-  .cursor-follower span::before {
+  .follower::before {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: 50%;
     border: 1px solid var(--accent);
-    transition: scale 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 50%;
+    opacity: 0.75;
+    transition: scale 250ms var(--ease), opacity 150ms ease;
   }
 
-  .cursor-follower[data-interactive] span::before {
-    scale: 1.57;
-  }
-
-  .cursor-spotlight[data-visible]::before,
-  .cursor-follower[data-visible] span {
-    opacity: var(--intensity);
+  .cursor-follower[data-interactive] .follower::before {
+    scale: 1.5;
+    opacity: 1;
   }
 }
 
-/* Page cross-fade from PageTransition. Kept within the 200-350ms page transition range. */
+/* Page cross-fade from PageTransition, and the theme cross-fade on the root. */
 ::view-transition {
   pointer-events: none;
 }
@@ -326,23 +989,66 @@
 }
 
 @keyframes page-fade-out {
-  to {
-    opacity: 0;
-  }
+  to { opacity: 0; }
 }
 
 @keyframes page-fade-in {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
+  from { opacity: 0; translate: 0 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
+  ::view-transition-group(*) { animation-duration: 0s !important; }
+  ::view-transition-old(*) { animation: 120ms linear both page-fade-out !important; }
+  ::view-transition-new(*) { animation: 120ms linear both page-fade-in-only !important; }
+}
+
+/* The visitor's own "reduce motion" setting, for people whose system doesn't ask for it. */
+:root[data-motion="reduce"] :is(*, *::before, *::after, *::backdrop) {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+:root[data-motion="reduce"] :is(.palette[open], .mission-backdrop, .mission-spot) {
+  animation: page-fade-in-only 120ms linear !important;
+}
+
+:root[data-motion="reduce"]::view-transition-group(*) { animation-duration: 0s !important; }
+:root[data-motion="reduce"]::view-transition-old(*) { animation: 120ms linear both page-fade-out !important; }
+:root[data-motion="reduce"]::view-transition-new(*) { animation: 120ms linear both page-fade-in-only !important; }
+
+/* The resume prints as a clean sheet, in light colors whatever the theme. */
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  /* Repeated to outrank the theme and accent selectors. */
+  html:root:root:root {
+    font-size: 13px;
+    color-scheme: light;
+    --background: #fff;
+    --panel: #fff;
+    --surface: #ececec;
+    --foreground: #000;
+    --muted-foreground: #4a4a4a;
+    --accent: #2e5c3c;
+    --border: #c8c8c8;
+  }
+
+  .menu-bar, .dock, .wallpaper, .page-sheet .window-bar, .no-print, footer {
+    display: none !important;
+  }
+
+  .heat-cell, .bg-accent {
+    print-color-adjust: exact;
+  }
+
+  body, .page-sheet {
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
   }
 }

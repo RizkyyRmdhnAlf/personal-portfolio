@@ -1,0 +1,57 @@
+"use client";
+
+import { useMemo, useSyncExternalStore } from "react";
+import { cn } from "@/lib/utils";
+
+function subscribe(update: () => void) {
+  const timer = setInterval(update, 1000);
+  return () => clearInterval(timer);
+}
+
+// The owner's local time, wherever the visitor is. Empty on the server, so nothing goes stale.
+export function Clock({ timeZone, label, place, compact, className }: {
+  timeZone: string;
+  label: string;
+  place: string;
+  // The desktop widget: hours and minutes with the date and place below.
+  compact?: boolean;
+  className?: string;
+}) {
+  const format = useMemo(() => {
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+    const date = new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "long", day: "numeric", month: "long" });
+    return () => `${time.format(Date.now())}|${date.format(Date.now())}`;
+  }, [timeZone]);
+  const now = useSyncExternalStore(subscribe, format, () => "--:--:--|");
+  const [time, date] = now.split("|");
+
+  if (compact) {
+    const [city] = place.split(",");
+    return (
+      <section aria-label={`Local time in ${city}`} className={cn("panel tile flex flex-col justify-between", className)}>
+        <time dateTime={date ? time.slice(0, 5) : undefined} className="block font-display text-[3.5rem] leading-[0.9] font-medium tracking-[-0.05em]">
+          {time.slice(0, 5)}
+        </time>
+        <p className="mt-3 min-h-10 text-sm leading-5 desk:mt-0">
+          {date && <>{date} <span className="block text-muted-foreground">{city} ({label})</span></>}
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label={`Local time in ${place}`} className={cn("text-[clamp(4rem,6.6vw,6.75rem)]", className)}>
+      <p className="flex items-start font-display leading-[0.85] font-medium tracking-[-0.05em]">
+        <time dateTime={date ? time : undefined} className="flex items-start">
+          {time.slice(0, 5)}
+          <span aria-hidden="true" className="mt-[0.1em] ml-2 text-[0.24em] leading-none font-semibold tracking-normal text-accent tabular-nums">
+            {time.slice(6)}
+          </span>
+        </time>
+      </p>
+      <p className="mt-4 min-h-6 text-sm">
+        {date && <>{date} <span className="text-muted-foreground">in {place} ({label})</span></>}
+      </p>
+    </section>
+  );
+}

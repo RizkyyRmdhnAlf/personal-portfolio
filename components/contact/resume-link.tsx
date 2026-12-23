@@ -15,7 +15,7 @@ export function ResumeLink({ className }: { className?: string }) {
       className={cn("site-link inline-flex min-h-11 items-center gap-2 text-sm font-medium", className)}
     >
       <FileText size={16} aria-hidden="true" />
-      View resume
+      View CV
       <span className="sr-only">(PDF, opens in a new tab)</span>
     </a>
   );

@@ -1,6 +1,8 @@
 
 # RIZKY — Portfolio Development Plan
 
+> **Rizky OS redesign.** The desktop-inspired redesign is planned and tracked in `WORKSPACE_PLAN.md`. It is implemented and validated locally, and it replaces the navigation, homepage sections, and project archive described in the earlier phases below. Owner review, missing assets, and deployment are still open.
+
 ## 1. Project Overview
 
 Project: Rizky Personal Portfolio
@@ -669,17 +671,17 @@ Test screen widths:
 
 Tasks:
 
-- [ ] Test mobile navigation.
-- [ ] Test typography scaling.
-- [ ] Test layout overflow.
-- [ ] Test keyboard navigation.
-- [ ] Test focus indicators.
-- [ ] Test theme contrast.
-- [ ] Test reduced-motion mode.
-- [ ] Test touch interactions.
-- [ ] Test image alternative text.
-- [ ] Test semantic heading structure.
-- [ ] Test light and dark themes.
+- [x] Test mobile navigation.
+- [x] Test typography scaling.
+- [x] Test layout overflow.
+- [x] Test keyboard navigation.
+- [x] Test focus indicators.
+- [x] Test theme contrast.
+- [x] Test reduced-motion mode.
+- [x] Test touch interactions.
+- [x] Test image alternative text.
+- [x] Test semantic heading structure.
+- [x] Test light and dark themes.
 
 Acceptance criteria:
 

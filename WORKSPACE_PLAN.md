@@ -1,0 +1,115 @@
+# Rizky OS: Workspace Plan
+
+Rizky OS turns the portfolio into a personal desktop: a desk, a dock, and apps that open as windows. Design rules are in `DESIGN.md`. This file covers architecture, state, and progress.
+
+Functional inspiration: https://ghufronainun.tech/. Only ideas are reused (a desk with widgets, a dock, app windows, a terminal). No layout, branding, artwork, icons, wallpaper, or text is copied.
+
+Status legend: `[x]` done and verified, `[ ]` open.
+
+## 1. What changed and what stayed
+
+| Area | Kept | Changed |
+|---|---|---|
+| Data | `data/profile.ts`, `projects.ts`, `experience.ts`, `technologies.ts` | `data/navigation.ts` became `data/apps.ts`. `data/learning.ts` is new and empty. |
+| Routes | `/`, `/projects`, `/projects/[slug]`, `/about`, `/experience`, `/contact`, 404, `proxy.ts` | New: `/terminal`, `/resume`, `/settings`, `/ringkasan`, `/github`. |
+| Projects | Case study content, gallery, pagination | The archive became a file-manager style explorer. |
+| Motion | Reveal, magnetic, parallax, page transition | The cursor light reveals the wallpaper, and settings can turn effects off. |
+| Shell | Theme toggle, footer | The navbar became a menu bar, a dock, and a command palette. |
+
+## 2. Principle: pages first, windows second
+
+Each app is one component in `components/apps/`. Its route renders it in a `PageFrame`. The homepage renders the same component inside a `Window`. Nothing is written twice, and every link is an ordinary `<a>`. On the desk of a large screen, `LinkRouter` turns plain clicks on app links into windows.
+
+## 3. Architecture
+
+```
+app/layout.tsx
+├─ preferences script        lib/preference-options.ts   applied before first paint
+├─ wallpaper, CursorEffects
+├─ LinkRouter                components/workspace/launch.tsx
+│  ├─ MenuBar                menu-bar.tsx, menus in use-menus.ts
+│  ├─ page
+│  │  ├─ /        → Desk (desk/*) + WindowLayer (window-layer.tsx → window.tsx)
+│  │  ├─ /ringkasan → Summary (components/summary)
+│  │  └─ others   → PageFrame (page-frame.tsx) → components/apps/*
+│  └─ Dock                   dock.tsx
+├─ ShortcutsDialog           shortcuts-dialog.tsx
+└─ CommandPalette            command-palette.tsx
+
+lib/github.ts     server-only GitHub requests, cached
+lib/terminal.ts   pure command lookup over data/*
+lib/store.ts      small external store, optionally saved to localStorage
+```
+
+## 4. State
+
+| State | Where | Notes |
+|---|---|---|
+| Open windows, order | `sessionStorage`, `rizky-os-open` | `window-store.ts`. The array order is the stacking order. Restored after a reload in the same tab. |
+| Window position, size, snap | `localStorage`, `rizky-os-windows` | One entry per app. The rules are in `window-geometry.ts`. |
+| Front window | Address, `/?open=app/detail` | Opening pushes a history entry; other changes replace it. |
+| Widget positions | `localStorage`, `rizky-os-widgets` | `desk/widget-grid.ts` has the rules. Empty means the first arrangement. Hidden until placed on load, so nothing jumps. |
+| Mission Control, arranging | Memory | End when a window opens or the desk is left. |
+| Theme | `next-themes` | Light, dark, or system. |
+| Accent, background, cursor, motion | `localStorage`, `rizky-os` | Mirrored to data attributes on `<html>`. |
+| Notes, explorer view | `localStorage`, `rizky-os-notes`, `rizky-os-explorer` | Never sent anywhere. |
+| Project category | Address, `/projects?category=web` | On the page only. In a window it is local state. |
+| Terminal history | Component state | Cleared on close. |
+
+## 5. GitHub data
+
+- Requests run on the server and are cached for hours, or minutes after a failure. Failures return `{ ok: false }` and show an "unavailable" message.
+- `GITHUB_TOKEN` is optional and read only on the server. With it, the desk shows the official contribution calendar (GraphQL). Without it, public events from the last 90 days, labelled as such.
+- The cache key includes the environment variables a cached function reads, so adding or changing the token fetches fresh data.
+
+## 6. Responsive behavior
+
+| Screen | Desk | Apps |
+|---|---|---|
+| From 1024 × 568px | One screen, widget grid, desktop icons, menus | Windows, or the full page |
+| 768 to 1023px | Widgets in two columns, scrolling. Dock labels stay visible on touch. | One nearly full window per page, with a close control |
+| Below 768px | Home screen: profile, app row, widgets | Full screen with a back arrow and a bottom tab bar |
+
+## 7. Milestones
+
+### Milestone 1: Shell and desk
+- [x] Top bar, dock, desk, wallpaper, paper-cut icons, and favicon
+- [x] Profile, education, clock, current work, pinned projects, GitHub, recent activity, notes, launcher
+
+### Milestone 2: Windows
+- [x] Open, close, minimize, restore, maximize, stacking, drag, viewport limits, keyboard control, focus return
+- [x] Address, history, and refresh support
+
+### Milestone 3: Apps
+- [x] Project explorer with grid and list views, filters, preview, and case studies in place
+- [x] About, Experience, Contact, Settings, and a printable web resume
+
+### Milestone 4: Terminal and command palette
+- [x] All commands, history, completion, and a theme command
+- [x] Palette with applications, projects, actions, settings, and pages
+
+### Milestone 5: Quality
+- [x] Reduced motion (system and setting), light and dark, four accents
+- [x] No horizontal overflow from 320 to 1920px
+- [x] Automated accessibility checks (axe, WCAG 2.2 AA rules) on every route type
+- [x] GitHub calendar and failure states tested with a simulated API
+- [ ] Contribution calendar with a real `GITHUB_TOKEN`
+- [x] Automated tests in Chrome, Firefox, and WebKit, Safari's engine
+- [ ] Manual screen reader test, and tests on a real iPhone, iPad, and Android phone
+
+### macOS-style desktop (stages, each reviewed by the owner)
+- [x] 1. One-screen layout: menu bar, widget grid, desktop icons, old homepage moved to `/ringkasan`
+- [x] 2. Window manager: resize from 8 sides, snap, saved position, new title bar, dock opens windows from anywhere
+- [x] 3. App contents: GitHub window, large name in About, project search and filters, terminal files, dock size, contact form (waiting for an email address)
+- [x] 4. Dock bounce, Mission Control, draggable widgets with "Rapikan widget", right-click menu
+- [ ] 4b. Music widget, postponed by the owner. Its cells stay empty.
+- [x] 5. Small screens, accessibility, and tests (`npm test`)
+
+## 8. Needed from the owner
+
+- The text of section 6.1 (music widget) from the earlier prompt, before the music widget is built.
+- `GITHUB_TOKEN` in the hosting environment, for the contribution calendar.
+- Entries for `data/learning.ts`. Until then the desk shows recent public GitHub activity.
+- Real project covers and screenshots, an About photo, and HMIF photos.
+- An approved resume PDF, LinkedIn URL, and email address.
+- A decision on linking the public `Project-EduConnect` repository from the EduConnect case study.

@@ -121,6 +121,9 @@ export const projects: readonly Project[] = [
   },
 ];
 
+// Featured projects first, then the archive order.
+export const pinnedProjects = [...projects].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
+
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
 }

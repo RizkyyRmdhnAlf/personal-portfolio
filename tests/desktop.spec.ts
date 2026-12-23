@@ -1,0 +1,147 @@
+import { expect, test } from "@playwright/test";
+import { profile } from "../data/profile";
+import { dockItem, drag, openDesk, overflowsSideways, widget, windowOf } from "./helpers";
+
+test("a window opens from the dock, moves, minimizes, comes back, and closes", async ({ page }) => {
+  await openDesk(page);
+  await dockItem(page, "about").click();
+  const about = windowOf(page, "about");
+  await expect(about).toBeVisible();
+  await expect(page).toHaveURL(/open=about/);
+  await expect.poll(() => about.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+
+  const before = (await about.boundingBox())!;
+  const grip = { x: before.x + before.width / 2, y: before.y + 20 };
+  await drag(page, grip, { x: grip.x + 90, y: grip.y + 40 });
+  await expect.poll(async () => Math.round((await about.boundingBox())!.x - before.x)).toBe(90);
+
+  await about.getByRole("button", { name: "Minimize About" }).click();
+  await expect(about.locator(".window")).toBeHidden();
+  await page.getByRole("button", { name: "Restore About" }).click();
+  await expect(about.locator(".window")).toBeVisible();
+  await about.getByRole("button", { name: "Close About" }).click();
+  await expect(about).toHaveCount(0);
+  await expect(page).not.toHaveURL(/open=/);
+});
+
+test("a window snapped to the left is still there after a reload", async ({ page }) => {
+  await openDesk(page, "/?open=projects");
+  const projects = windowOf(page, "projects");
+  const box = (await projects.boundingBox())!;
+  await drag(page, { x: box.x + box.width / 2, y: box.y + 20 }, { x: 2, y: 300 });
+  const left = { x: 8, y: 40, width: 708, height: 652 };
+  await expect.poll(() => projects.boundingBox()).toEqual(left);
+  await page.reload();
+  await expect.poll(() => projects.boundingBox()).toEqual(left);
+});
+
+test("search opens a case study with the keyboard alone", async ({ page }) => {
+  await openDesk(page);
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("educonnect");
+  await page.keyboard.press("Enter");
+  await expect(windowOf(page, "projects").getByRole("heading", { name: "EduConnect", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/open=projects\/educonnect/);
+});
+
+test("addresses open the right content, and Back returns", async ({ page }) => {
+  await page.goto("/projects/smart-parking");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Smart Parking/);
+
+  await openDesk(page, "/?open=projects/educonnect");
+  await expect(windowOf(page, "projects").getByRole("heading", { name: "EduConnect", exact: true })).toBeVisible();
+  await dockItem(page, "terminal").click();
+  await expect(windowOf(page, "terminal")).toBeVisible();
+  await page.goBack();
+  await expect(windowOf(page, "terminal")).toHaveCount(0);
+  await expect(page).toHaveURL(/open=projects\/educonnect/);
+});
+
+test("the summary has a working CV link and every contact that is set", async ({ page, request }) => {
+  await page.goto("/ringkasan");
+  const main = page.getByRole("main");
+  const resume = await main.getByRole("link", { name: /CV/ }).first().getAttribute("href");
+  expect((await request.get(resume!)).ok()).toBe(true);
+  await expect(main.locator(`a[href="${profile.githubUrl}"]`).first()).toBeVisible();
+  await expect(main.locator('a[href^="mailto:"]')).toHaveCount(profile.email ? 1 : 0);
+});
+
+test("theme and settings survive a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await openDesk(page, "/?open=settings");
+  const settings = windowOf(page, "settings");
+  await settings.getByText("Dark", { exact: true }).click();
+  await settings.getByText("Clay", { exact: true }).click();
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(root).toHaveAttribute("data-accent", "clay");
+});
+
+test("a moved widget stays put and can be tidied", async ({ page }) => {
+  await openDesk(page);
+  const clock = widget(page, "clock");
+  const start = (await clock.boundingBox())!;
+  await drag(page, { x: start.x + 12, y: start.y + 12 }, { x: 40, y: 80 });
+  await expect.poll(async () => Math.round((await clock.boundingBox())!.x)).toBe(24);
+  await page.reload();
+  await expect.poll(async () => Math.round((await clock.boundingBox())!.x)).toBe(24);
+
+  await page.mouse.click(1250, 650, { button: "right" });
+  await page.getByRole("menuitem", { name: "Rapikan widget" }).click();
+  await expect.poll(async () => Math.round((await clock.boundingBox())!.x)).toBe(Math.round(start.x));
+});
+
+test("notes are kept in the browser", async ({ page }) => {
+  await openDesk(page);
+  const notes = widget(page, "notes").getByRole("textbox");
+  await notes.fill("Remember this");
+  await page.reload();
+  await expect(notes).toHaveValue("Remember this");
+});
+
+test("Mission Control picks a window with the keyboard", async ({ page }) => {
+  await openDesk(page);
+  await dockItem(page, "projects").click();
+  await dockItem(page, "contact").click();
+  await expect(windowOf(page, "contact")).toBeVisible();
+  await page.keyboard.press("F3");
+  const overview = page.getByRole("dialog", { name: "Mission Control" });
+  await expect(overview.getByRole("button")).toHaveCount(2);
+  await expect(overview.getByRole("button", { name: "Contact" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(overview).toHaveCount(0);
+  await expect(page).toHaveURL(/open=projects/);
+});
+
+test("the desktop is one screen with nothing under the dock", async ({ page }) => {
+  for (const [width, height] of [[1440, 780], [1920, 900], [1024, 600]]) {
+    await page.setViewportSize({ width, height });
+    await openDesk(page);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+    expect(await overflowsSideways(page)).toBe(false);
+    const dock = (await page.locator(".dock-base").boundingBox())!;
+    for (const box of await page.locator("[data-widget]").evaluateAll((all) => all.map((one) => one.getBoundingClientRect().bottom))) {
+      expect(box).toBeLessThanOrEqual(dock.y);
+    }
+  }
+});
+
+test("the menus and the skip link work from the keyboard", async ({ page, browserName }) => {
+  await openDesk(page, "/about");
+  // Safari only tabs to links when the visitor turns that on.
+  if (browserName !== "webkit") {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+  }
+  await page.getByRole("menuitem", { name: "File" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menu", { name: "Edit" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menuitem", { name: "Edit" })).toBeFocused();
+});

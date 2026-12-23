@@ -7,7 +7,15 @@ Project: Rizky Personal Portfolio
 Owner: Rizky Ramadhan Alfarizi
 
 Design direction:
-Modern Editorial Minimalism × Creative Developer Portfolio
+Rizky OS: a personal operating system, set like an editorial page and cut from paper
+
+The homepage is a desk. Real information lies on it, a dock launches apps, and apps open as windows. Three ideas make it this site and not another desktop clone:
+
+1. **Paper-cut artwork.** App icons, the R mark, the favicon, and the project covers are flat shapes in one fixed palette (section 3.3). Notes and the portrait are paper objects lying on the desk.
+2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. The cursor light redraws those lines in the accent color.
+3. **One screen, one page.** The desktop is a single screen that never scrolls. The editorial version, with the large name and the full text, is the Ringkasan page.
+
+The architecture and milestones are in `WORKSPACE_PLAN.md`.
 
 Design philosophy:
 Minimalist appearance, rich interaction.
@@ -46,39 +54,49 @@ Study their typography, spacing, composition, interactions, and content hierarch
 
 Do not directly copy their layouts, branding, or assets.
 
+Workspace inspiration (functional ideas only):
+
+- https://ghufronainun.tech/
+
+Reuse only the ideas: widgets on a desk, a dock, app windows, a terminal, a command palette. Do not copy its layout, branding, artwork, icons, wallpaper, text, or other assets. The desktop follows macOS conventions (menu bar, desktop icons, dock, windows) in this site's own colors, icons, and type. No Apple logo, app icons, wallpaper, or SF Pro, no blue or purple system colors, no glass, no reflections.
+
 ## 3. Color System
 
-### Light Theme
+Colors are semantic CSS custom properties in `app/globals.css`. Components never hardcode theme colors.
 
-| Token | Value |
-|---|---|
-| Background | #F7F7F2 |
-| Foreground | #181818 |
-| Accent | #355E3B |
-| Muted foreground | #737373 |
-| Border | #DEDED6 |
-| Surface | #EFEFE8 |
-| Accent hover | #294A2E |
+### 3.1 Themes
 
-### Dark Theme
+| Token | Light | Dark |
+|---|---|---|
+| Background (the desk) | #EBE6D9 | #0E1411 |
+| Panel (widgets, windows, dock) | #F8F5EC | #161E19 |
+| Surface (hover, selected, title bars) | #E3DDCD | #202A24 |
+| Border | #D0C8B5 | #2D3A32 |
+| Foreground | #1B211D | #EBE8DA |
+| Muted foreground | #5C6358 | #A1AC9F |
+| Line (wallpaper) | #D3CCB9 | #1B2520 |
+| Danger (terminal errors) | #9B2F1D | #F2A48F |
 
-| Token | Value |
-|---|---|
-| Background | #121512 |
-| Foreground | #EDEFE8 |
-| Accent | #A3C9A8 |
-| Muted foreground | #A0A59D |
-| Border | #30362F |
-| Surface | #1B201B |
-| Accent hover | #B8D9BC |
+Light is warm off-white paper. Dark is charcoal with a forest-green cast.
 
-Implement colors using semantic CSS custom properties.
+### 3.2 Accents
 
-Avoid hardcoded theme colors inside individual components.
+The visitor picks one in Settings. Forest is the default.
 
-Use the accent color sparingly for meaningful interactions, links, and visual emphasis.
+| Accent | Light | Dark |
+|---|---|---|
+| Forest | #2E5C3C | #9FCF9F |
+| Ochre | #7A5410 | #E3B45F |
+| Clay | #97401F | #EB9B79 |
+| Lake | #235C62 | #8EC9CB |
 
-Maintain accessible contrast in both themes.
+Every accent and the muted text reach at least 4.5:1 on the background, panel, and surface in both themes. Check this again when a value changes. Use the accent sparingly: links, the primary action, focus, active marks, and the heatmap.
+
+The heatmap mixes the accent into the panel color in four steps (one hue). Its thresholds are fixed, so a step always means the same amount.
+
+### 3.3 Artwork palette
+
+Ink #17201B, forest #2F5F42, pine #1F4330, moss #9BBF95, bone #EFE8D6, ochre #DBA548, clay #C2603F, lake #4D7F7C, stone #4A564E. Used only for icons, covers, and paper objects. Like printed objects, they are the same in both themes. Note paper is the exception: pale yellow on the light desk and bone on the dark one, so it always stands apart.
 
 ## 4. Typography
 
@@ -102,7 +120,7 @@ Use next/font where supported.
 - Body small: 14px
 - Metadata: 11–12px
 
-Use fluid typography with clamp().
+Use fluid typography with clamp(). Content shared by pages and windows scales with its container (`cqi` units and container query variants), not with the viewport.
 
 ### Typography Rules
 
@@ -120,16 +138,15 @@ Typography should be a primary visual element.
 
 ### Container
 
-- Maximum content width: 1280px
-- Desktop horizontal padding: 64px
-- Tablet horizontal padding: 32px
-- Mobile horizontal padding: 20px
+- The desktop fills the screen: `100dvh`, no page scroll. Ringkasan is up to 1728px (108rem) wide.
+- App pages are a sheet up to 1344px (84rem) wide.
+- Gutters: 28px from 768px up, 20px below.
 
 ### Grid
 
-- Desktop: 12 columns
-- Tablet: 8 columns
-- Mobile: 4 columns
+- Desktop, from 1024 × 568px: square cells of 148px, shrinking to 128px, with 16px gaps and 24px from the top left. Seven columns from 1136px, six below that. Three rows. 120px on the right are kept for desktop icons, and 88px at the bottom for the dock.
+- Smaller than that: the same widgets as a scrolling page, in two columns from 640px.
+- Mobile: one column.
 
 ### Spacing Scale
 
@@ -169,199 +186,133 @@ Avoid heavy drop shadows.
 
 Prefer separation through spacing, typography, and background contrast.
 
-## 7. Navigation
+Workspace surfaces:
 
-Navigation items:
+- Panels: panel background, 1px border, 14px radius, no shadow.
+- Dock: the same surface, floating, with one soft shadow. On mobile it is a flush bar with a top border. Solid, never blurred.
+- Windows: the same surface. The front window has a stronger border and a deeper shadow; the others recede.
+- Paper: no radius and no border. Notes have a cut corner, and the photo is slightly rotated.
+- App icons: a square tile with a 23% corner radius and a hairline edge.
 
-- Home
-- Work
-- About
-- Experience
-- Contact
+## 7. Navigation and Shell
 
-Desktop navigation:
+Apps: Home, Projects, About, Experience, Terminal, CV, Contact, Settings, GitHub. They are defined once in `data/apps.ts`. GitHub opens from its widget and is in the dock only while it is in use.
 
-- Personal wordmark: rizky.
-- Minimal horizontal navigation.
-- Theme toggle.
-- Subtle animated active indicator.
+Every app is a real page with its own URL. Windows are an enhancement: on the desk of a large screen (1024 × 568px or more), a plain click on an app link opens a window instead. Modified clicks, small screens, and search engines get the page.
 
-Mobile navigation:
+### 7.1 Menu Bar
 
-- Accessible menu toggle.
-- Clear navigation hierarchy.
-- Smooth open and close transitions.
-- Keyboard accessible.
-- Prevent background scrolling while the menu is open.
+- Fixed and solid. 32px on the desktop, 48px on small screens.
+- Left: the R mark, the active app's name in bold, then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
+- Right: Ringkasan, search, theme, and the visitor's own date and time.
+- Small screens show the mark, the name, Ringkasan, search, and theme. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
+- The first Tab stop is "Skip to content".
+- Keyboard: arrows move between menus and items, a letter jumps to an item, Escape closes.
+- Menus are defined in `use-menus.ts`.
 
-Avoid oversized floating navigation bars and excessive glass effects.
+### 7.2 Dock
 
-## 8. Homepage Structure
+- A `<nav aria-label="Dock">` of links with paper-cut icons.
+- Labels show as tooltips on hover and focus. Where there is no hover, they stay visible.
+- A short mark under an icon means open; a longer accent mark means in front, or the current page.
+- On fine pointers, icons near the pointer grow up to 1.42× and push the others aside, and the dock's surface stretches with them.
+- An icon bounces once when its app opens a new window. Focusing, restoring, and reloading don't bounce.
+- Clicking an app opens, focuses, or restores its window, from every page of the site. It never scrolls or changes page on a large screen. Home minimizes everything.
+- Minimized windows sit to the right of the apps, after a divider, as small windows with the app's icon.
+- Mobile: Home, Projects, About, Contact, and More, which opens the palette. The other four apps are a home-screen row on the desk.
+- A phone held sideways gets a lower dock on the bottom edge, so the page keeps the screen.
+- Leave space below the page, so the dock never covers the end of the content.
 
-### 8.1 Hero Section
+### 7.3 Windows
 
-Purpose:
-Introduce the owner and establish a strong personal identity.
+- Solid panel, 12px radius, 1px border, 40px title bar in the panel color.
+- Controls at the top left: close (clay), minimize (ochre), maximize (green). 14px dots in 24px targets. Symbols appear on hover and focus. In the back they are grey and the shadow is thinner.
+- Drag by the title bar. It can never leave the screen, also after the browser is resized.
+- Resize from all four sides and corners, down to a smallest size per app (`min` in `data/apps.ts`).
+- Drag to the left or right edge for half the screen, to the top for all of it. A preview shows the area before release. Dragging a snapped window gives it its own size back.
+- Double-click the title bar, or press Enter on it, to maximize or restore. Arrow keys move the window, Shift with arrow keys resizes it, Escape closes it. The Window menu has the same actions, including both halves.
+- New windows step 28px down and to the right.
+- Open windows survive a reload. Each app remembers its last position and size between visits.
+- The address follows the front window (`/?open=projects/educonnect`). Refresh, Back, and shared links work.
 
-Layout:
-Asymmetric two-column editorial composition.
+**Mission Control** (F3, Window > Mission Control, or the palette) shrinks every open window onto a plain background, all at the same scale, each with its icon and name below. The number of rows is the one that keeps them largest. Click a window, or use the arrow keys and Enter, to bring it to the front. Escape, F3, or a click beside the windows goes back. Minimized windows stay in the dock.
 
-Left side:
+### 7.4 Command Palette
 
-- Short introduction.
-- Large display headline.
-- Concise personal description.
-- Primary call to action.
-- Resume link when available.
+- Ctrl+K or Cmd+K, the search button, or Edit > Find.
+- Finds applications, projects, actions, settings, and pages. Arrow keys, Enter, and Escape.
+- A native modal dialog holding a combobox and a listbox. On mobile it is a bottom sheet.
 
-Right side:
+### 7.5 Terminal
 
-- Authentic personal portrait.
-- Minimal image caption.
-- Optional subtle parallax.
+- Looks up portfolio data only. It never runs system commands and never evaluates input.
+- Up and Down recall commands, Tab completes, Ctrl+L clears.
+- `ls`, `cd`, and `cat` browse a small made-up folder of the same data. `open` opens a project or an app.
 
-Suggested headline:
+### 7.6 Settings
 
-Building things.
-Learning always.
+- Theme, accent color, background (river, grid, plain), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
+- Stored in the browser only. Applied before the first paint, so nothing flashes.
 
-Suggested description:
+### 7.7 Other Apps
 
-Informatics student at Universitas Jambi,
-exploring software development, data,
-and technology.
+- About: the large name and introduction first, then the story, one timeline of study and experience, interests, and technologies linked to the projects that used them. No skill percentages.
+- Projects: search, category, and technology filters. "Live" and "Open source" appear once a project has such a link. In a window with a preview, a click selects and a double-click or Enter opens; everywhere else items are plain links.
+- GitHub: the heatmap and total, counts by type, recent repositories, and recent activity.
+- CV: built from the site's data. It prints from the window through a hidden frame (`lib/print.ts`).
+- Contact: the form shows only when `profile.email` is set. It validates, then opens the visitor's email app; nothing is sent from the site.
 
-Primary CTA:
+## 8. Homepage: The Desktop
 
-Explore my work
+### 8.1 Contents
 
-Secondary CTA:
+| Widget | Cells | Place (7 columns) | Source |
+|---|---|---|---|
+| Profile: portrait, name (`h1`), study, About me, CV | 2 × 2 | 1,1 | `data/profile.ts` |
+| Currently working on: two repositories | 2 × 1 | 1,3 | GitHub |
+| Clock: time, date, Jambi (WIB) | 2 × 1 | 3,1 | The visitor's device clock |
+| Quick notes | 2 × 2 | 3,2 | The visitor's own text, saved in their browser |
+| GitHub activity: total and heatmap | 3 × 1 | 5,1 | GitHub API |
+| Reserved for the music widget, empty until it is built | 3 × 1 | 5,2 | |
+| Pinned projects: three, as a list | 3 × 1 | 5,3 | `data/projects.ts` |
 
-About me
+These are the first places. Widgets can be moved:
 
-Do not use typing animations.
+- Drag a widget by any part except the notes' writing area. A dashed outline shows where it will land: green when it fits, clay when it doesn't. A click without a drag still opens its link.
+- Widgets snap to the cells and never overlap. The ones in the way move to the nearest free cells, or trade places. If nothing fits, the widget glides back.
+- The arrangement is saved in the browser. A smaller screen adapts it and a larger one brings it back. Screens with room for more cells offer them.
+- "Arrange widgets" gives every widget a handle for the arrow keys. It minimizes the windows, and ends with Done, Escape, or when a window opens.
+- "Rapikan widget" returns everything to the first places.
+- Right-click the empty desktop for a menu: Rapikan widget, Arrange widgets, the three backgrounds, Ringkasan, and Settings. All but the last two are also in the View menu, so nothing depends on a right-click.
 
-Do not claim availability for work unless confirmed.
+Desktop icons on the right: Projects, CV, About Me, Contact. A click selects; a double-click, Enter, or a tap opens.
 
-### 8.2 Selected Work
+Widgets have solid backgrounds, and icon labels have their own, so the contour lines never run behind text.
 
-Section label:
+**Ringkasan** (`/ringkasan`) is one ordinary scrolling page on a plain background: large name, introduction, portrait, clock, notes, projects, full GitHub details, contact, and CV. It prints cleanly.
 
-01 / SELECTED WORK
+Every item shows real information or does something useful. Anything without verified data is left out.
 
-Section heading:
+### 8.2 Widget Anatomy
 
-Things I've built.
+- A `<section>` labelled by a short `h2`, in sentence case.
+- An optional link at the top right.
+- Loading: a skeleton. Failure: say plainly that the data is unavailable and point to GitHub.
 
-Featured projects:
+### 8.3 GitHub Data
 
-1. EduConnect
-2. Smart Parking QRIS
-3. IoT Automatic Door Lock
-4. Jambi Workforce Dashboard
-5. OCR KPU Jambi
+- Only the confirmed account (`RizkyyRmdhnAlf`).
+- With a server-side `GITHUB_TOKEN`, the official contribution calendar for the last year. Without one, public events from the last 90 days, labelled "public events" and never "contributions".
+- Never fabricate, pad, or estimate counts.
+- Fetch and cache on the server. The token never reaches the client.
 
-EduConnect should receive the largest visual emphasis.
+### 8.4 Project Covers
 
-Use authentic screenshots and project photography.
+A real cover image is used when the file exists. Until then, each project has a paper-cut illustration, and the case study labels it "Cover illustration". Illustrations must never look like a screenshot or like data.
 
-Each project should include:
+### 8.5 Footer
 
-- Project name
-- Short description
-- Category
-- Technology
-- Year, when confirmed
-- Link to project details
-
-Avoid displaying all projects in identical cards.
-
-Combine featured editorial layouts with compact project rows.
-
-### 8.3 About Section
-
-Section label:
-
-02 / ABOUT ME
-
-Present:
-
-- Personal introduction
-- Educational background
-- Technical interests
-- Learning journey
-- Personal values
-
-Use natural writing.
-
-Avoid generic AI-generated professional summaries.
-
-### 8.4 Experience Section
-
-Section label:
-
-03 / EXPERIENCE
-
-Present:
-
-- Organizational experience
-- Leadership responsibilities
-- Academic experience
-- Team collaboration
-
-Use a clean chronological or editorial timeline.
-
-Do not fabricate employment history.
-
-### 8.5 Technology Section
-
-Section label:
-
-04 / TECHNOLOGIES
-
-Group technologies by relevant categories:
-
-- Frontend
-- Backend
-- Database
-- Development tools
-- Data and cloud
-- Internet of Things
-
-Only display technologies supported by actual experience.
-
-Avoid skill percentages and oversized icon grids.
-
-### 8.6 Contact Section
-
-Section label:
-
-05 / CONTACT
-
-Heading:
-
-Let's connect.
-
-Include verified links:
-
-- Email
-- GitHub
-- LinkedIn
-
-Do not invent contact details.
-
-Use a simple editorial composition with clear calls to action.
-
-### 8.7 Footer
-
-Include:
-
-- Personal wordmark
-- Copyright
-- Social links
-- Back to top interaction
-
-Keep the footer minimal.
+Copyright, social links, and back to top, on app pages only.
 
 ## 9. Project Detail Pages
 
@@ -407,13 +358,25 @@ Prefer transform and opacity.
 
 Avoid animating expensive layout properties.
 
+Workspace motion:
+
+- Desk entrances: a stagger of about 60ms per item with a small rise, once.
+- Dock magnification: spring tokens from `components/motion/settings.ts`, on fine pointers only.
+- Windows open in 220ms, close in 160ms, and minimize into the dock in 320ms. Maximize and snap take 220ms. Transform and opacity only.
+- Mission Control takes 280ms, widgets glide to their cells in 240ms, and a dock icon's bounce takes 620ms.
+- Dragging and resizing write straight to the element once per frame, and reach the store on release.
+- Theme: a short cross-fade of the whole page.
+- When the system or the visitor's own setting asks for reduced motion, movement stops. Windows, pages, and the palette use a 120ms fade in place. Pointer-driven motion never runs on touch.
+- No view transitions in Safari's engine, where they can crash the tab. Pages and themes change at once there.
+- No loading screen and no scroll hijacking.
+
 ## 11. Cursor Spotlight
 
 Implement a subtle desktop pointer-following spotlight.
 
 Specifications:
 
-- Use a radial gradient.
+- A soft radial light, plus the wallpaper lines redrawn in the accent color.
 - Default radius: approximately 220–300px.
 - Light theme: subtle green-tinted glow.
 - Dark theme: soft green illumination.
@@ -570,6 +533,13 @@ Mobile requirements:
 - Disable custom cursor follower.
 - Disable magnetic effects.
 - Use stacked editorial layouts.
+- Compose the desk like a phone home screen: the profile, a row of app icons, then the widgets.
+- Apps fill the screen. Project filters are one row that scrolls sideways.
+- From 768 to 1023px, an app is one nearly full window with a title bar and a close control.
+- Touch targets are at least 44px. On a large touch screen, menu items, title bars, window controls, and resize edges grow. The one exception is the three rows of the pinned projects widget there, at 25px, because the widget is one cell tall; "All" opens the same list with large targets.
+- Side margins are never smaller than the screen's safe area.
+- Replace the floating dock with a labelled bottom tab bar.
+- Open apps as full pages, never as draggable windows.
 - Maintain readable typography.
 - Use touch-friendly targets.
 - Avoid horizontal scrolling.
@@ -593,6 +563,11 @@ Requirements:
 - Appropriate heading hierarchy.
 - Decorative effects hidden from assistive technology.
 - No hover-only functionality.
+- Dock links have a text label, a tooltip on hover and focus, and `aria-current` on pages.
+- Each widget is a labelled `<section>`; the page keeps a single `h1`.
+- One `main` landmark per page, and one `header`: windows don't use the element.
+- Data visualizations have a text summary and do not rely on color alone.
+- Windows are non-modal dialogs: focus moves into a window when it opens and back to its dock icon when the last one closes; Escape closes it; it can be moved with the keyboard as well as by dragging.
 
 ## 21. Photography and Images
 
@@ -624,7 +599,9 @@ Before approving a design, verify:
 - No excessive neon glow.
 - No unnecessary glassmorphism.
 - No repetitive rounded cards.
-- No unnecessary bento grid.
+- No unnecessary bento grid. Every widget earns its place with real data.
+- No filler widgets (weather, music, quotes) without a reason to exist.
+- No Apple assets: no logo, app icons, wallpaper, SF Pro, or system blue and purple.
 - No fake achievements.
 - No fake project metrics.
 - No skill percentage bars.

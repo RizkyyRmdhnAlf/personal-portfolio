@@ -4,6 +4,9 @@ type Profile = {
   name: string;
   shortName: string;
   location?: string;
+  // IANA time zone and its local abbreviation, used for the local time display.
+  timeZone: string;
+  timeZoneLabel: string;
   introduction: string;
   biography: string[];
   about: string[];
@@ -38,6 +41,8 @@ export const profile: Profile = {
   name,
   shortName,
   location: `Jambi, ${country}`,
+  timeZone: "Asia/Jakarta",
+  timeZoneLabel: "WIB",
   education,
   introduction: `${education.field} student / ${country}`,
   biography: [

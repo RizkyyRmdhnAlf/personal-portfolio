@@ -8,8 +8,8 @@ export function ProjectGallery({ images }: { images: readonly ProjectImage[] }) 
 
   return (
     <ul className={cn(
-      "grid gap-8 md:gap-10",
-      columns && "md:grid-cols-2 md:[&>li:last-child:nth-child(odd)]:col-span-2",
+      "grid gap-8 @2xl:gap-10",
+      columns && "@2xl:grid-cols-2 @2xl:[&>li:last-child:nth-child(odd)]:col-span-2",
     )}>
       {images.map(({ src, alt, width, height, caption }) => (
         <li key={src}>

@@ -2,12 +2,13 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
+import type { Level } from "@/components/layout/page-header";
 import { publicAssetExists } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 import type { Project, ProjectLink } from "@/types/project";
 import { ProjectGallery } from "./project-gallery";
 import { ProjectPagination } from "./project-pagination";
-import { ProjectCover } from "./project-preview";
+import { ProjectCover } from "./project-cover";
 
 type CaseSection = { id: string; title: string; content: ReactNode; wide?: boolean };
 
@@ -42,8 +43,8 @@ function TechnologyStack({ project }: { project: Project }) {
   return (
     <dl className="max-w-[68ch] border-b border-border">
       {groups.map(({ label, items }) => (
-        <div key={label} className="grid gap-1 border-t border-border py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-          <dt className="text-meta text-muted-foreground sm:pt-1">{label}</dt>
+        <div key={label} className="grid gap-1 border-t border-border py-4 @xl:grid-cols-[9rem_1fr] @xl:gap-6">
+          <dt className="text-meta text-muted-foreground @xl:pt-1">{label}</dt>
           <dd>{items.join(" / ")}</dd>
         </div>
       ))}
@@ -126,7 +127,8 @@ function caseSections(project: Project): CaseSection[] {
   return sections.filter((section): section is CaseSection => !!section);
 }
 
-function ProjectHeader({ project }: { project: Project }) {
+function ProjectHeader({ project, level }: { project: Project; level: Level }) {
+  const Heading = `h${level}` as const;
   const { id, title, category, year, shortDescription, projectType, role, teamSize, status } = project;
   const links = projectLinks(project);
   const details = [
@@ -138,24 +140,27 @@ function ProjectHeader({ project }: { project: Project }) {
   ].filter(({ value }) => value);
 
   return (
-    <header className="pt-6 md:pt-10">
-      <Link href="/projects" className="site-link group inline-flex min-h-11 items-center gap-2 text-sm font-medium">
-        <ArrowLeft
-          aria-hidden="true"
-          size={16}
-          className="motion-safe:transition-transform motion-safe:group-hover:-translate-x-1"
-        />
-        Back to all projects
-      </Link>
-      <div className="mt-10 grid gap-10 md:mt-16 lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-16">
+    <div>
+      {/* A window has its own bar for going back. */}
+      {level === 1 && (
+        <Link href="/projects" className="site-link group inline-flex min-h-11 max-md:hidden items-center gap-2 text-sm font-medium">
+          <ArrowLeft
+            aria-hidden="true"
+            size={16}
+            className="motion-safe:transition-transform motion-safe:group-hover:-translate-x-1"
+          />
+          Back to all projects
+        </Link>
+      )}
+      <div className="mt-6 grid gap-8 @4xl:grid-cols-[2fr_1fr] @4xl:items-end @4xl:gap-14">
         <div className="min-w-0">
           <p className="text-meta text-accent">
             {pad(id)} / {category}
             {year && <> / {year}</>}
           </p>
-          <h1 id="project-title" className="mt-4 text-display tracking-[-0.05em]">
+          <Heading id="project-title" className="mt-3 text-display tracking-[-0.05em]">
             <TextReveal>{title}</TextReveal>
-          </h1>
+          </Heading>
           <FadeIn distance={8} delay={150} className="mt-6">
             <p className="text-body-lg max-w-[48ch]">{shortDescription}</p>
           </FadeIn>
@@ -165,7 +170,7 @@ function ProjectHeader({ project }: { project: Project }) {
             as="dl"
             distance={8}
             delay={200}
-            className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-5 text-sm sm:grid-cols-3 lg:grid-cols-1"
+            className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-5 text-sm @xl:grid-cols-3 @4xl:grid-cols-1"
           >
             {details.map(({ label, value }) => (
               <div key={label} className="min-w-0">
@@ -198,32 +203,40 @@ function ProjectHeader({ project }: { project: Project }) {
           ))}
         </ul>
       )}
-    </header>
+    </div>
   );
 }
 
-export function CaseStudy({ project }: { project: Project }) {
+export function CaseStudy({ project, level = 1 }: { project: Project; level?: Level }) {
   const sections = caseSections(project);
+  const Heading = level === 1 ? "h2" : "h3";
+  const illustrated = !publicAssetExists(project.coverImage);
 
   return (
     <article aria-labelledby="project-title">
-      <ProjectHeader project={project} />
-      <FadeIn duration={600} distance={16} className="mt-12 md:mt-16">
-        <ProjectCover project={project} variant="hero" />
+      <ProjectHeader project={project} level={level} />
+      <FadeIn duration={600} distance={16} className="mt-8 @2xl:mt-10">
+        <ProjectCover
+          project={project}
+          sizes="(min-width: 1408px) 1200px, 100vw"
+          preload={level === 1}
+          className="rounded-lg @4xl:aspect-[21/9]"
+        />
+        {illustrated && <p className="text-meta mt-2 text-muted-foreground">Cover illustration</p>}
       </FadeIn>
-      <div className="mt-12 md:mt-16">
+      <div className="mt-8 @2xl:mt-10">
         {sections.map(({ id, title, content, wide }, index) => (
           <section
             key={id}
             aria-labelledby={`${id}-title`}
             className={cn(
-              "grid gap-5 border-t border-border py-10 md:gap-12 md:py-14 lg:py-16",
-              !wide && "md:grid-cols-[1fr_2fr]",
+              "grid gap-4 border-t border-border py-8 @2xl:gap-10 @2xl:py-10",
+              !wide && "@2xl:grid-cols-[1fr_2fr]",
             )}
           >
             <div>
               <p className="text-meta text-muted-foreground">{pad(index + 1)}</p>
-              <h2 id={`${id}-title`} className="mt-1 text-[clamp(1.5rem,2.6vw,2rem)]">{title}</h2>
+              <Heading id={`${id}-title`} className="mt-1 text-title">{title}</Heading>
             </div>
             <FadeIn distance={12} className="min-w-0">{content}</FadeIn>
           </section>
