@@ -63,7 +63,8 @@ test("the summary has a working CV link and every contact that is set", async ({
   const resume = await main.getByRole("link", { name: /CV/ }).first().getAttribute("href");
   expect((await request.get(resume!)).ok()).toBe(true);
   await expect(main.locator(`a[href="${profile.githubUrl}"]`).first()).toBeVisible();
-  await expect(main.locator('a[href^="mailto:"]')).toHaveCount(profile.email ? 1 : 0);
+  // In the contact section and in the footer.
+  await expect(main.locator('a[href^="mailto:"]')).toHaveCount(profile.email ? 2 : 0);
 });
 
 test("theme and settings survive a reload", async ({ page }) => {

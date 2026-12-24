@@ -112,16 +112,23 @@ function Preview({ item }: { item: ExplorerItem }) {
             </div>
           ))}
         </dl>
-        <div className="mt-2 flex flex-wrap gap-x-5 border-t border-border pt-1 text-sm font-medium text-accent">
+        {item.links.length > 0 && (
+          <ul className="mb-3 flex gap-2 border-t border-border pt-4 text-sm font-medium">
+            {item.links.map(({ label, href }) => (
+              <li key={href} className="grow">
+                <a href={href} target="_blank" rel="noopener noreferrer" className="row-link flex min-h-10 items-center justify-center gap-1.5 border border-border px-3 pointer-coarse:min-h-11">
+                  {label} <ArrowUpRight size={15} aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="border-t border-border pt-1 text-sm font-medium text-accent">
           <Link href={item.href} className="site-link group inline-flex min-h-11 items-center gap-1.5">
             Open case study
             <ArrowRight size={15} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
           </Link>
-          {item.links.map(({ label, href }) => (
-            <a key={href} href={href} className="site-link inline-flex min-h-11 items-center gap-1.5">
-              {label} <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          ))}
         </div>
       </div>
     </aside>

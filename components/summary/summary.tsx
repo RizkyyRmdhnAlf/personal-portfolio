@@ -1,6 +1,9 @@
-import { ArrowRight, FileText } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { ContactForm } from "@/components/contact/contact-form";
 import { ContactLinks } from "@/components/contact/contact-links";
+import { EmailAddress } from "@/components/contact/email-address";
+import { ResumeLinks } from "@/components/contact/resume-link";
 import { Footer } from "@/components/layout/footer";
 import { Magnetic } from "@/components/motion/magnetic";
 import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
@@ -96,14 +99,18 @@ export function Summary() {
         <RecentWidget />
       </StaggerReveal>
       <section id="contact" aria-labelledby="summary-contact" className="mt-10 grid items-start gap-x-10 gap-y-5 border-t border-border pt-6 sm:grid-cols-[2fr_3fr]">
-        <div>
-          <h2 id="summary-contact" className="text-title">Contact</h2>
-          <p className="mt-1 text-muted-foreground">Based in {profile.location} ({profile.timeZoneLabel})</p>
-          <Link href="/resume" className="site-link mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-accent">
-            <FileText size={16} aria-hidden="true" /> View my CV
-          </Link>
+        <div className="min-w-0 space-y-4">
+          <div>
+            <h2 id="summary-contact" className="text-title">Contact</h2>
+            <p className="mt-1 text-muted-foreground">Based in {profile.location} ({profile.timeZoneLabel})</p>
+          </div>
+          <EmailAddress />
+          <div className="no-print"><ResumeLinks /></div>
         </div>
-        <ContactLinks />
+        <div className="min-w-0 space-y-8">
+          {profile.email && <div className="no-print"><ContactForm email={profile.email} /></div>}
+          <ContactLinks />
+        </div>
       </section>
       <Footer />
       </div>

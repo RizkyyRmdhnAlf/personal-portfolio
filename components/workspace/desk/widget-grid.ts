@@ -37,12 +37,12 @@ export const layoutStore = createStore<Partial<Layout> | null>(null, {
 });
 
 // How many cells fit left of the icons and above the dock. The cell size is the same formula as
-// .desk-grid in globals.css. Larger screens have more cells than the first arrangement uses.
+// .desk-grid in globals.css, and tests/wide-screens.spec.ts compares them. Larger screens have more cells than the first arrangement uses.
 export function gridFor({ width, height, bottom }: Area): Grid & { cell: number } {
   const narrow = width < WIDE;
   const across = narrow ? (width - 224) / 6 : (width - 240) / 7;
   const down = (height - MENU_BAR - bottom - MARGIN - GAP * 2) / 3;
-  const cell = Math.min(Math.max(Math.min(across, down), 128), 148);
+  const cell = Math.min(Math.max(Math.min(across, down), 128), 200);
   // The half pixel absorbs rounding when the cells fit exactly.
   const count = (space: number) => Math.floor((space + GAP + 0.5) / (cell + GAP));
   return {

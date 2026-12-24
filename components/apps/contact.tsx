@@ -1,6 +1,7 @@
 import { ContactForm } from "@/components/contact/contact-form";
 import { ContactLinks } from "@/components/contact/contact-links";
-import { CopyEmail } from "@/components/contact/copy-email";
+import { EmailAddress } from "@/components/contact/email-address";
+import { ResumeLinks } from "@/components/contact/resume-link";
 import { PageHeader, type Level } from "@/components/layout/page-header";
 import { FadeIn } from "@/components/motion/reveal";
 import { AppBody } from "@/components/workspace/page-frame";
@@ -16,13 +17,7 @@ export function ContactApp({ level = 1 }: { level?: Level }) {
       </PageHeader>
       <div className="mt-10 grid gap-8 @xl:grid-cols-[2fr_3fr] @xl:gap-10">
         <FadeIn distance={8} className="min-w-0 space-y-6">
-          {email && (
-            <div>
-              <p className="text-meta text-muted-foreground">Email</p>
-              <p className="mt-0.5 text-body-lg">{email}</p>
-              <CopyEmail email={email} />
-            </div>
-          )}
+          <EmailAddress />
           {location && (
             <dl>
               <dt className="text-meta text-muted-foreground">Based in</dt>
@@ -30,6 +25,7 @@ export function ContactApp({ level = 1 }: { level?: Level }) {
               <dd className="text-sm text-muted-foreground">Time zone: {timeZoneLabel}, UTC+7</dd>
             </dl>
           )}
+          <ResumeLinks />
         </FadeIn>
         <div className="min-w-0 space-y-8">
           {email && <ContactForm email={email} />}

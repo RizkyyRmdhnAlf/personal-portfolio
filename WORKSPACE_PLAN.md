@@ -105,11 +105,19 @@ lib/store.ts      small external store, optionally saved to localStorage
 - [ ] 4b. Music widget, postponed by the owner. Its cells stay empty.
 - [x] 5. Small screens, accessibility, and tests (`npm test`)
 
+### Before publishing (stages, each reviewed by the owner)
+- [ ] A. Content. The code is ready: email, form, copy button, and CV links in Contact, Ringkasan, and on phones, code and demo buttons in the project preview, real covers in place of the illustrations. Waiting for the data in section 8.
+- [x] B1. Larger cells on wide screens, up to 200px, with a fourth pinned project and contents that scale
+- [ ] B2. Music widget. Waiting for the song list and the text of section 6.1.
+- [ ] C. English and Indonesian
+- [ ] D. Metadata, social images, continuous integration, and deployment steps
+
 ## 8. Needed from the owner
 
 - The text of section 6.1 (music widget) from the earlier prompt, before the music widget is built.
 - `GITHUB_TOKEN` in the hosting environment, for the contribution calendar.
 - Entries for `data/learning.ts`. Until then the desk shows recent public GitHub activity.
 - Real project covers and screenshots, an About photo, and HMIF photos.
-- An approved resume PDF, LinkedIn URL, and email address.
+- `public/cv.pdf`, and the public email address and LinkedIn URL in `data/profile.ts`.
+- For each project in `data/projects.ts`: year, role, contribution, problem, outcome, lessons learned, repository, and demo.
 - A decision on linking the public `Project-EduConnect` repository from the EduConnect case study.

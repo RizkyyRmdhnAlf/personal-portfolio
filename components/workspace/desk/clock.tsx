@@ -29,10 +29,10 @@ export function Clock({ timeZone, label, place, compact, className }: {
     const [city] = place.split(",");
     return (
       <section aria-label={`Local time in ${city}`} className={cn("panel tile flex flex-col justify-between", className)}>
-        <time dateTime={date ? time.slice(0, 5) : undefined} className="block font-display text-[3.5rem] leading-[0.9] font-medium tracking-[-0.05em]">
+        <time dateTime={date ? time.slice(0, 5) : undefined} className="block font-display text-[calc(var(--cell)*0.378)] leading-[0.9] font-medium tracking-[-0.05em]">
           {time.slice(0, 5)}
         </time>
-        <p className="mt-3 min-h-10 text-sm leading-5 desk:mt-0">
+        <p className="mt-3 min-h-10 text-(length:--tile-text) leading-[1.43] desk:mt-0">
           {date && <>{date} <span className="block text-muted-foreground">{city} ({label})</span></>}
         </p>
       </section>

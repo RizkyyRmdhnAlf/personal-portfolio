@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import type { ReactNode } from "react";
-import { ResumeLink } from "@/components/contact/resume-link";
+import { ResumePdf } from "@/components/contact/resume-link";
 import type { Level } from "@/components/layout/page-header";
 import { AppBody } from "@/components/workspace/page-frame";
 import { PrintButton } from "@/components/ui/print-button";
@@ -45,7 +45,7 @@ export function ResumeApp({ level = 1 }: { level?: Level }) {
           Built from the data on this site
         </p>
         <div className="flex flex-wrap gap-x-6">
-          <ResumeLink />
+          <ResumePdf />
           <PrintButton href={level === 1 ? undefined : "/resume"} />
         </div>
       </div>

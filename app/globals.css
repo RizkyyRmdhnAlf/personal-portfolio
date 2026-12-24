@@ -296,11 +296,11 @@
     [data-widget="profile"] { grid-row: span 2; }
   }
 
-  /* Cells shrink from 148 to 128px so the grid stays above the dock and left of the icons. */
+  /* Cells are 128 to 200px, as large as fits, so the grid stays above the dock and left of the icons. */
   @media (min-width: 64rem) and (min-height: 35.5rem) {
     .desk-grid {
       --fit: calc((100dvh - var(--bar) - var(--dock-space) - 1.5rem - 2rem) / 3);
-      --cell: clamp(128px, min((100vw - 224px) / 6, var(--fit)), 148px);
+      --cell: clamp(128px, min((100vw - 224px) / 6, var(--fit)), 200px);
       position: absolute;
       top: 1.5rem;
       left: 1.5rem;
@@ -313,6 +313,7 @@
 
     .desk-widget {
       grid-area: var(--at-row, var(--narrow-row)) / var(--at-col, var(--narrow-col)) / span var(--h) / span var(--w);
+      container: widget / size;
       user-select: none;
     }
 
@@ -321,7 +322,7 @@
 
   @media (min-width: 71rem) and (min-height: 35.5rem) {
     .desk-grid {
-      --cell: clamp(128px, min((100vw - 240px) / 7, var(--fit)), 148px);
+      --cell: clamp(128px, min((100vw - 240px) / 7, var(--fit)), 200px);
       grid-template-columns: repeat(7, var(--cell));
     }
 
@@ -396,6 +397,23 @@
     position: relative;
     min-width: 0;
     padding: calc(var(--cell) * 0.108);
+    /* Text grows with the cell, more slowly: 14 to 16px and 12 to 14px. */
+    --tile-text: max(0.875rem, 0.5rem + var(--cell) * 0.04);
+    --tile-small: max(0.75rem, 0.4rem + var(--cell) * 0.038);
+  }
+
+  .pinned-tile {
+    --row: calc(var(--cell) * 0.186);
+  }
+
+  .pinned-more { display: none; }
+
+  /* Room for a fourth project. Touch screens keep three taller rows. */
+  @container widget (min-height: 168px) {
+    @media (pointer: fine) {
+      .pinned-tile ul { --row: calc((var(--cell) * 0.784 - 2.125rem) / 4); }
+      .pinned-more { display: list-item; }
+    }
   }
 
   .desk-icon {

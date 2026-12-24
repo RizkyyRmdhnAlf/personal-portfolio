@@ -26,7 +26,7 @@ export function CopyEmail({ email }: { email: string }) {
   const Icon = status === "copied" ? Check : Copy;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4">
+    <div className="no-print flex flex-wrap items-center gap-x-4">
       <button
         type="button"
         onClick={copy}

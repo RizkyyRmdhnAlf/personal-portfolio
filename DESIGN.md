@@ -144,7 +144,7 @@ Typography should be a primary visual element.
 
 ### Grid
 
-- Desktop, from 1024 × 568px: square cells of 148px, shrinking to 128px, with 16px gaps and 24px from the top left. Seven columns from 1136px, six below that. Three rows. 120px on the right are kept for desktop icons, and 88px at the bottom for the dock.
+- Desktop, from 1024 × 568px: square cells of 128 to 200px, as large as fits, with 16px gaps and 24px from the top left. Seven columns from 1136px, six below that. Three rows. 120px on the right are kept for desktop icons, and 88px at the bottom for the dock.
 - Smaller than that: the same widgets as a scrolling page, in two columns from 640px.
 - Mobile: one column.
 
@@ -274,7 +274,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 | Quick notes | 2 × 2 | 3,2 | The visitor's own text, saved in their browser |
 | GitHub activity: total and heatmap | 3 × 1 | 5,1 | GitHub API |
 | Reserved for the music widget, empty until it is built | 3 × 1 | 5,2 | |
-| Pinned projects: three, as a list | 3 × 1 | 5,3 | `data/projects.ts` |
+| Pinned projects: three or four, as a list | 3 × 1 | 5,3 | `data/projects.ts` |
 
 These are the first places. Widgets can be moved:
 
@@ -286,6 +286,8 @@ These are the first places. Widgets can be moved:
 - Right-click the empty desktop for a menu: Rapikan widget, Arrange widgets, the three backgrounds, Ringkasan, and Settings. All but the last two are also in the View menu, so nothing depends on a right-click.
 
 Desktop icons on the right: Projects, CV, About Me, Contact. A click selects; a double-click, Enter, or a tap opens.
+
+Their contents follow the cell: the clock, the heatmap, and the photo scale with it, text grows more slowly, and pinned projects show a fourth row from 168px. The cell formula is in two places that have to match: `gridFor` in `widget-grid.ts` and `.desk-grid` in `globals.css`. A test compares them.
 
 Widgets have solid backgrounds, and icon labels have their own, so the contour lines never run behind text.
 

@@ -24,7 +24,7 @@ type Profile = {
   githubUrl?: string;
   linkedinUrl?: string;
   email?: string;
-  // Path in public/, set only after the owner approves publishing the file.
+  // The PDF in public/. Its links appear once the file is there.
   resume?: string;
 };
 
@@ -73,6 +73,7 @@ export const profile: Profile = {
   },
   aboutImage: { src: "/images/profile/about.webp", alt: `Portrait of ${name}` },
   githubUrl: "https://github.com/RizkyyRmdhnAlf",
+  resume: "/cv.pdf",
 };
 
 const channels = [
