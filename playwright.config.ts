@@ -15,7 +15,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
-  use: { baseURL: url, trace: "retain-on-failure" },
+  // No pictures in the traces: the river never stops moving, and recording it in several browsers at
+  // once is slow enough to make tests time out.
+  use: { baseURL: url, trace: { mode: "retain-on-failure", screenshots: false } },
   // The production build, as visitors get it. GitHub Actions has already built it.
   webServer: {
     command: `${process.env.CI ? "" : "npm run build && "}npm run start -- --port ${port}`,

@@ -1,13 +1,13 @@
 "use client";
 
-import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, Languages, LayoutGrid, Minus, MousePointer2, MoonStar, Palette, Search, Sparkles, Wallpaper, X, type LucideIcon } from "lucide-react";
+import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, Languages, LayoutGrid, Minus, MousePointer2, MoonStar, Palette, Search, Sparkles, SunMoon, Wallpaper, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { setLanguage, useLanguage, useText } from "@/components/providers/language-provider";
 import { apps } from "@/data/apps";
 import { profile } from "@/data/profile";
 import { languages, type Pair } from "@/lib/language";
-import { accents, wallpapers } from "@/lib/preference-options";
+import { accents, timesOfDay, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { copyText } from "@/lib/notice";
 import { createStore } from "@/lib/store";
@@ -97,6 +97,10 @@ function useItems(projects: readonly PaletteProject[]): Item[] {
     ...wallpapers.map(({ value, label }): Item => ({
       id: `wallpaper-${value}`, group: text.settings, label: text.background(label[language].toLowerCase()), keywords: `${either(label)} wallpaper appearance latar`, searchOnly: true,
       icon: glyph(Wallpaper), run: () => setPreferences({ wallpaper: value }),
+    })),
+    ...timesOfDay.map(({ value, label }): Item => ({
+      id: `time-${value}`, group: text.settings, label: ui.timeOfDay(label[language].toLowerCase()), keywords: `${either(label)} background wallpaper sky sun moon latar langit matahari bulan`, searchOnly: true,
+      icon: glyph(SunMoon), run: () => setPreferences({ timeOfDay: value }),
     })),
     { id: "cursor", group: text.settings, label: cursor === "on" ? text.cursorOff : text.cursorOn, keywords: "pointer spotlight follower kursor", searchOnly: true,
       icon: glyph(MousePointer2), run: () => setPreferences({ cursor: cursor === "on" ? "off" : "on" }) },

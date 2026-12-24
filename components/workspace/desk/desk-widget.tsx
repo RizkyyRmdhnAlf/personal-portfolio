@@ -137,5 +137,5 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
 export function DropMark() {
   const target = dropTarget.useValue();
   if (!target) return null;
-  return <div aria-hidden="true" className="desk-widget drop-mark" data-fits={target.fits} style={placement(target.id, target.cell)} />;
+  return <div aria-hidden="true" className="desk-widget drop-mark on-scene" data-fits={target.fits} style={placement(target.id, target.cell)} />;
 }

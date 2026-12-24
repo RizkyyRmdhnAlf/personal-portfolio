@@ -8,6 +8,7 @@ import { Dock } from "@/components/workspace/dock";
 import { FlowingRiver } from "@/components/workspace/flowing-river";
 import { LinkRouter } from "@/components/workspace/launch";
 import { MenuBar } from "@/components/workspace/menu-bar";
+import { SceneClock } from "@/components/workspace/scene-clock";
 import { ShortcutsDialog } from "@/components/workspace/shortcuts-dialog";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
@@ -55,8 +56,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
         <LanguageProvider language={language}>
           <ThemeProvider>
+            <SceneClock />
+            {/* From back to front: the sky, the river lines, and the sun or moon. */}
+            <div className="sky" aria-hidden="true" />
             <div className="wallpaper river" aria-hidden="true" />
             <FlowingRiver />
+            <div className="sky-orb" aria-hidden="true" />
             <CursorEffects />
             <LinkRouter>
               <MenuBar />

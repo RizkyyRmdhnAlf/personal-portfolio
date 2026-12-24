@@ -33,7 +33,7 @@ export async function PageFrame({ app: id, detail, children }: { app: AppId; det
           </div>
           <div className="@container">{children}</div>
         </div>
-        <Footer />
+        <Footer className="on-scene" />
       </main>
     </PageTransition>
   );

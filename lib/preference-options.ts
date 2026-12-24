@@ -1,3 +1,5 @@
+import { profile } from "@/data/profile";
+
 // Visitor settings and their options. Safe to import on the server; the store is in preferences.ts.
 
 export const accents = [
@@ -14,6 +16,15 @@ export const wallpapers = [
   { value: "plain", label: { en: "Plain", id: "Polos" } },
 ] as const;
 
+// The background follows the time of day, stays at one, or keeps the plain theme colors.
+export const timesOfDay = [
+  { value: "auto", label: { en: "Automatic", id: "Otomatis" } },
+  { value: "morning", label: { en: "Morning", id: "Pagi" } },
+  { value: "day", label: { en: "Day", id: "Siang" } },
+  { value: "night", label: { en: "Night", id: "Malam" } },
+  { value: "off", label: { en: "Off", id: "Nonaktif" } },
+] as const;
+
 export const dockSizes = [
   { value: "small", label: { en: "Small", id: "Kecil" } },
   { value: "medium", label: { en: "Medium", id: "Sedang" } },
@@ -23,6 +34,7 @@ export const dockSizes = [
 export type Preferences = {
   accent: (typeof accents)[number]["value"];
   wallpaper: (typeof wallpapers)[number]["value"];
+  timeOfDay: (typeof timesOfDay)[number]["value"];
   dockSize: (typeof dockSizes)[number]["value"];
   cursor: "on" | "off";
   // "system" follows prefers-reduced-motion. There is no way to override it upwards.
@@ -32,6 +44,7 @@ export type Preferences = {
 export const defaultPreferences: Preferences = {
   accent: "forest",
   wallpaper: "flow",
+  timeOfDay: "auto",
   dockSize: "medium",
   cursor: "on",
   motion: "system",
@@ -39,6 +52,16 @@ export const defaultPreferences: Preferences = {
 
 export const PREFERENCES_KEY = "rizky-os";
 export const WIDGETS_KEY = "rizky-os-widgets";
+
+// The scene behind the desk, kept in data-scene on <html>. The hours are the owner's, like the
+// clock widget: morning from 5:00, day from 10:00, and night from 18:00. It is sent as text inside
+// preferencesScript, so it can only use its own arguments.
+export function sceneFor(choice: string | undefined, timeZone: string, now: number) {
+  if (choice === "morning" || choice === "day" || choice === "night" || choice === "off") return choice;
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone }).format(now));
+  if (hour >= 5 && hour < 10) return "morning";
+  return hour >= 10 && hour < 18 ? "day" : "night";
+}
 
 // Runs before first paint so saved settings never flash. Unknown values match no CSS rule. When
 // widgets were moved, they stay hidden until React has put them in their place.
@@ -48,19 +71,20 @@ export const WIDGETS_KEY = "rizky-os-widgets";
 // at once. Remove this when tests/small-screens.spec.ts passes without it.
 //
 // It is sent as text, so it can only use its own arguments.
-function prepare(defaults: Preferences, preferencesKey: string, widgetsKey: string) {
+function prepare(defaults: Preferences, preferencesKey: string, widgetsKey: string, timeZone: string, scene: typeof sceneFor) {
   const { dataset } = document.documentElement;
   try {
     Object.assign(dataset, defaults, JSON.parse(localStorage.getItem(preferencesKey) || "{}"));
     if ((localStorage.getItem(widgetsKey) || "null") !== "null") dataset.widgets = "pending";
   } catch {}
+  dataset.scene = scene(dataset.timeOfDay, timeZone, Date.now());
   if ("GestureEvent" in window) delete (Document.prototype as Partial<Document>).startViewTransition;
 }
 
-const settings = [defaultPreferences, PREFERENCES_KEY, WIDGETS_KEY] as const;
-export const preferencesScript = `(${prepare})(${settings.map((value) => JSON.stringify(value))})`;
+const settings = [defaultPreferences, PREFERENCES_KEY, WIDGETS_KEY, profile.timeZone] as const;
+export const preferencesScript = `(${prepare})(${settings.map((value) => JSON.stringify(value))},${sceneFor})`;
 
 // An unknown address arrives as an empty page that React fills in, and a script never runs there.
 export function prepareLate() {
-  if (!document.documentElement.dataset.accent) prepare(...settings);
+  if (!document.documentElement.dataset.accent) prepare(...settings, sceneFor);
 }

@@ -1,4 +1,5 @@
-import { accents, defaultPreferences, dockSizes, PREFERENCES_KEY, wallpapers, type Preferences } from "./preference-options";
+import { profile } from "@/data/profile";
+import { accents, defaultPreferences, dockSizes, PREFERENCES_KEY, sceneFor, timesOfDay, wallpapers, type Preferences } from "./preference-options";
 import { createStore } from "./store";
 
 // Settings are kept in localStorage. Each one is mirrored to a data attribute on <html>, so CSS
@@ -7,6 +8,7 @@ import { createStore } from "./store";
 const allowed: { [K in keyof Preferences]: readonly string[] } = {
   accent: accents.map(({ value }) => value),
   wallpaper: wallpapers.map(({ value }) => value),
+  timeOfDay: timesOfDay.map(({ value }) => value),
   dockSize: dockSizes.map(({ value }) => value),
   cursor: ["on", "off"],
   motion: ["system", "reduce"],
@@ -22,8 +24,19 @@ function parse(value: unknown): Preferences {
 
 const store = createStore(defaultPreferences, { key: PREFERENCES_KEY, parse });
 
+// Shows the right scene for the current time and setting. The colors fade from the first change on,
+// never while the page is loading.
+export function refreshScene() {
+  const { dataset } = document.documentElement;
+  const scene = sceneFor(store.get().timeOfDay, profile.timeZone, Date.now());
+  if (dataset.scene === scene) return;
+  dataset.sceneFade = "on";
+  dataset.scene = scene;
+}
+
 function apply(preferences: Preferences) {
   Object.assign(document.documentElement.dataset, preferences);
+  refreshScene();
 }
 
 export const usePreferences = store.useValue;

@@ -12,7 +12,7 @@ Rizky OS: a personal operating system, set like an editorial page and cut from p
 The homepage is a desk. Real information lies on it, a dock launches apps, and apps open as windows. Three ideas make it this site and not another desktop clone:
 
 1. **Paper-cut artwork.** App icons, the R mark, the favicon, and the project covers are flat shapes in one fixed palette (section 3.3). Notes and the portrait are paper objects lying on the desk.
-2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. By default the lines sway slowly and glints of light travel downstream. They stay still on small screens, with reduced motion, and on computers that draw them slowly. The cursor light redraws those lines in the accent color.
+2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. By default the lines sway slowly and glints of light travel downstream. They stay still on small screens, with reduced motion, and on computers that draw them slowly. The cursor light redraws those lines in the color of the glints. The sky behind them follows the time of day in Jambi (section 3.4).
 3. **One screen, one page.** The desktop is a single screen that never scrolls. The editorial version, with the large name and the full text, is the Summary page.
 
 The architecture and milestones are in `WORKSPACE_PLAN.md`.
@@ -97,6 +97,23 @@ The heatmap mixes the accent into the panel color in four steps (one hue). Its t
 ### 3.3 Artwork palette
 
 Ink #17201B, forest #2F5F42, pine #1F4330, moss #9BBF95, bone #EFE8D6, ochre #DBA548, clay #C2603F, lake #4D7F7C, stone #4A564E. Used only for icons, covers, and paper objects. Like printed objects, they are the same in both themes. Note paper is the exception: pale yellow on the light desk and bone on the dark one, so it always stands apart.
+
+### 3.4 Time of day
+
+The background has three scenes, by the clock in Jambi (`profile.timeZone`), the same as the clock widget. Only the background changes. Widgets, windows, and the theme stay as the visitor set them.
+
+| Scene | Hours | Sky, top | Sky, bottom | Lines | Glints | Sun or moon | Its top edge |
+|---|---|---|---|---|---|---|---|
+| Morning | 5:00 to 9:59 | #F4D3B0 | #EFE6D3 | #CFB594 | #B4532F | #E8A04C | 62% |
+| Day | 10:00 to 17:59 | #BFDDD8 | #E9EBDD | #A3BFB4 | #2E5C3C | #F0C35A | 14% |
+| Night | 18:00 to 4:59 | #0B1226 | #111C1C | #26353A | #9FCF9F | #EFE8D6 | 16% |
+
+- `data-scene` on `<html>` holds the scene, and `--scene-*` in `globals.css` its colors. `preferencesScript` sets it before the first paint. `scene-clock.tsx` checks again every minute and when the tab is opened again.
+- From back to front: `.sky`, the river lines or grid, the sun or moon, then icons and widgets.
+- The sun and the moon are flat circles of 110px with their left edge at 86.5%, without a glow, and only on screens with room for the desktop. Widgets and icons may cover them.
+- The visitor can keep one scene, or choose Off for the theme's own background with lines and glints in the theme and accent colors.
+- Text right on the background gets the class `on-scene`: icon labels, the footer below an app page, and the 404 page. It follows the sky instead of the theme, and keeps the visitor's accent in the version that suits that sky. Icon labels are #1B211D on #F8F5EC by day and #EBE8DA on #0E1411 at night. Muted text is #434A40 on the light skies, because the light theme's own muted color falls just short of 4.5:1 there. A test checks every scene, theme, and accent.
+- The sky is left out of print and forced colors.
 
 ## 4. Typography
 
@@ -252,7 +269,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 ### 7.6 Settings
 
-- Theme, accent color, background (flowing river, river, grid, plain), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
+- Theme, accent color, background (flowing river, river, grid, plain), time of day (automatic, morning, day, night, off), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
 - Stored in the browser only. Applied before the first paint, so nothing flashes.
 
 ### 7.7 Other Apps
@@ -284,7 +301,7 @@ These are the first places. Widgets can be moved:
 - The arrangement is saved in the browser. A smaller screen adapts it and a larger one brings it back. Screens with room for more cells offer them.
 - "Arrange widgets" gives every widget a handle for the arrow keys. It minimizes the windows, and ends with Done, Escape, or when a window opens.
 - "Tidy widgets" returns everything to the first places.
-- Right-click the empty desktop for a menu: Tidy widgets, Arrange widgets, the four backgrounds, Summary, and Settings. All but the last two are also in the View menu, so nothing depends on a right-click.
+- Right-click the empty desktop for a menu: Tidy widgets, Arrange widgets, the four backgrounds, the time of day, Summary, and Settings. The time of day is also in Settings and the palette, and the rest in the View menu, so nothing depends on a right-click.
 
 Desktop icons on the right: Projects, CV, About Me, Contact. A click selects; a double-click, Enter, or a tap opens.
 
@@ -369,6 +386,7 @@ Workspace motion:
 - Mission Control takes 280ms, widgets glide to their cells in 240ms, and a dock icon's bounce takes 620ms.
 - Dragging and resizing write straight to the element once per frame, and reach the store on release.
 - Theme: a short cross-fade of the whole page.
+- Time of day: the sky, the lines, and the sun or moon change over 2 seconds, or at once with reduced motion. Never while a page is loading.
 - When the system or the visitor's own setting asks for reduced motion, movement stops. Windows, pages, and the palette use a 120ms fade in place. Pointer-driven motion never runs on touch.
 - No view transitions in Safari's engine, where they can crash the tab. Pages and themes change at once there.
 - No loading screen and no scroll hijacking.
@@ -379,7 +397,7 @@ Implement a subtle desktop pointer-following spotlight.
 
 Specifications:
 
-- A soft radial light, plus the wallpaper lines redrawn in the accent color.
+- A soft radial light, plus the wallpaper lines redrawn in the color of the glints. Without a time of day, that is the accent color.
 - Default radius: approximately 220–300px.
 - Light theme: subtle green-tinted glow.
 - Dark theme: soft green illumination.

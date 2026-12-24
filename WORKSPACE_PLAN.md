@@ -26,7 +26,7 @@ Each app is one component in `components/apps/`. Its route renders it in a `Page
 proxy.ts                     picks the language, sends unknown addresses to the 404 page
 app/[lang]/layout.tsx        every page is built once per language
 ├─ preferences script        lib/preference-options.ts   applied before first paint
-├─ wallpaper, FlowingRiver (components/workspace/flowing-river.tsx), CursorEffects
+├─ SceneClock, sky, wallpaper, FlowingRiver (components/workspace/flowing-river.tsx), CursorEffects
 ├─ LinkRouter                components/workspace/launch.tsx
 │  ├─ MenuBar                menu-bar.tsx, menus in use-menus.ts
 │  ├─ page
@@ -57,7 +57,7 @@ lib/store.ts      small external store, optionally saved to localStorage
 | Mission Control, arranging | Memory | End when a window opens or the desk is left. |
 | Language | Cookie, `rizky-os-language` | Read by `proxy.ts`. English when absent. A change reloads the page; windows and notes stay. |
 | Theme | `next-themes` | Light, dark, or system. |
-| Accent, background, cursor, motion | `localStorage`, `rizky-os` | Mirrored to data attributes on `<html>`. |
+| Accent, background, time of day, dock size, cursor, motion | `localStorage`, `rizky-os` | Mirrored to data attributes on `<html>`. |
 | Notes, explorer view | `localStorage`, `rizky-os-notes`, `rizky-os-explorer` | Never sent anywhere. |
 | Project category | Address, `/projects?category=web` | On the page only. In a window it is local state. |
 | Terminal history | Component state | Cleared on close. |

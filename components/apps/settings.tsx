@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutPanelTop, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
+import { Clock, LayoutPanelTop, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { PageHeader, type Level } from "@/components/layout/page-header";
 import { setLanguage, useLanguage, useText } from "@/components/providers/language-provider";
@@ -8,9 +8,10 @@ import { useThemeSwitch } from "@/components/workspace/use-theme-switch";
 import { layoutStore } from "@/components/workspace/desk/widget-grid";
 import { resetLayout } from "@/components/workspace/window-store";
 import { getApp } from "@/data/apps";
+import { profile } from "@/data/profile";
 import { languages } from "@/lib/language";
 import { notify } from "@/lib/notice";
-import { accents, defaultPreferences, dockSizes, wallpapers } from "@/lib/preference-options";
+import { accents, defaultPreferences, dockSizes, timesOfDay, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { useHydrated } from "@/lib/store";
 
@@ -20,11 +21,14 @@ const themes = [
   { value: "system", icon: Monitor },
 ] as const;
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+function Group({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   const id = useId();
   return (
     <div role="radiogroup" aria-labelledby={id} className="grid gap-3 border-t border-border py-5 @lg:grid-cols-[9rem_1fr] @lg:items-center @lg:gap-6">
-      <p id={id} className="font-medium">{label}</p>
+      <div>
+        <p id={id} className="font-medium">{label}</p>
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      </div>
       <div className="flex min-w-0 flex-wrap gap-2">{children}</div>
     </div>
   );
@@ -68,7 +72,7 @@ export function SettingsApp({ level = 1 }: { level?: Level }) {
   const language = useLanguage();
   const text = useText();
   const hydrated = useHydrated();
-  const { accent, wallpaper, dockSize, cursor, motion } = usePreferences();
+  const { accent, wallpaper, timeOfDay, dockSize, cursor, motion } = usePreferences();
   const { theme, change } = useThemeSwitch();
   // Two copies could share a document (page and window), and radio groups are matched by name.
   const scope = `settings-${level}`;
@@ -104,6 +108,13 @@ export function SettingsApp({ level = 1 }: { level?: Level }) {
           {wallpapers.map(({ value, label }) => (
             <Choice key={value} name={`${scope}-wallpaper`} value={value} label={label[language]} checked={wallpaper === value} onSelect={() => setPreferences({ wallpaper: value })}>
               <WallpaperSample value={value} />
+            </Choice>
+          ))}
+        </Group>
+        <Group label={text.settings.timeOfDay} note={text.settings.timeOfDayNote(profile.location?.split(",")[0] ?? "", profile.timeZoneLabel)}>
+          {timesOfDay.map(({ value, label }) => (
+            <Choice key={value} name={`${scope}-time`} value={value} label={label[language]} checked={timeOfDay === value} onSelect={() => setPreferences({ timeOfDay: value })}>
+              {value === "auto" ? <Clock size={16} aria-hidden="true" /> : <SceneSample value={value} />}
             </Choice>
           ))}
         </Group>
@@ -149,6 +160,19 @@ export function SettingsApp({ level = 1 }: { level?: Level }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// The data attribute gives it the colors of that time of day.
+function SceneSample({ value }: { value: (typeof timesOfDay)[number]["value"] }) {
+  return (
+    <span data-scene={value} aria-hidden="true" className="relative h-[1.125rem] w-7 overflow-hidden rounded-sm border border-border bg-background">
+      {value !== "off" && (
+        <span className="absolute inset-0 bg-linear-to-b from-(--scene-top) to-(--scene-bottom)">
+          <span className="absolute top-(--scene-orb-top) right-1 size-1.5 rounded-full bg-(--scene-orb)" />
+        </span>
+      )}
+    </span>
   );
 }
 

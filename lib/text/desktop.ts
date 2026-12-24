@@ -16,6 +16,7 @@ const source = {
     system: { en: "System", id: "Sistem" },
   },
   background: { en: (name: string) => `${name} background`, id: (name: string) => `Latar ${name.toLowerCase()}` },
+  timeOfDay: { en: (name: string) => `Time of day: ${name}`, id: (name: string) => `Suasana waktu: ${name}` },
   githubActivity: { en: "GitHub activity", id: "Aktivitas GitHub" },
   copyLink: { en: "Copy link", id: "Salin link" },
   linkCopied: { en: "Link copied", id: "Link disalin" },
@@ -189,6 +190,11 @@ const source = {
     theme: { en: "Theme", id: "Tema" },
     accent: { en: "Accent color", id: "Warna aksen" },
     background: { en: "Background", id: "Latar" },
+    timeOfDay: { en: "Time of day", id: "Suasana waktu" },
+    timeOfDayNote: {
+      en: (place: string, zone: string) => `Automatic follows the time in ${place} (${zone}).`,
+      id: (place: string, zone: string) => `Otomatis mengikuti waktu ${place} (${zone}).`,
+    },
     dockSize: { en: "Dock size", id: "Ukuran dock" },
     cursor: { en: "Cursor effects", id: "Efek kursor" },
     cursorNote: {

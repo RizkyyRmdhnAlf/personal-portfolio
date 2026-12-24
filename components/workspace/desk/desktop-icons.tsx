@@ -39,7 +39,7 @@ export function DesktopIcons() {
               onPointerDown={(event) => { pointer.current = event.pointerType; }}
               onClick={(event) => onClick(event, id, href)}
               onBlur={() => setSelected(null)}
-              className="desk-icon"
+              className="desk-icon on-scene"
             >
               <AppIcon id={id} className="size-13" />
               <span>{id === "about" ? text.aboutMe : label[language]}</span>

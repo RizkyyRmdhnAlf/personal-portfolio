@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type Rea
 import { createPortal, flushSync } from "react-dom";
 import { useLanguage, useText } from "@/components/providers/language-provider";
 import { getApp } from "@/data/apps";
-import { wallpapers } from "@/lib/preference-options";
+import { timesOfDay, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { useDesk, useLaunch } from "../launch";
 import { useArea } from "../use-area";
@@ -55,7 +55,7 @@ export function DesktopSurface({ children }: { children: ReactNode }) {
   const launch = useLaunch();
   const router = useRouter();
   const editing = arranging.useValue() && desk;
-  const { wallpaper } = usePreferences();
+  const { wallpaper, timeOfDay } = usePreferences();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -93,6 +93,9 @@ export function DesktopSurface({ children }: { children: ReactNode }) {
     ],
     wallpapers.map(({ value, label }) => ({
       label: ui.background(label[language]), checked: wallpaper === value, run: () => setPreferences({ wallpaper: value }),
+    })),
+    timesOfDay.map(({ value, label }) => ({
+      label: ui.timeOfDay(label[language]), checked: timeOfDay === value, run: () => setPreferences({ timeOfDay: value }),
     })),
     [
       { label: ui.summary, run: () => router.push("/ringkasan") },

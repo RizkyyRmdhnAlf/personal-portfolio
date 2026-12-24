@@ -16,7 +16,19 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-:root {
+/* Registered as colors, so they can fade when the time of day changes. */
+@property --scene-top { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scene-bottom { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scene-line { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scene-glint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scene-orb { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scene-label { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scene-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --scene-orb-top { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+
+/* The colors of the light theme, and of what stands right on a light sky (.on-scene). */
+:root,
+:root:is([data-scene="morning"], [data-scene="day"]) .on-scene {
   --background: #ebe6d9;
   --panel: #f8f5ec;
   --surface: #e3ddcd;
@@ -28,7 +40,9 @@
   --line: #d3ccb9;
   --danger: #9b2f1d;
   --shadow: 60 50 30;
+}
 
+:root {
   /* Paper-cut artwork. The same in both themes, like printed objects. */
   --art-ink: #17201b;
   --art-forest: #2f5f42;
@@ -43,6 +57,12 @@
   --paper: #f5e6bd;
   --photo: #fffdf6;
 
+  /* The background without a time of day: the theme's own colors. */
+  --scene-top: var(--background);
+  --scene-bottom: var(--background);
+  --scene-line: var(--line);
+  --scene-glint: var(--accent);
+
   /* Never less than the notch beside a phone held sideways. */
   --gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
   --section-space: 2.5rem;
@@ -53,7 +73,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-scene="night"] .on-scene {
   --background: #0e1411;
   --panel: #161e19;
   --surface: #202a24;
@@ -65,16 +86,75 @@
   --line: #1b2520;
   --danger: #f2a48f;
   --shadow: 0 0 0;
+}
+
+:root[data-theme="dark"] {
   --paper: #efe8d6;
   --photo: #efe8d6;
 }
 
-:root[data-accent="ochre"] { --accent: #7a5410; --accent-hover: #5c3e08; }
-:root[data-accent="clay"] { --accent: #97401f; --accent-hover: #752f14; }
-:root[data-accent="lake"] { --accent: #235c62; --accent-hover: #17454a; }
-:root[data-theme="dark"][data-accent="ochre"] { --accent: #e3b45f; --accent-hover: #f0ca86; }
-:root[data-theme="dark"][data-accent="clay"] { --accent: #eb9b79; --accent-hover: #f6b89d; }
-:root[data-theme="dark"][data-accent="lake"] { --accent: #8ec9cb; --accent-hover: #afdfe0; }
+:root[data-accent="ochre"],
+:root:is([data-scene="morning"], [data-scene="day"])[data-accent="ochre"] .on-scene { --accent: #7a5410; --accent-hover: #5c3e08; }
+:root[data-accent="clay"],
+:root:is([data-scene="morning"], [data-scene="day"])[data-accent="clay"] .on-scene { --accent: #97401f; --accent-hover: #752f14; }
+:root[data-accent="lake"],
+:root:is([data-scene="morning"], [data-scene="day"])[data-accent="lake"] .on-scene { --accent: #235c62; --accent-hover: #17454a; }
+:root[data-theme="dark"][data-accent="ochre"],
+:root[data-scene="night"][data-accent="ochre"] .on-scene { --accent: #e3b45f; --accent-hover: #f0ca86; }
+:root[data-theme="dark"][data-accent="clay"],
+:root[data-scene="night"][data-accent="clay"] .on-scene { --accent: #eb9b79; --accent-hover: #f6b89d; }
+:root[data-theme="dark"][data-accent="lake"],
+:root[data-scene="night"][data-accent="lake"] .on-scene { --accent: #8ec9cb; --accent-hover: #afdfe0; }
+
+/* The background per time of day, whatever the theme. Without :root, so the samples in Settings
+   can use them too. */
+[data-scene="morning"] {
+  --scene-top: #f4d3b0;
+  --scene-bottom: #efe6d3;
+  --scene-line: #cfb594;
+  --scene-glint: #b4532f;
+  --scene-orb: #e8a04c;
+  --scene-orb-top: 62%;
+}
+
+[data-scene="day"] {
+  --scene-top: #bfddd8;
+  --scene-bottom: #e9ebdd;
+  --scene-line: #a3bfb4;
+  --scene-glint: #2e5c3c;
+  --scene-orb: #f0c35a;
+  --scene-orb-top: 14%;
+}
+
+[data-scene="night"] {
+  --scene-top: #0b1226;
+  --scene-bottom: #111c1c;
+  --scene-line: #26353a;
+  --scene-glint: #9fcf9f;
+  --scene-orb: #efe8d6;
+  --scene-orb-top: 16%;
+}
+
+:root:is([data-scene="morning"], [data-scene="day"]) { --scene-label: #f8f5ec; --scene-ink: #1b211d; }
+:root[data-scene="night"] { --scene-label: #0e1411; --scene-ink: #ebe8da; }
+
+/* Text right on the background follows the sky instead of the theme. The muted color is darker than
+   in the light theme, because these skies are darker than its background. */
+:root:is([data-scene="morning"], [data-scene="day"], [data-scene="night"]) .on-scene {
+  --background: var(--scene-label);
+  --foreground: var(--scene-ink);
+  color: var(--foreground);
+}
+
+:root:is([data-scene="morning"], [data-scene="day"]) .on-scene { --muted-foreground: #434a40; }
+
+/* data-scene-fade is set at the first change, so nothing fades while the page loads. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-scene-fade]:not([data-motion="reduce"], [data-scene="off"]) {
+    transition: 2s ease;
+    transition-property: --scene-top, --scene-bottom, --scene-line, --scene-glint, --scene-orb, --scene-orb-top, --scene-label, --scene-ink;
+  }
+}
 
 :root[data-dock-size="small"] { --dock-icon: 2.25rem; }
 /* Follows the screen, so a full dock still fits at 1024px. */
@@ -221,13 +301,41 @@
 
   /* ---- Desk ---- */
 
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    pointer-events: none;
+    background: linear-gradient(var(--scene-top), var(--scene-bottom));
+  }
+
   .wallpaper {
     position: fixed;
     inset: 0;
     z-index: -2;
     pointer-events: none;
-    background: var(--line);
+    background: var(--scene-line);
   }
+
+  /* The sun or the moon, in front of the river because it comes later in the page. */
+  .sky-orb {
+    display: none;
+    position: fixed;
+    top: var(--scene-orb-top);
+    left: 86.5%;
+    z-index: -2;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--scene-orb);
+  }
+
+  @media (min-width: 64rem) and (min-height: 35.5rem) {
+    .sky-orb { display: block; }
+  }
+
+  :root:is([data-scene="off"], :not([data-scene])) :is(.sky, .sky-orb) { display: none; }
 
   :root:is([data-wallpaper="river"], [data-wallpaper="flow"]) .river {
     mask: url("/wallpapers/river.svg") center / cover no-repeat;
@@ -242,8 +350,8 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    color: var(--line);
-    outline-color: var(--accent);
+    color: var(--scene-line);
+    outline-color: var(--scene-glint);
   }
 
   :root[data-river="flowing"] .river { visibility: hidden; }
@@ -870,7 +978,7 @@
   }
 
   @media (forced-colors: active) {
-    .wallpaper, .flowing-river { display: none; }
+    .sky, .sky-orb, .wallpaper, .flowing-river { display: none !important; }
     .heat-cell { forced-color-adjust: none; }
   }
 
@@ -971,7 +1079,7 @@
     overflow: hidden;
     transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
     mask: radial-gradient(closest-side, #000, transparent);
-    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    background: color-mix(in srgb, var(--scene-glint) 9%, transparent);
   }
 
   .lens .river {
@@ -981,7 +1089,7 @@
     width: 100vw;
     height: 100vh;
     transform: translate3d(calc(-1 * var(--x, 0px)), calc(-1 * var(--y, 0px)), 0);
-    background: var(--accent);
+    background: var(--scene-glint);
     opacity: 0.34;
   }
 
@@ -1062,6 +1170,10 @@
   html:root:root:root {
     font-size: 13px;
     color-scheme: light;
+  }
+
+  html:root:root:root,
+  html:root:root:root .on-scene {
     --background: #fff;
     --panel: #fff;
     --surface: #ececec;
@@ -1071,7 +1183,7 @@
     --border: #c8c8c8;
   }
 
-  .menu-bar, .dock, .wallpaper, .flowing-river, .page-sheet .window-bar, .no-print, footer {
+  .menu-bar, .dock, .sky, .sky-orb, .wallpaper, .flowing-river, .page-sheet .window-bar, .no-print, footer {
     display: none !important;
   }
 

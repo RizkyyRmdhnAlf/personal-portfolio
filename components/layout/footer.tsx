@@ -2,6 +2,7 @@ import { ArrowUp } from "lucide-react";
 import { cacheLife } from "next/cache";
 import { profile, socialLinks } from "@/data/profile";
 import { getText } from "@/lib/text/server";
+import { cn } from "@/lib/utils";
 
 async function currentYear() {
   "use cache";
@@ -9,10 +10,10 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
-export async function Footer() {
+export async function Footer({ className }: { className?: string }) {
   const { text } = await getText();
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-x-6 px-(--gutter) py-3 text-sm lg:px-1">
+    <footer className={cn("flex flex-wrap items-center justify-between gap-x-6 px-(--gutter) py-3 text-sm lg:px-1", className)}>
       <p className="text-meta text-muted-foreground">&copy; {await currentYear()} {profile.name}</p>
       <ul className="flex items-center gap-x-6">
         {socialLinks.map(({ label, href }) => (

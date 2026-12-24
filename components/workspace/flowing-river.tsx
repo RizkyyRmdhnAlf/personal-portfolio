@@ -27,6 +27,8 @@ const LENS_OPACITY = 0.34;
 // slower than this many milliseconds.
 const TIMED_FRAMES = 30;
 const SLOW = 12;
+// A little longer than the fade between times of day in globals.css.
+const SCENE_FADE = 2200;
 
 const useLargeScreen = mediaPreference("(min-width: 64rem) and (min-height: 35.5rem)");
 
@@ -74,6 +76,7 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
   let cleared = true;
   const times: number[] = [];
   let lineColor = "", accent = "";
+  let fadingUntil = 0;
 
   function readColors() {
     const style = getComputedStyle(canvas);
@@ -163,6 +166,7 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
     time += seconds;
     cleared = false;
     const started = performance.now();
+    if (started < fadingUntil) readColors();
 
     const eased = Math.min(time / EASE_IN, 1);
     sway(SWAY * eased * eased * (3 - 2 * eased));
@@ -198,8 +202,11 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
 
   readColors();
   resize();
-  const colors = new MutationObserver(readColors);
-  colors.observe(root, { attributeFilter: ["data-theme", "data-accent", "class"] });
+  const colors = new MutationObserver((changes) => {
+    readColors();
+    if (changes.some(({ attributeName }) => attributeName === "data-scene")) fadingUntil = performance.now() + SCENE_FADE;
+  });
+  colors.observe(root, { attributeFilter: ["data-theme", "data-accent", "data-scene", "class"] });
   window.addEventListener("resize", resize);
   frame = requestAnimationFrame((now) => {
     last = now;

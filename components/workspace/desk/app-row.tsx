@@ -7,7 +7,7 @@ import { AppIcon } from "../app-icon";
 export async function AppRow() {
   const { language, text } = await getText();
   return (
-    <nav aria-label={text.moreApps} className="self-center md:hidden">
+    <nav aria-label={text.moreApps} className="on-scene self-center md:hidden">
       <ul className="grid grid-cols-4 gap-2">
         {apps.filter((app) => !app.mobileDock && !("dock" in app)).map(({ id, href, label }) => (
           <li key={id}>

@@ -9,7 +9,7 @@ export default async function NotFound() {
   const { text: { notFound: text } } = await getText();
   return (
     <PageTransition>
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[84rem] px-(--gutter)">
+      <main id="main" tabIndex={-1} className="on-scene mx-auto w-full max-w-[84rem] px-(--gutter)">
           <section aria-labelledby="not-found-title" className="grid min-h-[70dvh] content-center">
             <p className="font-mono text-[clamp(4.5rem,16vw,10rem)] leading-none tracking-tight text-muted-foreground">
               <span className="sr-only">{text.error} </span>404
