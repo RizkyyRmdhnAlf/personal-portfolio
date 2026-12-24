@@ -61,7 +61,9 @@ test("every page has an Indonesian version without errors", async ({ page }) => 
     expect(await overflowsSideways(page), path).toBe(false);
     // The bar has little room here, and Indonesian words are longer.
     const name = page.getByRole("banner").getByRole("paragraph").first();
-    expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth), `name in the bar of ${path}`).toBe(true);
+    // Home has no name in the bar, only the mark.
+    if (path === "/") await expect(name).toHaveCount(0);
+    else expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth), `name in the bar of ${path}`).toBe(true);
   }
   await expect(page.getByText(projects.id.at(-1)!.shortDescription)).toBeVisible();
   expect(errors).toEqual([]);

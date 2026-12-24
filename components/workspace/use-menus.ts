@@ -25,7 +25,8 @@ export type Menu = { name: string; groups: MenuItem[][] };
 
 const SUMMARY = "/ringkasan";
 
-// The app in front: the focused window on the desktop, otherwise the page itself.
+// The app in front: the focused window on the desktop, otherwise the page itself. The empty
+// desk has no label.
 export function useActiveApp() {
   const pathname = usePath();
   const language = useLanguage();
@@ -33,7 +34,7 @@ export function useActiveApp() {
   const top = focusedWindow(useWindows());
   const desk = useDesk();
   const shown = desk ? top : resolveApp(pathname);
-  const label = pathname === SUMMARY ? summary : shown ? getApp(shown.id).label[language] : "Rizky OS";
+  const label = pathname === SUMMARY ? summary : shown ? getApp(shown.id).label[language] : undefined;
   return { label, shown, window: desk ? top : undefined, desk, pathname };
 }
 
