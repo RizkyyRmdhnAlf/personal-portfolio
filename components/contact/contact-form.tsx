@@ -2,19 +2,21 @@
 
 import { Send } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
+import { useText } from "@/components/providers/language-provider";
 
 const fields = [
-  { name: "name", label: "Your name", autoComplete: "name", error: "Please enter your name." },
-  { name: "email", label: "Your email", type: "email", autoComplete: "email", error: "Please enter a valid email address." },
-  { name: "message", label: "Message", error: "Please write a message." },
+  { name: "name", autoComplete: "name" },
+  { name: "email", type: "email", autoComplete: "email" },
+  { name: "message" },
 ] as const;
 
-type Errors = Partial<Record<(typeof fields)[number]["name"], string>>;
+type Errors = Partial<Record<(typeof fields)[number]["name"], boolean>>;
 
 const inputStyle = "mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2.5 aria-invalid:border-(--danger)";
 
 // Opens the visitor's own email app with the message filled in. Nothing is sent from this site.
 export function ContactForm({ email }: { email: string }) {
+  const { contact: text } = useText();
   const id = useId();
   const [errors, setErrors] = useState<Errors>({});
   const [opened, setOpened] = useState(false);
@@ -26,13 +28,13 @@ export function ContactForm({ email }: { email: string }) {
     const invalid = fields.filter(({ name }) =>
       name === "email" ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value(name)) : !value(name));
 
-    setErrors(Object.fromEntries(invalid.map(({ name, error }) => [name, error])));
+    setErrors(Object.fromEntries(invalid.map(({ name }) => [name, true])));
     setOpened(!invalid.length);
     if (invalid.length) {
       (form.elements.namedItem(invalid[0].name) as HTMLElement).focus();
       return;
     }
-    const subject = encodeURIComponent(`Message from ${value("name")}`);
+    const subject = encodeURIComponent(text.subject(value("name")));
     const body = encodeURIComponent(`${value("message")}\n\n${value("name")}\n${value("email")}`);
     window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
   }
@@ -40,7 +42,7 @@ export function ContactForm({ email }: { email: string }) {
   return (
     <form noValidate onSubmit={submit} className="space-y-4">
       {fields.map((field) => {
-        const { name, label } = field;
+        const { name } = field;
         const error = errors[name];
         const shared = {
           id: `${id}-${name}`,
@@ -52,20 +54,20 @@ export function ContactForm({ email }: { email: string }) {
         };
         return (
           <div key={name}>
-            <label htmlFor={shared.id} className="text-sm font-medium">{label}</label>
+            <label htmlFor={shared.id} className="text-sm font-medium">{text[name]}</label>
             {name === "message"
               ? <textarea {...shared} rows={5} className={inputStyle} />
-              : <input {...shared} type={"type" in field ? field.type : "text"} autoComplete={field.autoComplete} className={inputStyle} />}
-            {error && <p id={`${id}-${name}-error`} className="mt-1 text-sm text-(--danger)">{error}</p>}
+              : <input {...shared} type={"type" in field ? field.type : "text"} autoComplete={"autoComplete" in field ? field.autoComplete : undefined} className={inputStyle} />}
+            {error && <p id={`${id}-${name}-error`} className="mt-1 text-sm text-(--danger)">{text[`${name}Error`]}</p>}
           </div>
         );
       })}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <button type="submit" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-accent px-5 text-sm font-medium text-background hover:bg-accent-hover motion-safe:transition-colors">
-          Write the email <Send size={15} aria-hidden="true" />
+          {text.write} <Send size={15} aria-hidden="true" />
         </button>
         <p role="status" className="text-sm text-muted-foreground">
-          {opened && "Your email app should open with this message. Send it from there."}
+          {opened && text.opened}
         </p>
       </div>
     </form>

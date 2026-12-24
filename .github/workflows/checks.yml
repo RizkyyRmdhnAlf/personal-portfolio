@@ -1,0 +1,45 @@
+name: Checks
+
+on:
+  pull_request:
+
+# A new push to the same pull request replaces the run before it.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The address the tests use. It is built into the pages, so the build needs it as well.
+      NEXT_PUBLIC_SITE_URL: http://localhost:3210
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci
+      - run: npm run lint
+      - name: TypeScript
+        run: npx next typegen && npx tsc --noEmit
+      - run: npm run build
+      # Google Chrome is part of the runner image.
+      - run: npm test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results
+          path: test-results
+          if-no-files-found: ignore

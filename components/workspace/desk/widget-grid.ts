@@ -4,12 +4,12 @@ import { MENU_BAR, type Area } from "../window-geometry";
 
 // Sizes in cells and first positions (column, row), for the seven and six column grids.
 export const widgets = {
-  profile: { label: "Profile", size: [2, 2], wide: [1, 1], narrow: [1, 1] },
-  clock: { label: "Clock", size: [2, 1], wide: [3, 1], narrow: [3, 1] },
-  now: { label: "Currently working on", size: [2, 1], wide: [1, 3], narrow: [3, 2] },
-  notes: { label: "Quick notes", size: [2, 2], wide: [3, 2], narrow: [5, 1] },
-  github: { label: "GitHub activity", size: [3, 1], wide: [5, 1], narrow: [4, 3] },
-  pinned: { label: "Pinned projects", size: [3, 1], wide: [5, 3], narrow: [1, 3] },
+  profile: { label: { en: "Profile", id: "Profil" }, size: [2, 2], wide: [1, 1], narrow: [1, 1] },
+  clock: { label: { en: "Clock", id: "Jam" }, size: [2, 1], wide: [3, 1], narrow: [3, 1] },
+  now: { label: { en: "Currently working on", id: "Sedang dikerjakan" }, size: [2, 1], wide: [1, 3], narrow: [3, 2] },
+  notes: { label: { en: "Quick notes", id: "Catatan cepat" }, size: [2, 2], wide: [3, 2], narrow: [5, 1] },
+  github: { label: { en: "GitHub activity", id: "Aktivitas GitHub" }, size: [3, 1], wide: [5, 1], narrow: [4, 3] },
+  pinned: { label: { en: "Pinned projects", id: "Proyek pilihan" }, size: [3, 1], wide: [5, 3], narrow: [1, 3] },
 } as const;
 
 export type WidgetId = keyof typeof widgets;

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 3210;
+const url = `http://localhost:${port}`;
 // Chrome is tested by default. BROWSERS=all adds Firefox and Safari's engine, after
 // `npx playwright install firefox webkit`.
 const all = process.env.BROWSERS === "all";
@@ -14,11 +15,12 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
-  use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
-  // The production build, as visitors get it.
+  use: { baseURL: url, trace: "retain-on-failure" },
+  // The production build, as visitors get it. GitHub Actions has already built it.
   webServer: {
-    command: `npm run build && npm run start -- --port ${port}`,
-    url: `http://localhost:${port}`,
+    command: `${process.env.CI ? "" : "npm run build && "}npm run start -- --port ${port}`,
+    url,
+    env: { NEXT_PUBLIC_SITE_URL: url },
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

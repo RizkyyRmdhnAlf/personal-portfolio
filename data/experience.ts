@@ -1,62 +1,84 @@
-import { profile } from "@/data/profile";
-import type { Experience } from "@/types/experience";
+import { bio, profile } from "@/data/profile";
+import { content, type Pair } from "@/lib/language";
+import type { Experience, ExperienceCategory } from "@/types/experience";
 
-const { university, field, startYear } = profile.education;
+const { university, startYear } = profile.education;
 
-export const experiences: readonly Experience[] = [
+export const experienceCategories: Readonly<Record<ExperienceCategory, Pair>> = {
+  "Organization": { en: "Organization", id: "Organisasi" },
+  "Academic Project": { en: "Academic Project", id: "Proyek Akademik" },
+  "Education": { en: "Education", id: "Pendidikan" },
+  "Professional": { en: "Professional", id: "Profesional" },
+};
+
+export const experiences = content<readonly Experience[]>([
   {
     id: "hmif-psda",
-    title: "Head of PSDA Division",
+    title: { en: "Head of PSDA Division", id: "Kepala Divisi PSDA" },
     organization: `HMIF \u2014 ${university}`,
     category: "Organization",
     startDate: 2026,
     featured: true,
-    description:
-      "Coordinating student development programs, organizing activities, and working with division members.",
+    description: {
+      en: "Coordinating student development programs, organizing activities, and working with division members.",
+      id: "Mengoordinasikan program pengembangan mahasiswa, menyelenggarakan kegiatan, dan bekerja sama dengan anggota divisi.",
+    },
     responsibilities: [
-      "Student development programs",
-      "Internal coordination",
-      "Event planning",
-      "Team collaboration",
+      { en: "Student development programs", id: "Program pengembangan mahasiswa" },
+      { en: "Internal coordination", id: "Koordinasi internal" },
+      { en: "Event planning", id: "Perencanaan acara" },
+      { en: "Team collaboration", id: "Kerja sama tim" },
     ],
     activities: [
-      "IForia student orientation",
+      { en: "IForia student orientation", id: "Orientasi mahasiswa IForia" },
       "Malam Keakraban",
-      "Internal forums",
-      "Student capacity development",
+      { en: "Internal forums", id: "Forum internal" },
+      { en: "Student capacity development", id: "Pengembangan kapasitas mahasiswa" },
     ],
     image: "/images/experience/hmif/cover.webp",
-    imageAlt: "HMIF at Universitas Jambi",
+    imageAlt: { en: "HMIF at Universitas Jambi", id: "HMIF di Universitas Jambi" },
     documentation: [
       {
         image: "/images/experience/hmif/iforia.webp",
-        imageAlt: "IForia student orientation at Universitas Jambi",
+        imageAlt: {
+          en: "IForia student orientation at Universitas Jambi",
+          id: "Orientasi mahasiswa IForia di Universitas Jambi",
+        },
       },
       {
         image: "/images/experience/hmif/makrab.webp",
-        imageAlt: "HMIF Malam Keakraban gathering",
+        imageAlt: { en: "HMIF Malam Keakraban gathering", id: "Acara Malam Keakraban HMIF" },
       },
     ],
   },
   {
     id: "educonnect-team",
-    title: "Software Development Team Member",
+    title: { en: "Software Development Team Member", id: "Anggota Tim Software Development" },
     organization: "EduConnect",
     category: "Academic Project",
     startDate: 2026,
-    description:
-      "Worked in a three-person team to develop an educational platform using Laravel and Scrum.",
-    skills: ["Team collaboration", "Git and GitHub", "Scrum", "Software development"],
+    description: {
+      en: "Worked in a three-person team to develop an educational platform using Laravel and Scrum.",
+      id: "Bekerja dalam tim tiga orang untuk mengembangkan platform pendidikan dengan Laravel dan Scrum.",
+    },
+    skills: [
+      { en: "Team collaboration", id: "Kerja sama tim" },
+      { en: "Git and GitHub", id: "Git dan GitHub" },
+      "Scrum",
+      "Software development",
+    ],
     relatedProject: "educonnect",
   },
   {
     id: "informatics",
-    title: `${field} Student`,
+    title: { en: `${bio.en.field} Student`, id: `Mahasiswa ${bio.id.field}` },
     organization: university,
     category: "Education",
     startDate: startYear,
     endDate: "Present",
-    description:
-      "Learning software development, computing fundamentals, data analysis, and emerging technologies.",
+    description: {
+      en: "Learning software development, computing fundamentals, data analysis, and emerging technologies.",
+      id: "Mempelajari pengembangan perangkat lunak, dasar-dasar komputasi, analisis data, dan teknologi baru.",
+    },
   },
-];
+]);

@@ -7,7 +7,7 @@ export const widget = (page: Page, id: string) => page.locator(`[data-widget="${
 // The desk listens for clicks once React has taken over; the menu bar clock appears at that moment.
 export async function openDesk(page: Page, path = "/") {
   await page.goto(path);
-  await page.getByTitle("Your local time").filter({ hasText: /\d\d:\d\d/ }).waitFor();
+  await page.getByTitle(/^(Your local time|Waktu setempat Anda)$/).filter({ hasText: /\d\d:\d\d/ }).waitFor();
 }
 
 export async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {

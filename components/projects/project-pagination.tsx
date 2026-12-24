@@ -1,10 +1,12 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getAdjacentProjects, projectHref } from "@/data/projects";
+import type { PageText } from "@/lib/text/pages";
+import { getText } from "@/lib/text/server";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/project";
 
-function PagerLink({ project, direction }: { project: Project; direction: "previous" | "next" }) {
+function PagerLink({ project, direction, text }: { project: Project; direction: "previous" | "next"; text: PageText }) {
   const next = direction === "next";
   const Arrow = next ? ArrowRight : ArrowLeft;
 
@@ -16,7 +18,7 @@ function PagerLink({ project, direction }: { project: Project; direction: "previ
     >
       <span className="text-meta inline-flex items-center gap-2 text-muted-foreground">
         {!next && <Arrow aria-hidden="true" size={14} className="motion-safe:transition-transform motion-safe:group-hover:-translate-x-1" />}
-        {next ? "Next project" : "Previous project"}
+        {next ? text.caseStudy.next : text.caseStudy.previous}
         {next && <Arrow aria-hidden="true" size={14} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />}
       </span>
       <span className="font-display text-[clamp(1.5rem,3cqi,2.25rem)] leading-tight font-semibold tracking-[-0.035em]">
@@ -27,14 +29,15 @@ function PagerLink({ project, direction }: { project: Project; direction: "previ
 }
 
 // Follows dataset order without wrapping, so the first and last projects show one link.
-export function ProjectPagination({ slug }: { slug: string }) {
-  const { previous, next } = getAdjacentProjects(slug);
+export async function ProjectPagination({ slug }: { slug: string }) {
+  const { language, text } = await getText();
+  const { previous, next } = getAdjacentProjects(slug, language);
   if (!previous && !next) return null;
 
   return (
-    <nav aria-label="More projects" className="grid gap-x-12 border-t border-border @xl:grid-cols-2">
-      {previous && <PagerLink project={previous} direction="previous" />}
-      {next && <PagerLink project={next} direction="next" />}
+    <nav aria-label={text.caseStudy.more} className="grid gap-x-12 border-t border-border @xl:grid-cols-2">
+      {previous && <PagerLink project={previous} direction="previous" text={text} />}
+      {next && <PagerLink project={next} direction="next" text={text} />}
     </nav>
   );
 }

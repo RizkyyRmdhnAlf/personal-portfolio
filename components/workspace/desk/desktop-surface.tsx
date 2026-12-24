@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal, flushSync } from "react-dom";
+import { useLanguage, useText } from "@/components/providers/language-provider";
+import { getApp } from "@/data/apps";
 import { wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { useDesk, useLaunch } from "../launch";
@@ -13,6 +15,7 @@ import { focusedWindow, useWindows } from "../window-store";
 import { arranging, startArranging, tidyWidgets } from "./widget-actions";
 
 function ArrangeBar() {
+  const { desk: text, done } = useText();
   const covered = !!focusedWindow(useWindows());
 
   // A window opened in the meantime covers the widgets, so arranging ends.
@@ -35,16 +38,19 @@ function ArrangeBar() {
   }, []);
 
   return (
-    <div role="region" aria-label="Arrange widgets" className="arrange-bar">
-      <p className="desk-narrow:sr-only">Arranging widgets</p>
-      <button type="button" onClick={tidyWidgets} className="site-link h-6 cursor-pointer px-1 font-medium text-accent">Rapikan widget</button>
-      <button type="button" onClick={() => arranging.set(false)} className="h-6 cursor-pointer rounded-md bg-accent px-3 font-medium text-background hover:bg-accent-hover">Done</button>
+    <div role="region" aria-label={text.arrange} className="arrange-bar">
+      <p className="desk-narrow:sr-only">{text.arranging}</p>
+      <button type="button" onClick={tidyWidgets} className="site-link h-6 cursor-pointer px-1 font-medium text-accent">{text.tidy}</button>
+      <button type="button" onClick={() => arranging.set(false)} className="h-6 cursor-pointer rounded-md bg-accent px-3 font-medium text-background hover:bg-accent-hover">{done}</button>
     </div>
   );
 }
 
 // The empty desktop and its right-click menu. Links and the notes keep the browser's own menu.
 export function DesktopSurface({ children }: { children: ReactNode }) {
+  const language = useLanguage();
+  const ui = useText();
+  const text = ui.desk;
   const desk = useDesk();
   const launch = useLaunch();
   const router = useRouter();
@@ -82,15 +88,15 @@ export function DesktopSurface({ children }: { children: ReactNode }) {
 
   const groups: MenuItem[][] = [
     [
-      { label: "Rapikan widget", run: tidyWidgets },
-      editing ? { label: "Finish arranging", run: () => arranging.set(false) } : { label: "Arrange widgets", run: startArranging },
+      { label: text.tidy, run: tidyWidgets },
+      editing ? { label: text.finish, run: () => arranging.set(false) } : { label: text.arrange, run: startArranging },
     ],
     wallpapers.map(({ value, label }) => ({
-      label: `${label} background`, checked: wallpaper === value, run: () => setPreferences({ wallpaper: value }),
+      label: ui.background(label[language]), checked: wallpaper === value, run: () => setPreferences({ wallpaper: value }),
     })),
     [
-      { label: "Ringkasan", run: () => router.push("/ringkasan") },
-      { label: "Settings", run: () => launch("/settings") },
+      { label: ui.summary, run: () => router.push("/ringkasan") },
+      { label: getApp("settings").label[language], run: () => launch("/settings") },
     ],
   ];
 
@@ -106,7 +112,7 @@ export function DesktopSurface({ children }: { children: ReactNode }) {
       {menu && desk && createPortal(
         <div
           role="region"
-          aria-label="Desktop menu"
+          aria-label={text.menu}
           className="context-menu"
           onContextMenu={(event) => event.preventDefault()}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setMenu(null); }}
@@ -118,7 +124,7 @@ export function DesktopSurface({ children }: { children: ReactNode }) {
             } else moveInMenu(event);
           }}
         >
-          <MenuList ref={list} label="Desktop" groups={groups} onChoose={(item) => { close(); item.run(); }} style={{ left: menu.x, top: menu.y }} />
+          <MenuList ref={list} label={text.icons} groups={groups} onChoose={(item) => { close(); item.run(); }} style={{ left: menu.x, top: menu.y }} />
         </div>,
         document.body,
       )}

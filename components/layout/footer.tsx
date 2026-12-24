@@ -1,6 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { cacheLife } from "next/cache";
 import { profile, socialLinks } from "@/data/profile";
+import { getText } from "@/lib/text/server";
 
 async function currentYear() {
   "use cache";
@@ -9,6 +10,7 @@ async function currentYear() {
 }
 
 export async function Footer() {
+  const { text } = await getText();
   return (
     <footer className="flex flex-wrap items-center justify-between gap-x-6 px-(--gutter) py-3 text-sm lg:px-1">
       <p className="text-meta text-muted-foreground">&copy; {await currentYear()} {profile.name}</p>
@@ -22,7 +24,7 @@ export async function Footer() {
         ))}
         <li>
           <a className="site-link group inline-flex min-h-11 items-center gap-1.5" href="#top">
-            Back to top
+            {text.backToTop}
             <ArrowUp size={15} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5" />
           </a>
         </li>

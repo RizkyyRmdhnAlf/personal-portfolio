@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { getApp } from "@/data/apps";
 import { AppIcon } from "./app-icon";
 import type { Rect, WindowState } from "./window-store";
@@ -13,6 +14,7 @@ export function MissionControl({ windows, spots, front }: {
   spots: Record<string, Rect>;
   front: string | undefined;
 }) {
+  const language = useLanguage();
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export function MissionControl({ windows, spots, front }: {
               >
                 <span className="mission-label">
                   <AppIcon id={id} className="size-4.5" />
-                  {getApp(id)?.label}
+                  {getApp(id).label[language]}
                   {detail && <span className="text-meta font-normal text-muted-foreground">/ {detail}</span>}
                 </span>
               </button>

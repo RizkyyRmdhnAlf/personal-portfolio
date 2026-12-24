@@ -229,9 +229,24 @@
     background: var(--line);
   }
 
-  :root[data-wallpaper="river"] .river {
+  :root:is([data-wallpaper="river"], [data-wallpaper="flow"]) .river {
     mask: url("/wallpapers/river.svg") center / cover no-repeat;
   }
+
+  /* The moving river takes over from the still one once it has drawn its first frame. It reads its
+     colors from here. */
+  .flowing-river {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    color: var(--line);
+    outline-color: var(--accent);
+  }
+
+  :root[data-river="flowing"] .river { visibility: hidden; }
 
   :root[data-wallpaper="grid"] .river {
     opacity: 0.6;
@@ -435,6 +450,7 @@
     background: var(--background);
     font-size: 0.8125rem;
     font-weight: 500;
+    white-space: nowrap;
   }
 
   .desk-icon[data-selected="true"] {
@@ -854,7 +870,7 @@
   }
 
   @media (forced-colors: active) {
-    .wallpaper { display: none; }
+    .wallpaper, .flowing-river { display: none; }
     .heat-cell { forced-color-adjust: none; }
   }
 
@@ -1055,7 +1071,7 @@
     --border: #c8c8c8;
   }
 
-  .menu-bar, .dock, .wallpaper, .page-sheet .window-bar, .no-print, footer {
+  .menu-bar, .dock, .wallpaper, .flowing-river, .page-sheet .window-bar, .no-print, footer {
     display: none !important;
   }
 

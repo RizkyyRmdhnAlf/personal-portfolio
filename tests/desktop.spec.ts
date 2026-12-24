@@ -90,7 +90,7 @@ test("a moved widget stays put and can be tidied", async ({ page }) => {
   await expect.poll(async () => Math.round((await clock.boundingBox())!.x)).toBe(24);
 
   await page.mouse.click(1250, 650, { button: "right" });
-  await page.getByRole("menuitem", { name: "Rapikan widget" }).click();
+  await page.getByRole("menuitem", { name: "Tidy widgets" }).click();
   await expect.poll(async () => Math.round((await clock.boundingBox())!.x)).toBe(Math.round(start.x));
 });
 
@@ -145,4 +145,17 @@ test("the menus and the skip link work from the keyboard", async ({ page, browse
   await expect(page.getByRole("menu", { name: "Edit" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menuitem", { name: "Edit" })).toBeFocused();
+});
+
+test("the river flows, and stops when motion is reduced", async ({ page }) => {
+  await openDesk(page);
+  const river = page.locator("canvas.flowing-river");
+  const picture = () => river.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await expect(page.locator("html")).toHaveAttribute("data-river", "flowing");
+  const before = await picture();
+  await expect.poll(picture).not.toBe(before);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(river).toHaveCount(0);
+  await expect(page.locator(".wallpaper")).toBeVisible();
 });

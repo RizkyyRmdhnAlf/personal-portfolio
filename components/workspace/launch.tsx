@@ -1,9 +1,10 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import type { MouseEvent, ReactNode } from "react";
 import { mediaPreference } from "@/components/motion/settings";
 import { resolveApp } from "@/data/apps";
+import { usePath } from "./use-path";
 import { getWindows, minimizeAll, openWindow, windowUrl } from "./window-store";
 
 // Windows need room: the same condition as the `desk` variant in globals.css. Smaller screens use each app's own page.
@@ -11,7 +12,7 @@ export const useRoomForWindows = mediaPreference("(min-width: 64rem) and (min-he
 
 // True on the desk of a large screen, where links open windows.
 export function useDesk() {
-  const pathname = usePathname();
+  const pathname = usePath();
   const room = useRoomForWindows();
   return pathname === "/" && room;
 }
@@ -19,7 +20,7 @@ export function useDesk() {
 // Opens an app from anywhere: a window where there is room, its page elsewhere. From another
 // page, the address brings up the desktop with that window open.
 export function useLaunch() {
-  const pathname = usePathname();
+  const pathname = usePath();
   const room = useRoomForWindows();
   const router = useRouter();
 

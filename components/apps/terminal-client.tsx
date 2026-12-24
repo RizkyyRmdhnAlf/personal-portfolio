@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useLanguage, useText } from "@/components/providers/language-provider";
 import { useThemeSwitch } from "@/components/workspace/use-theme-switch";
 import { useLaunch } from "@/components/workspace/launch";
 import { complete, run, type Folder, type Line, type Summary } from "@/lib/terminal";
@@ -45,6 +46,8 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
   const inputId = useId();
   const { theme = "system", change } = useThemeSwitch();
   const launch = useLaunch();
+  const language = useLanguage();
+  const { terminal: text } = useText();
 
   useEffect(() => {
     if (focus) field.current?.focus({ preventScroll: true });
@@ -56,7 +59,7 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
   }, [entries]);
 
   function submit(input: string) {
-    const output = run(input, { github, folder, theme, screen: `${innerWidth} x ${innerHeight}` });
+    const output = run(input, { language, github, folder, theme, screen: `${innerWidth} x ${innerHeight}` });
     if (input.trim()) history.current.push(input.trim());
     if (output.theme) change(output.theme);
     setEntries(output.clear ? [] : [...entries, { id: ++count.current, folder, input, lines: output.lines }]);
@@ -100,8 +103,8 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
         if (!(event.target as Element).closest("a, button") && !window.getSelection()?.toString()) field.current?.focus();
       }}
     >
-      <p>Welcome to Rizky OS. This terminal reads the portfolio, not your computer.</p>
-      <p className="text-muted-foreground">Type help, or start with one of these:</p>
+      <p>{text.welcome}</p>
+      <p className="text-muted-foreground">{text.start}</p>
       <ul className="mt-1 mb-4 flex flex-wrap gap-x-5">
         {shortcuts.map((command) => (
           <li key={command}>
@@ -111,7 +114,7 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
           </li>
         ))}
       </ul>
-      <div role="log" aria-label="Terminal output" className="space-y-4">
+      <div role="log" aria-label={text.output} className="space-y-4">
         {entries.map(({ id, folder: at, input, lines }) => (
           <div key={id}>
             <p><span aria-hidden="true" className="text-muted-foreground">{prompt(at)} </span>{input}</p>
@@ -125,7 +128,7 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
       >
         <label htmlFor={inputId} className="shrink-0 text-muted-foreground">
           <span aria-hidden="true">{prompt(folder)}</span>
-          <span className="sr-only">Terminal command</span>
+          <span className="sr-only">{text.input}</span>
         </label>
         {/* 16px on touch screens, so iOS doesn't zoom in on focus. */}
         <input

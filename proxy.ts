@@ -1,17 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { projects } from "@/data/projects";
+import { defaultLanguage, isLanguage, LANGUAGE_COOKIE } from "@/lib/language";
+import { paths } from "@/lib/paths";
 
-const slugs = new Set(projects.map(({ slug }) => slug));
+const pages = new Set<string>(paths);
 
-// With Cache Components, a case study streams its static shell before the page can call
-// notFound(), which fixes the status at 200. Checking the slug first keeps a real 404.
+// Addresses have no language in them. The page itself lives in app/[lang], and the visitor's
+// saved choice decides which version is sent. Unknown addresses are caught here as well: with
+// Cache Components a page streams before it could call notFound(), which fixes the status at 200.
 export function proxy(request: NextRequest) {
-  const slug = request.nextUrl.pathname.split("/")[2];
-  if (!slugs.has(slug)) {
-    return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
-  }
+  const url = request.nextUrl.clone();
+  const saved = request.cookies.get(LANGUAGE_COOKIE)?.value;
+  url.pathname = `/${isLanguage(saved) ? saved : defaultLanguage}${pages.has(url.pathname) ? url.pathname : "/not-found"}`;
+  return NextResponse.rewrite(url);
 }
 
+// Everything but Next.js itself and files.
 export const config = {
-  matcher: "/projects/:slug",
+  matcher: "/((?!_next/|.*\\.).*)",
 };

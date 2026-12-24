@@ -32,17 +32,24 @@ export type Calendar = {
   fetchedAt: string;
 };
 
+// Kinds, not labels: the text for each language is in lib/text/pages.ts.
+export type ActivityType = "pushes" | "pullRequests" | "reviews" | "issues" | "branches" | "other";
+export type ActivityAction =
+  | "pushed" | "merged" | "closed" | "opened" | "commented" | "createdRepository" | "createdBranch" | "createdTag";
+
 export type ActivityItem = {
   id: string;
   date: string;
-  action: string;
+  action: ActivityAction;
+  // The branch, tag, or number the action was about.
+  target: string;
   repository: string;
   href: string;
 };
 
 export type Activity = {
   events: Calendar;
-  byType: { label: string; count: number }[];
+  byType: { type: ActivityType; count: number }[];
   recent: ActivityItem[];
 };
 
@@ -91,14 +98,14 @@ type CalendarResponse = {
   };
 };
 
-const eventLabels: Record<string, string> = {
-  PushEvent: "Pushes",
-  PullRequestEvent: "Pull requests",
-  PullRequestReviewEvent: "Reviews",
-  PullRequestReviewCommentEvent: "Reviews",
-  IssuesEvent: "Issues and comments",
-  IssueCommentEvent: "Issues and comments",
-  CreateEvent: "Branches and repos",
+const eventTypes: Record<string, ActivityType> = {
+  PushEvent: "pushes",
+  PullRequestEvent: "pullRequests",
+  PullRequestReviewEvent: "reviews",
+  PullRequestReviewCommentEvent: "reviews",
+  IssuesEvent: "issues",
+  IssueCommentEvent: "issues",
+  CreateEvent: "branches",
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
@@ -126,22 +133,22 @@ function shiftDate(date: string, days: number) {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
 }
 
-function describe({ type, payload, repo }: GitHubEvent): { action: string; path: string } | null {
-  const branch = payload.ref?.replace("refs/heads/", "");
+function describe({ type, payload, repo }: GitHubEvent): { action: ActivityAction; target: string; path: string } | null {
+  const branch = payload.ref?.replace("refs/heads/", "") ?? "";
   const repository = repo.name;
   switch (type) {
     case "PushEvent":
-      return { action: `Pushed to ${branch}`, path: `${repository}/commits/${branch}` };
+      return { action: "pushed", target: branch, path: `${repository}/commits/${branch}` };
     case "PullRequestEvent": {
-      const verb = payload.action === "merged" ? "Merged" : payload.action === "closed" ? "Closed" : "Opened";
-      return { action: `${verb} pull request #${payload.number}`, path: `${repository}/pull/${payload.number}` };
+      const action = payload.action === "merged" || payload.action === "closed" ? payload.action : "opened";
+      return { action, target: `${payload.number}`, path: `${repository}/pull/${payload.number}` };
     }
     case "IssueCommentEvent":
-      return { action: `Commented on #${payload.issue?.number}`, path: `${repository}/issues/${payload.issue?.number}` };
+      return { action: "commented", target: `${payload.issue?.number}`, path: `${repository}/issues/${payload.issue?.number}` };
     case "CreateEvent":
       return payload.ref_type === "repository"
-        ? { action: "Created the repository", path: repository }
-        : { action: `Created ${payload.ref_type} ${branch}`, path: repository };
+        ? { action: "createdRepository", target: "", path: repository }
+        : { action: payload.ref_type === "tag" ? "createdTag" : "createdBranch", target: branch, path: repository };
     default:
       return null;
   }
@@ -175,7 +182,7 @@ export async function getActivity(): Promise<Result<Activity>> {
   if (start > from) from = start;
 
   const perDay = new Map<string, number>();
-  const perType = new Map<string, number>();
+  const perType = new Map<ActivityType, number>();
   const recent: ActivityItem[] = [];
   let total = 0;
   for (const event of events) {
@@ -183,15 +190,15 @@ export async function getActivity(): Promise<Result<Activity>> {
     if (date < from || date > today) continue;
     total++;
     perDay.set(date, (perDay.get(date) ?? 0) + 1);
-    const label = eventLabels[event.type] ?? "Other";
-    perType.set(label, (perType.get(label) ?? 0) + 1);
+    const type = eventTypes[event.type] ?? "other";
+    perType.set(type, (perType.get(type) ?? 0) + 1);
 
     // One line per action, repository, and day, so a run of pushes reads once.
     const item = describe(event);
     const repository = event.repo.name.split("/")[1];
     if (item && recent.length < 10 &&
-        !recent.some((seen) => seen.date === date && seen.action === item.action && seen.repository === repository)) {
-      recent.push({ id: event.id, date, action: item.action, repository, href: `https://github.com/${item.path}` });
+        !recent.some((seen) => seen.date === date && seen.action === item.action && seen.target === item.target && seen.repository === repository)) {
+      recent.push({ id: event.id, date, action: item.action, target: item.target, repository, href: `https://github.com/${item.path}` });
     }
   }
 
@@ -211,7 +218,7 @@ export async function getActivity(): Promise<Result<Activity>> {
     ok: true,
     data: {
       events: { source: "events", weeks, from, total, activeDays: perDay.size, fetchedAt: new Date().toISOString() },
-      byType: [...perType].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count),
+      byType: [...perType].map(([type, count]) => ({ type, count })).sort((a, b) => b.count - a.count),
       recent,
     },
   };

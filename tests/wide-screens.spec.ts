@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   GAP, gridFor, resolveLayout, widgetIds, widgets, type Grid, type Layout,
 } from "../components/workspace/desk/widget-grid";
+import { LANGUAGE_COOKIE, languages } from "../lib/language";
 import { openDesk, overflowsSideways, widget } from "./helpers";
 
 const sizes = [[1024, 600], [1440, 780], [1907, 902], [2560, 1300]] as const;
@@ -21,8 +22,9 @@ function expectTidy(layout: Layout, { cols, rows }: Grid) {
   }
 }
 
-for (const [width, height] of sizes) {
-  test(`widgets fill ${width}x${height} and stay clear of the dock`, async ({ page }) => {
+for (const [width, height] of sizes) for (const { value: language, label } of languages) {
+  test(`widgets fill ${width}x${height} in ${label} and stay clear of the dock`, async ({ page, baseURL }) => {
+    await page.context().addCookies([{ name: LANGUAGE_COOKIE, value: language, url: baseURL! }]);
     await page.setViewportSize({ width, height });
     await openDesk(page);
     // The formula in globals.css and the one in widget-grid.ts have to agree.

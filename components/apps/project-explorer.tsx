@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { StaggerReveal } from "@/components/motion/reveal";
+import { useText } from "@/components/providers/language-provider";
 import { openWindow, useWindows } from "@/components/workspace/window-store";
 import { viewStore, type View } from "@/lib/explorer-view";
 import { cn } from "@/lib/utils";
@@ -17,11 +18,12 @@ function Filters({ items, groups, selected, onSelect }: Pick<Props, "items" | "g
   selected: Selection;
   onSelect: (value: Selection) => void;
 }) {
+  const { explorer: text } = useText();
   return (
     // A row that scrolls sideways, edge to edge, until there is room for a sidebar. Relative, so
     // the hidden labels inside scroll with it.
-    <div role="group" aria-label="Filter by category" className="relative -mx-5 flex gap-x-1 overflow-x-auto px-5 py-1 [scrollbar-width:none] @2xl:-mx-8 @2xl:px-8 @4xl:mx-0 @4xl:flex-col @4xl:overflow-visible @4xl:p-0">
-      {[{ value: "all" as const, label: "All projects", count: items.length }, ...groups].map(({ value, label, count }) => (
+    <div role="group" aria-label={text.filter} className="relative -mx-5 flex gap-x-1 overflow-x-auto px-5 py-1 [scrollbar-width:none] @2xl:-mx-8 @2xl:px-8 @4xl:mx-0 @4xl:flex-col @4xl:overflow-visible @4xl:p-0">
+      {[{ value: "all" as const, label: text.allProjects, count: items.length }, ...groups].map(({ value, label, count }) => (
         <button
           key={value}
           type="button"
@@ -33,7 +35,7 @@ function Filters({ items, groups, selected, onSelect }: Pick<Props, "items" | "g
           {label}
           <span className="text-meta text-muted-foreground">
             <span aria-hidden="true">{count}</span>
-            <span className="sr-only">, {count} {count === 1 ? "project" : "projects"}</span>
+            <span className="sr-only">, {text.count(count)}</span>
           </span>
         </button>
       ))}
@@ -65,6 +67,7 @@ function Toolbar({ items, query, onQuery, technology, onTechnology }: {
   technology: string;
   onTechnology: (value: string) => void;
 }) {
+  const { explorer: text } = useText();
   const technologies = [...new Set(items.flatMap((item) => item.technologies))].sort((a, b) => a.localeCompare(b));
   const field = "min-h-11 rounded-lg border border-border bg-background text-sm pointer-coarse:text-base";
   return (
@@ -73,8 +76,8 @@ function Toolbar({ items, query, onQuery, technology, onTechnology }: {
         <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
-          aria-label="Search projects"
-          placeholder="Search projects"
+          aria-label={text.search}
+          placeholder={text.search}
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -85,21 +88,22 @@ function Toolbar({ items, query, onQuery, technology, onTechnology }: {
           className={cn(field, "w-full pr-3 pl-9 placeholder:text-muted-foreground")}
         />
       </div>
-      <select aria-label="Technology" value={technology} onChange={(event) => onTechnology(event.target.value)} className={cn(field, "max-w-full cursor-pointer px-3")}>
-        <option value={ANY}>Any technology</option>
+      <select aria-label={text.technology} value={technology} onChange={(event) => onTechnology(event.target.value)} className={cn(field, "max-w-full cursor-pointer px-3")}>
+        <option value={ANY}>{text.anyTechnology}</option>
         {technologies.map((name) => <option key={name}>{name}</option>)}
       </select>
-      <div role="group" aria-label="View" className="flex shrink-0">
-        <ViewButton value="grid" label="Grid view" icon={LayoutGrid} />
-        <ViewButton value="list" label="List view" icon={List} />
+      <div role="group" aria-label={text.view} className="flex shrink-0">
+        <ViewButton value="grid" label={text.grid} icon={LayoutGrid} />
+        <ViewButton value="list" label={text.list} icon={List} />
       </div>
     </div>
   );
 }
 
 function Preview({ item }: { item: ExplorerItem }) {
+  const { explorer: text, newTab } = useText();
   return (
-    <aside data-preview aria-label={`Preview: ${item.title}`} className="hidden border-l border-border pl-6 @4xl:block">
+    <aside data-preview aria-label={text.preview(item.title)} className="hidden border-l border-border pl-6 @4xl:block">
       <div className="sticky top-6">
         <div className="overflow-hidden rounded-lg">{item.cover}</div>
         <p className="mt-4 font-display text-lg leading-snug font-semibold tracking-[-0.02em]">{item.title}</p>
@@ -118,7 +122,7 @@ function Preview({ item }: { item: ExplorerItem }) {
               <li key={href} className="grow">
                 <a href={href} target="_blank" rel="noopener noreferrer" className="row-link flex min-h-10 items-center justify-center gap-1.5 border border-border px-3 pointer-coarse:min-h-11">
                   {label} <ArrowUpRight size={15} aria-hidden="true" />
-                  <span className="sr-only">(opens in a new tab)</span>
+                  <span className="sr-only">{newTab}</span>
                 </a>
               </li>
             ))}
@@ -126,7 +130,7 @@ function Preview({ item }: { item: ExplorerItem }) {
         )}
         <div className="border-t border-border pt-1 text-sm font-medium text-accent">
           <Link href={item.href} className="site-link group inline-flex min-h-11 items-center gap-1.5">
-            Open case study
+            {text.openCaseStudy}
             <ArrowRight size={15} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
           </Link>
         </div>
@@ -142,13 +146,14 @@ function Explorer({ items, groups, heading, selected, onSelect, onOpen }: Props 
   onSelect: (value: Selection) => void;
   onOpen?: (slug: string) => void;
 }) {
+  const { explorer: text } = useText();
   const view = viewStore.useValue();
   const [query, setQuery] = useState("");
   const [technology, setTechnology] = useState(ANY);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = items.filter((item) => {
-    const text = `${item.title} ${item.category} ${item.description} ${item.stack}`.toLowerCase();
-    return inGroup(item, selected) && (!technology || item.technologies.includes(technology)) && words.every((word) => text.includes(word));
+    const content = `${item.title} ${item.category} ${item.description} ${item.stack}`.toLowerCase();
+    return inGroup(item, selected) && (!technology || item.technologies.includes(technology)) && words.every((word) => content.includes(word));
   });
   const [previewed, setPreviewed] = useState(shown[0]?.slug);
   const preview = shown.find(({ slug }) => slug === previewed) ?? shown[0];
@@ -170,7 +175,7 @@ function Explorer({ items, groups, heading, selected, onSelect, onOpen }: Props 
       <Toolbar items={items} query={query} onQuery={setQuery} technology={technology} onTechnology={setTechnology} />
       <div className="grid grid-cols-1 gap-x-6 gap-y-4 @4xl:grid-cols-[10rem_minmax(0,1fr)_17rem]">
         <Filters items={items} groups={groups} selected={selected} onSelect={onSelect} />
-        <p role="status" className="sr-only">Showing {shown.length} {shown.length === 1 ? "project" : "projects"}</p>
+        <p role="status" className="sr-only">{text.showing(shown.length)}</p>
         <StaggerReveal
           key={`${selected}-${view}`}
           stagger={45}
@@ -208,13 +213,13 @@ function Explorer({ items, groups, heading, selected, onSelect, onOpen }: Props 
         </StaggerReveal>
         {preview ? <Preview item={preview} /> : (
           <div className="py-10 text-center text-sm @4xl:col-span-2 @4xl:col-start-2 @4xl:row-start-1">
-            <p className="mx-auto">No projects match these filters.</p>
+            <p className="mx-auto">{text.noMatch}</p>
             <button
               type="button"
               onClick={() => { setQuery(""); setTechnology(ANY); onSelect("all"); }}
               className="site-link min-h-11 cursor-pointer font-medium text-accent"
             >
-              Clear the filters
+              {text.clear}
             </button>
           </div>
         )}
@@ -247,6 +252,7 @@ export function ExplorerFallback(props: Props) {
 // In a window the case study opens in place. The list stays mounted behind it, so the search and
 // filters are still there on the way back.
 export function ExplorerWindow({ caseStudies, ...props }: Props & { caseStudies: Record<string, ReactNode> }) {
+  const { explorer: text } = useText();
   const [selected, setSelected] = useState<Selection>("all");
   const slug = useWindows().find(({ id }) => id === "projects")?.detail;
   const study = slug ? caseStudies[slug] : undefined;
@@ -265,7 +271,7 @@ export function ExplorerWindow({ caseStudies, ...props }: Props & { caseStudies:
               className="site-link group inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium"
             >
               <ArrowLeft size={16} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:-translate-x-1" />
-              All projects
+              {text.allProjects}
             </button>
           </div>
           <div key={slug}>{study}</div>

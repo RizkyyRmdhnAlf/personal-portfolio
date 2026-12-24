@@ -3,6 +3,7 @@
 import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { useLanguage, useText } from "@/components/providers/language-provider";
 import { getApp, resolveApp, windowApps, type WindowId } from "@/data/apps";
 import { notify } from "@/lib/notice";
 import { pageTitle, siteTitle } from "@/lib/site";
@@ -22,6 +23,8 @@ const requested = () => {
 
 // Renders the open windows above the desk. `content` is server-rendered once with the page.
 export function WindowLayer({ content }: { content: Record<WindowId, ReactNode> }) {
+  const language = useLanguage();
+  const { window: text } = useText();
   const desk = useDesk();
   const router = useRouter();
   const windows = useWindows();
@@ -29,7 +32,7 @@ export function WindowLayer({ content }: { content: Record<WindowId, ReactNode> 
   const preview = snapPreview.useValue();
   const inOverview = overview.useValue();
   const top = focusedWindow(windows);
-  const title = top && getApp(top.id)?.label;
+  const title = top && getApp(top.id).label[language];
 
   // Restore the window named in the address, or name the one that is already open.
   useEffect(() => {
@@ -61,8 +64,8 @@ export function WindowLayer({ content }: { content: Record<WindowId, ReactNode> 
   }, [desk]);
 
   useEffect(() => {
-    if (desk) document.title = title ? pageTitle(title) : siteTitle;
-  }, [desk, title]);
+    if (desk) document.title = title ? pageTitle(title) : siteTitle(language);
+  }, [desk, language, title]);
 
   // F3 opens and closes Mission Control, unless a dialog is in the way.
   useEffect(() => {
@@ -72,14 +75,14 @@ export function WindowLayer({ content }: { content: Record<WindowId, ReactNode> 
       if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
       if (focusedWindow(getWindows())) toggleOverview();
-      else notify("No open windows to show");
+      else notify(text.noneOpen);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       overview.set(false);
     };
-  }, [desk]);
+  }, [desk, text]);
 
   if (!desk || !area.width) return null;
 

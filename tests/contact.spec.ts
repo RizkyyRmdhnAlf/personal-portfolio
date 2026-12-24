@@ -11,7 +11,7 @@ const noEmail = "profile.email in data/profile.ts is empty";
 // The same contact options in all three places.
 const places = [
   { name: "the Contact window", open: async (page: Page) => { await openDesk(page, "/?open=contact"); return windowOf(page, "contact"); } },
-  { name: "Ringkasan", open: async (page: Page) => { await page.goto("/ringkasan"); return page.getByRole("main"); } },
+  { name: "Summary", open: async (page: Page) => { await page.goto("/ringkasan"); return page.getByRole("main"); } },
   { name: "a phone", open: async (page: Page) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/contact");
@@ -81,7 +81,7 @@ test("the CV file can be downloaded", async ({ request }) => {
 test("the project preview links to the code and the demo when they exist", async ({ page }) => {
   await openDesk(page, "/?open=projects");
   const preview = windowOf(page, "projects").getByRole("complementary");
-  for (const { title, repositoryUrl, demoUrl } of projects) {
+  for (const { title, repositoryUrl, demoUrl } of projects.en) {
     await windowOf(page, "projects").getByRole("listitem").getByRole("link", { name: title }).click();
     await expect(preview).toHaveAttribute("aria-label", `Preview: ${title}`);
     await expect(preview.getByRole("link", { name: /^Repository/ })).toHaveCount(repositoryUrl ? 1 : 0);

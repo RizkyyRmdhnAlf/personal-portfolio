@@ -2,11 +2,13 @@ import { ArrowUpRight } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { PageHeader, type Level } from "@/components/layout/page-header";
 import {
-  DailyCounts, describeCalendar, FetchedAt, Heatmap, loadCalendar, localDay, Timeline, Unavailable,
+  DailyCounts, describeCalendar, FetchedAt, Heatmap, loadCalendar, RepositoryDate, Timeline, Unavailable,
 } from "@/components/workspace/desk/github";
 import { AppBody } from "@/components/workspace/page-frame";
 import { profile } from "@/data/profile";
+import { formatNumber } from "@/lib/format";
 import { getActivity, getRecentRepositories, githubLogin, RECENT_DAYS } from "@/lib/github";
+import { getText } from "@/lib/text/server";
 
 function Part({ id, title, level, children }: { id: string; title: string; level: Level; children: ReactNode }) {
   const Heading = level === 1 ? "h2" : "h3";
@@ -19,32 +21,33 @@ function Part({ id, title, level, children }: { id: string; title: string; level
 }
 
 async function Overview({ level }: { level: Level }) {
+  const { language, text: { github: text } } = await getText();
   const [calendar, activity] = await Promise.all([loadCalendar(), getActivity()]);
   const byType = activity.ok ? activity.data.byType : [];
   const contributions = calendar?.source === "contributions";
 
   return (
-    <Part id="github-overview" title={contributions ? "Contributions" : "Public activity"} level={level}>
-      {!calendar ? <Unavailable what="GitHub activity" /> : (
+    <Part id="github-overview" title={contributions ? text.contributions : text.publicActivity} level={level}>
+      {!calendar ? <Unavailable what="activity" /> : (
         <>
           <div className={contributions ? "space-y-5" : "grid gap-x-10 gap-y-5 @xl:grid-cols-2"}>
             <div className="min-w-0">
               <Heatmap calendar={calendar} className={contributions ? undefined : "max-w-sm"} />
               <p aria-hidden="true" className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                Less
+                {text.less}
                 {[0, 1, 2, 3, 4].map((level) => <span key={level} data-level={level} className="heat-cell size-2.5" />)}
-                More
+                {text.more}
               </p>
             </div>
             <div>
-              <p className="font-display text-5xl leading-none font-semibold tracking-[-0.045em]">{calendar.total.toLocaleString("en")}</p>
-              <p className="mt-2 text-sm">{describeCalendar(calendar)}</p>
+              <p className="font-display text-5xl leading-none font-semibold tracking-[-0.045em]">{formatNumber(calendar.total, language)}</p>
+              <p className="mt-2 text-sm">{describeCalendar(calendar, language)}</p>
               {byType.length > 0 && (
                 <dl className="mt-4 text-sm">
-                  {contributions && <dt className="mb-1 font-medium">Public activity, last 90 days</dt>}
-                  {byType.map(({ label, count }) => (
-                    <div key={label} className="flex items-baseline justify-between gap-3 border-t border-border py-1.5">
-                      <dt className="text-muted-foreground">{label}</dt>
+                  {contributions && <dt className="mb-1 font-medium">{text.publicActivity90}</dt>}
+                  {byType.map(({ type, count }) => (
+                    <div key={type} className="flex items-baseline justify-between gap-3 border-t border-border py-1.5">
+                      <dt className="text-muted-foreground">{text.types[type]}</dt>
                       <dd className="tabular-nums">{count}</dd>
                     </div>
                   ))}
@@ -60,11 +63,12 @@ async function Overview({ level }: { level: Level }) {
 }
 
 async function Repositories({ level }: { level: Level }) {
+  const { text: { github: text } } = await getText();
   const repositories = await getRecentRepositories();
   return (
-    <Part id="github-repositories" title="Recently worked on" level={level}>
-      {!repositories.ok ? <Unavailable what="The repository list" /> : !repositories.data.length
-        ? <p className="text-sm">No public repositories pushed in the last {RECENT_DAYS} days.</p>
+    <Part id="github-repositories" title={text.recentRepositories} level={level}>
+      {!repositories.ok ? <Unavailable what="repositories" /> : !repositories.data.length
+        ? <p className="text-sm">{text.noRepositories(RECENT_DAYS)}</p>
         : (
           <ul className="text-sm">
             {repositories.data.map(({ name, url, description, language, pushedAt }) => (
@@ -72,7 +76,7 @@ async function Repositories({ level }: { level: Level }) {
                 <a href={url} className="site-link inline-flex min-h-7 items-center font-medium pointer-coarse:min-h-11">{name}</a>
                 {description && <p>{description}</p>}
                 <p className="text-muted-foreground">
-                  {language && `${language}, `}pushed <time dateTime={pushedAt}>{localDay.format(new Date(pushedAt))}</time>
+                  {language && `${language}, `}{text.pushed} <RepositoryDate date={pushedAt} />
                 </p>
               </li>
             ))}
@@ -83,14 +87,15 @@ async function Repositories({ level }: { level: Level }) {
 }
 
 async function Recent({ level }: { level: Level }) {
+  const { text: { github: text } } = await getText();
   const activity = await getActivity();
   return (
-    <Part id="github-recent" title="Recent activity" level={level}>
-      {!activity.ok ? <Unavailable what="Recent activity" /> : !activity.data.recent.length
-        ? <p className="text-sm">No public activity in the last 90 days.</p>
+    <Part id="github-recent" title={text.recentActivity} level={level}>
+      {!activity.ok ? <Unavailable what="recent" /> : !activity.data.recent.length
+        ? <p className="text-sm">{text.noActivity}</p>
         : (
           <>
-            <Timeline items={activity.data.recent.map(({ id, date, action, repository, href }) => ({ key: id, date, title: action, note: repository, href }))} />
+            <Timeline items={activity.data.recent.map(({ id, date, action, target, repository, href }) => ({ key: id, date, title: text.actions[action](target), note: repository, href }))} />
             <p className="mt-3 text-xs text-muted-foreground"><FetchedAt date={activity.data.events.fetchedAt} /></p>
           </>
         )}
@@ -98,15 +103,15 @@ async function Recent({ level }: { level: Level }) {
   );
 }
 
-const loading = <p className="min-h-32 border-t border-border pt-4 text-sm text-muted-foreground">Loading</p>;
-
 // The details behind the desktop widget.
-export function GitHubApp({ level = 1 }: { level?: Level }) {
+export async function GitHubApp({ level = 1 }: { level?: Level }) {
   if (!githubLogin) return null;
+  const { text, ui } = await getText();
+  const loading = <p className="min-h-32 border-t border-border pt-4 text-sm text-muted-foreground">{ui.loading}</p>;
   return (
     <AppBody>
       <PageHeader id="github-title" title="GitHub" level={level}>
-        What I&apos;ve been pushing, straight from the GitHub API.
+        {text.github.intro}
       </PageHeader>
       <a href={profile.githubUrl} rel="me" className="site-link mt-3 mb-6 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent">
         {githubLogin} <ArrowUpRight size={16} aria-hidden="true" />

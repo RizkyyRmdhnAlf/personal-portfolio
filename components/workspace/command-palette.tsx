@@ -1,14 +1,17 @@
 "use client";
 
-import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, LayoutGrid, Minus, MousePointer2, MoonStar, Palette, Search, Sparkles, Wallpaper, X, type LucideIcon } from "lucide-react";
+import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, Languages, LayoutGrid, Minus, MousePointer2, MoonStar, Palette, Search, Sparkles, Wallpaper, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { setLanguage, useLanguage, useText } from "@/components/providers/language-provider";
 import { apps } from "@/data/apps";
 import { profile } from "@/data/profile";
+import { languages, type Pair } from "@/lib/language";
 import { accents, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { copyText } from "@/lib/notice";
 import { createStore } from "@/lib/store";
+import { desktopText } from "@/lib/text/desktop";
 import { AppIcon } from "./app-icon";
 import { startArranging, tidyWidgets } from "./desk/widget-actions";
 import { useDesk, useLaunch } from "./launch";
@@ -24,6 +27,7 @@ type Item = {
   group: string;
   label: string;
   hint?: string;
+  // Never shown. They hold words in both languages, so either one finds the item.
   keywords?: string;
   icon: ReactNode;
   // Shown only once something is typed, to keep the first view short.
@@ -35,7 +39,12 @@ export type PaletteProject = { slug: string; title: string; category: string; ke
 
 const glyph = (Icon: LucideIcon) => <Icon size={16} aria-hidden="true" className="text-muted-foreground" />;
 
+const either = ({ en, id }: Pair) => `${en} ${id}`;
+
 function useItems(projects: readonly PaletteProject[]): Item[] {
+  const language = useLanguage();
+  const ui = useText();
+  const text = ui.palette;
   const launch = useLaunch();
   const router = useRouter();
   const desk = useDesk();
@@ -45,52 +54,56 @@ function useItems(projects: readonly PaletteProject[]): Item[] {
 
   return [
     ...apps.map(({ id, label, href, summary }): Item => ({
-      id: `app-${id}`, group: "Applications", label, hint: summary, keywords: "open app launch",
+      id: `app-${id}`, group: text.applications, label: label[language], hint: summary[language], keywords: `${either(label)} open app launch buka aplikasi`,
       icon: <AppIcon id={id} className="size-6" />, run: () => launch(href),
     })),
     ...projects.map(({ slug, title, category, keywords }): Item => ({
-      id: `project-${slug}`, group: "Projects", label: title, hint: category, keywords: `${keywords} case study`,
+      id: `project-${slug}`, group: text.projects, label: title, hint: category, keywords: `${keywords} case study studi kasus`,
       icon: <AppIcon id="projects" className="size-6" />, run: () => launch(`/projects/${slug}`),
     })),
-    { id: "theme", group: "Actions", label: "Switch between light and dark", keywords: "theme mode toggle", icon: glyph(MoonStar), run: toggle },
+    { id: "theme", group: text.actions, label: text.switchTheme, keywords: "theme mode toggle tema", icon: glyph(MoonStar), run: toggle },
     ...(profile.githubUrl ? [{
-      id: "github", group: "Actions", label: "Open my GitHub profile", keywords: "code repositories", icon: glyph(ArrowUpRight),
+      id: "github", group: text.actions, label: text.openGitHub, keywords: "code repositories kode", icon: glyph(ArrowUpRight),
       run: () => window.open(profile.githubUrl, "_blank", "noopener"),
     }] : []),
-    { id: "copy", group: "Actions", label: "Copy a link to this view", keywords: "share url address", icon: glyph(Copy),
-      run: () => void copyText(location.href, "Link copied") },
-    { id: "shortcuts", group: "Actions", label: "Keyboard shortcuts", keywords: "help keys", icon: glyph(Keyboard), run: openShortcuts },
-    { id: "ringkasan", group: "Pages", label: "Ringkasan", hint: "Everything on one page", keywords: "summary overview print",
+    { id: "copy", group: text.actions, label: text.copyView, keywords: "share url address bagikan alamat", icon: glyph(Copy),
+      run: () => void copyText(location.href, ui.linkCopied) },
+    { id: "shortcuts", group: text.actions, label: ui.keyboardShortcuts, keywords: "help keys bantuan tombol", icon: glyph(Keyboard), run: openShortcuts },
+    { id: "ringkasan", group: text.pages, label: ui.summary, hint: text.onePage, keywords: `${desktopText.en.summary} ${desktopText.id.summary} overview print cetak`,
       icon: glyph(FileText), run: () => router.push("/ringkasan") },
     ...(desk ? [
-      { id: "arrange", group: "Actions", label: "Arrange widgets", keywords: "move drag layout desktop geser", icon: glyph(LayoutGrid), run: startArranging },
-      { id: "tidy", group: "Actions", label: "Rapikan widget", keywords: "tidy reset layout widgets", icon: glyph(LayoutGrid), run: tidyWidgets },
+      { id: "arrange", group: text.actions, label: ui.desk.arrange, keywords: "move drag layout desktop geser atur", icon: glyph(LayoutGrid), run: startArranging },
+      { id: "tidy", group: text.actions, label: ui.desk.tidy, keywords: "tidy reset layout rapikan", icon: glyph(LayoutGrid), run: tidyWidgets },
     ] : []),
     ...(desk && focusedWindow(windows) ? [
-      { id: "mission", group: "Actions", label: "Mission Control", hint: "F3", keywords: "overview all windows expose", icon: glyph(AppWindow), run: toggleOverview },
+      { id: "mission", group: text.actions, label: "Mission Control", hint: "F3", keywords: "overview all windows expose semua jendela", icon: glyph(AppWindow), run: toggleOverview },
     ] : []),
     ...(desk && windows.length ? [
-      { id: "show-desk", group: "Actions", label: "Minimize all windows", keywords: "show desk hide", icon: glyph(Minus), run: minimizeAll },
-      { id: "close-all", group: "Actions", label: "Close all windows", keywords: "quit exit", icon: glyph(X), run: closeAll },
+      { id: "show-desk", group: text.actions, label: text.minimizeAll, keywords: "show desk hide sembunyikan", icon: glyph(Minus), run: minimizeAll },
+      { id: "close-all", group: text.actions, label: text.closeAll, keywords: "quit exit keluar", icon: glyph(X), run: closeAll },
     ] : []),
     ...(["light", "dark", "system"] as const).map((theme): Item => ({
-      id: `theme-${theme}`, group: "Settings", label: `Theme: ${theme}`, keywords: "appearance mode", searchOnly: true,
+      id: `theme-${theme}`, group: text.settings, label: text.theme(ui.themes[theme].toLowerCase()), keywords: `appearance mode tema ${theme}`, searchOnly: true,
       icon: glyph(MoonStar), run: () => change(theme),
     })),
+    ...languages.filter(({ value }) => value !== language).map(({ value, label }): Item => ({
+      id: `language-${value}`, group: text.settings, label: `${ui.settings.language}: ${label}`, keywords: "language bahasa translate terjemahan english inggris indonesian",
+      icon: glyph(Languages), run: () => setLanguage(value),
+    })),
     ...accents.map(({ value, label }): Item => ({
-      id: `accent-${value}`, group: "Settings", label: `Accent: ${label.toLowerCase()}`, keywords: "color colour appearance", searchOnly: true,
+      id: `accent-${value}`, group: text.settings, label: text.accent(label[language].toLowerCase()), keywords: `${either(label)} color colour appearance warna`, searchOnly: true,
       icon: glyph(Palette), run: () => setPreferences({ accent: value }),
     })),
     ...wallpapers.map(({ value, label }): Item => ({
-      id: `wallpaper-${value}`, group: "Settings", label: `Background: ${label.toLowerCase()}`, keywords: "wallpaper appearance", searchOnly: true,
+      id: `wallpaper-${value}`, group: text.settings, label: text.background(label[language].toLowerCase()), keywords: `${either(label)} wallpaper appearance latar`, searchOnly: true,
       icon: glyph(Wallpaper), run: () => setPreferences({ wallpaper: value }),
     })),
-    { id: "cursor", group: "Settings", label: cursor === "on" ? "Turn off cursor effects" : "Turn on cursor effects", keywords: "pointer spotlight follower", searchOnly: true,
+    { id: "cursor", group: text.settings, label: cursor === "on" ? text.cursorOff : text.cursorOn, keywords: "pointer spotlight follower kursor", searchOnly: true,
       icon: glyph(MousePointer2), run: () => setPreferences({ cursor: cursor === "on" ? "off" : "on" }) },
-    { id: "motion", group: "Settings", label: motion === "reduce" ? "Follow the system motion setting" : "Reduce motion", keywords: "animation accessibility", searchOnly: true,
+    { id: "motion", group: text.settings, label: motion === "reduce" ? text.systemMotion : ui.settings.motion, keywords: "animation accessibility animasi aksesibilitas", searchOnly: true,
       icon: glyph(Sparkles), run: () => setPreferences({ motion: motion === "reduce" ? "system" : "reduce" }) },
     ...apps.filter(({ id }) => id !== "home").map(({ id, label, href }): Item => ({
-      id: `page-${id}`, group: "Pages", label: `${label} as a page`, hint: href, keywords: "full screen route", searchOnly: true,
+      id: `page-${id}`, group: text.pages, label: text.asPage(label[language]), hint: href, keywords: `${either(label)} full screen route halaman`, searchOnly: true,
       icon: glyph(ArrowUpRight), run: () => router.push(href),
     })),
   ];
@@ -109,6 +122,7 @@ function search(items: Item[], query: string) {
 }
 
 function Panel({ projects, close }: { projects: readonly PaletteProject[]; close: () => void }) {
+  const { palette: text } = useText();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -152,23 +166,23 @@ function Panel({ projects, close }: { projects: readonly PaletteProject[]; close
         <input
           autoFocus
           role="combobox"
-          aria-label="Search apps, projects, actions, and settings"
+          aria-label={text.label}
           aria-expanded="true"
           aria-controls={listId}
           aria-activedescendant={current && `${listId}-${current.id}`}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search or run a command"
+          placeholder={text.placeholder}
           value={query}
           onChange={(event) => { setQuery(event.target.value); setActive(0); }}
           onKeyDown={onKeyDown}
           className="h-14 min-w-0 grow bg-transparent outline-none placeholder:text-muted-foreground"
         />
         <button type="button" onClick={close} className="site-link text-meta min-h-11 cursor-pointer px-1 text-muted-foreground">
-          Esc<span className="sr-only"> to close</span>
+          Esc<span className="sr-only"> {text.toClose}</span>
         </button>
       </div>
-      <div ref={list} id={listId} role="listbox" aria-label="Results" className="min-h-0 grow overflow-y-auto overscroll-contain p-2">
+      <div ref={list} id={listId} role="listbox" aria-label={text.results} className="min-h-0 grow overflow-y-auto overscroll-contain p-2">
         {groups.map(({ name, items }) => (
           <div key={name} role="group" aria-labelledby={`${listId}-${name}`} className="pb-2">
             <p id={`${listId}-${name}`} className="text-meta px-2.5 pt-2 pb-1 text-muted-foreground">{name}</p>
@@ -190,14 +204,15 @@ function Panel({ projects, close }: { projects: readonly PaletteProject[]; close
             ))}
           </div>
         ))}
-        {!ordered.length && <p className="px-3 py-8 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>}
+        {!ordered.length && <p className="px-3 py-8 text-center text-sm text-muted-foreground">{text.nothing(query)}</p>}
       </div>
-      <p role="status" className="sr-only">{ordered.length} {ordered.length === 1 ? "result" : "results"}</p>
+      <p role="status" className="sr-only">{text.count(ordered.length)}</p>
     </div>
   );
 }
 
 export function CommandPalette({ projects }: { projects: readonly PaletteProject[] }) {
+  const { palette: text } = useText();
   const open = visible.useValue();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -221,7 +236,7 @@ export function CommandPalette({ projects }: { projects: readonly PaletteProject
   return (
     <dialog
       ref={dialog}
-      aria-label="Command palette"
+      aria-label={text.title}
       className="palette"
       onClose={() => visible.set(false)}
       onClick={(event) => { if (event.target === event.currentTarget) visible.set(false); }}

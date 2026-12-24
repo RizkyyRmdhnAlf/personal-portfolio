@@ -1,4 +1,17 @@
-import type { Technology } from "@/types/technology";
+import type { Pair } from "@/lib/language";
+import type { Technology, TechnologyCategory } from "@/types/technology";
+
+export const technologyCategories: Readonly<Record<TechnologyCategory, Pair>> = {
+  "Programming Languages": { en: "Programming Languages", id: "Bahasa Pemrograman" },
+  "Web Development": { en: "Web Development", id: "Web Development" },
+  "Database": { en: "Database", id: "Database" },
+  "Data Science and Visualization": { en: "Data Science and Visualization", id: "Data Science dan Visualisasi" },
+  "Cloud and Infrastructure": { en: "Cloud and Infrastructure", id: "Cloud dan Infrastruktur" },
+  "Big Data and Parallel Computing": { en: "Big Data and Parallel Computing", id: "Big Data dan Komputasi Paralel" },
+  "Internet of Things": { en: "Internet of Things", id: "Internet of Things" },
+  "Development Tools": { en: "Development Tools", id: "Development Tools" },
+  "Development Methodology": { en: "Development Methodology", id: "Metodologi Pengembangan" },
+};
 
 export const technologies: readonly Technology[] = [
   { id: "php", name: "PHP", category: "Programming Languages", relatedProjects: ["educonnect"] },

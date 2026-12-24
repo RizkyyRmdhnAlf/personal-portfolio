@@ -23,9 +23,10 @@ Each app is one component in `components/apps/`. Its route renders it in a `Page
 ## 3. Architecture
 
 ```
-app/layout.tsx
+proxy.ts                     picks the language, sends unknown addresses to the 404 page
+app/[lang]/layout.tsx        every page is built once per language
 ├─ preferences script        lib/preference-options.ts   applied before first paint
-├─ wallpaper, CursorEffects
+├─ wallpaper, FlowingRiver (components/workspace/flowing-river.tsx), CursorEffects
 ├─ LinkRouter                components/workspace/launch.tsx
 │  ├─ MenuBar                menu-bar.tsx, menus in use-menus.ts
 │  ├─ page
@@ -37,6 +38,10 @@ app/layout.tsx
 └─ CommandPalette            command-palette.tsx
 
 lib/github.ts     server-only GitHub requests, cached
+lib/language.ts   the two languages, and pairs of text
+lib/text/         interface text: desktop.ts, pages.ts, terminal.ts
+lib/paths.ts      every address, for proxy.ts and the sitemap
+lib/share-image.tsx  pictures for shared links, served by app/og
 lib/terminal.ts   pure command lookup over data/*
 lib/store.ts      small external store, optionally saved to localStorage
 ```
@@ -50,6 +55,7 @@ lib/store.ts      small external store, optionally saved to localStorage
 | Front window | Address, `/?open=app/detail` | Opening pushes a history entry; other changes replace it. |
 | Widget positions | `localStorage`, `rizky-os-widgets` | `desk/widget-grid.ts` has the rules. Empty means the first arrangement. Hidden until placed on load, so nothing jumps. |
 | Mission Control, arranging | Memory | End when a window opens or the desk is left. |
+| Language | Cookie, `rizky-os-language` | Read by `proxy.ts`. English when absent. A change reloads the page; windows and notes stay. |
 | Theme | `next-themes` | Light, dark, or system. |
 | Accent, background, cursor, motion | `localStorage`, `rizky-os` | Mirrored to data attributes on `<html>`. |
 | Notes, explorer view | `localStorage`, `rizky-os-notes`, `rizky-os-explorer` | Never sent anywhere. |
@@ -62,7 +68,15 @@ lib/store.ts      small external store, optionally saved to localStorage
 - `GITHUB_TOKEN` is optional and read only on the server. With it, the desk shows the official contribution calendar (GraphQL). Without it, public events from the last 90 days, labelled as such.
 - The cache key includes the environment variables a cached function reads, so adding or changing the token fetches fresh data.
 
-## 6. Responsive behavior
+## 6. Two languages
+
+- Text is written as a pair next to its translation: `{ en: "…", id: "…" }`. In `data/`, a plain string is shown in both languages. TypeScript reports a missing translation inside a pair.
+- `content()` and `dictionary()` split the pairs, so `projects.en` and `projects.id` are complete lists.
+- Server components read text with `getText()`, client components with `useText()`, and other browser code with `currentText()`.
+- Addresses have no language in them. `proxy.ts` rewrites `/about` to `/en/about` or `/id/about`. A new page needs a place in `app/[lang]` and in `lib/paths.ts`, which the sitemap uses as well.
+- In client components, use `usePath()` instead of `usePathname()`.
+
+## 7. Responsive behavior
 
 | Screen | Desk | Apps |
 |---|---|---|
@@ -70,7 +84,7 @@ lib/store.ts      small external store, optionally saved to localStorage
 | 768 to 1023px | Widgets in two columns, scrolling. Dock labels stay visible on touch. | One nearly full window per page, with a close control |
 | Below 768px | Home screen: profile, app row, widgets | Full screen with a back arrow and a bottom tab bar |
 
-## 7. Milestones
+## 8. Milestones
 
 ### Milestone 1: Shell and desk
 - [x] Top bar, dock, desk, wallpaper, paper-cut icons, and favicon
@@ -101,19 +115,20 @@ lib/store.ts      small external store, optionally saved to localStorage
 - [x] 1. One-screen layout: menu bar, widget grid, desktop icons, old homepage moved to `/ringkasan`
 - [x] 2. Window manager: resize from 8 sides, snap, saved position, new title bar, dock opens windows from anywhere
 - [x] 3. App contents: GitHub window, large name in About, project search and filters, terminal files, dock size, contact form (waiting for an email address)
-- [x] 4. Dock bounce, Mission Control, draggable widgets with "Rapikan widget", right-click menu
+- [x] 4. Dock bounce, Mission Control, draggable widgets with "Tidy widgets", right-click menu
 - [ ] 4b. Music widget, postponed by the owner. Its cells stay empty.
 - [x] 5. Small screens, accessibility, and tests (`npm test`)
 
 ### Before publishing (stages, each reviewed by the owner)
-- [ ] A. Content. The code is ready: email, form, copy button, and CV links in Contact, Ringkasan, and on phones, code and demo buttons in the project preview, real covers in place of the illustrations. Waiting for the data in section 8.
+- [ ] A. Content. The code is ready: email, form, copy button, and CV links in Contact, Summary, and on phones, code and demo buttons in the project preview, real covers in place of the illustrations. Waiting for the data in section 9.
 - [x] B1. Larger cells on wide screens, up to 200px, with a fourth pinned project and contents that scale
 - [ ] B2. Music widget. Waiting for the song list and the text of section 6.1.
-- [ ] C. English and Indonesian
-- [ ] D. Metadata, social images, continuous integration, and deployment steps
+- [x] C. English and Indonesian, with the translations checked by the owner, and the flowing river wallpaper
+- [x] D. Metadata, sitemap, structured data, pictures for shared links, checks on GitHub, and deployment steps in `README.md`
 
-## 8. Needed from the owner
+## 9. Needed from the owner
 
+- The address of the site, as `NEXT_PUBLIC_SITE_URL` in the hosting environment.
 - The text of section 6.1 (music widget) from the earlier prompt, before the music widget is built.
 - `GITHUB_TOKEN` in the hosting environment, for the contribution calendar.
 - Entries for `data/learning.ts`. Until then the desk shows recent public GitHub activity.

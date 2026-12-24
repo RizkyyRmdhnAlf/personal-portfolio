@@ -2,10 +2,12 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useText } from "@/components/providers/language-provider";
 
 type Status = "idle" | "copied" | "failed";
 
 export function CopyEmail({ email }: { email: string }) {
+  const { contact: text } = useText();
   const [status, setStatus] = useState<Status>("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -33,11 +35,11 @@ export function CopyEmail({ email }: { email: string }) {
         className="site-link inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium"
       >
         <Icon size={16} aria-hidden="true" />
-        Copy email address
+        {text.copy}
       </button>
       <p role="status" className="text-sm text-muted-foreground">
-        {status === "copied" && "Copied to clipboard."}
-        {status === "failed" && `Couldn't copy. The address is ${email}.`}
+        {status === "copied" && text.copied}
+        {status === "failed" && text.copyFailed(email)}
       </p>
     </div>
   );

@@ -12,8 +12,8 @@ Rizky OS: a personal operating system, set like an editorial page and cut from p
 The homepage is a desk. Real information lies on it, a dock launches apps, and apps open as windows. Three ideas make it this site and not another desktop clone:
 
 1. **Paper-cut artwork.** App icons, the R mark, the favicon, and the project covers are flat shapes in one fixed palette (section 3.3). Notes and the portrait are paper objects lying on the desk.
-2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. The cursor light redraws those lines in the accent color.
-3. **One screen, one page.** The desktop is a single screen that never scrolls. The editorial version, with the large name and the full text, is the Ringkasan page.
+2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. By default the lines sway slowly and glints of light travel downstream. They stay still on small screens, with reduced motion, and on computers that draw them slowly. The cursor light redraws those lines in the accent color.
+3. **One screen, one page.** The desktop is a single screen that never scrolls. The editorial version, with the large name and the full text, is the Summary page.
 
 The architecture and milestones are in `WORKSPACE_PLAN.md`.
 
@@ -138,7 +138,7 @@ Typography should be a primary visual element.
 
 ### Container
 
-- The desktop fills the screen: `100dvh`, no page scroll. Ringkasan is up to 1728px (108rem) wide.
+- The desktop fills the screen: `100dvh`, no page scroll. Summary is up to 1728px (108rem) wide.
 - App pages are a sheet up to 1344px (84rem) wide.
 - Gutters: 28px from 768px up, 20px below.
 
@@ -204,8 +204,9 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 - Fixed and solid. 32px on the desktop, 48px on small screens.
 - Left: the R mark, the active app's name in bold, then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
-- Right: Ringkasan, search, theme, and the visitor's own date and time.
-- Small screens show the mark, the name, Ringkasan, search, and theme. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
+- Right: Summary, search, language, theme, and the visitor's own date and time.
+- Small screens show the mark, the name, Summary, language, and theme, and tablets search as well. Phones search from More in the tab bar. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
+- The language button shows both languages, ID / EN, with the current one brighter.
 - The first Tab stop is "Skip to content".
 - Keyboard: arrows move between menus and items, a letter jumps to an item, Escape closes.
 - Menus are defined in `use-menus.ts`.
@@ -251,7 +252,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 ### 7.6 Settings
 
-- Theme, accent color, background (river, grid, plain), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
+- Theme, accent color, background (flowing river, river, grid, plain), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
 - Stored in the browser only. Applied before the first paint, so nothing flashes.
 
 ### 7.7 Other Apps
@@ -282,8 +283,8 @@ These are the first places. Widgets can be moved:
 - Widgets snap to the cells and never overlap. The ones in the way move to the nearest free cells, or trade places. If nothing fits, the widget glides back.
 - The arrangement is saved in the browser. A smaller screen adapts it and a larger one brings it back. Screens with room for more cells offer them.
 - "Arrange widgets" gives every widget a handle for the arrow keys. It minimizes the windows, and ends with Done, Escape, or when a window opens.
-- "Rapikan widget" returns everything to the first places.
-- Right-click the empty desktop for a menu: Rapikan widget, Arrange widgets, the three backgrounds, Ringkasan, and Settings. All but the last two are also in the View menu, so nothing depends on a right-click.
+- "Tidy widgets" returns everything to the first places.
+- Right-click the empty desktop for a menu: Tidy widgets, Arrange widgets, the four backgrounds, Summary, and Settings. All but the last two are also in the View menu, so nothing depends on a right-click.
 
 Desktop icons on the right: Projects, CV, About Me, Contact. A click selects; a double-click, Enter, or a tap opens.
 
@@ -291,7 +292,7 @@ Their contents follow the cell: the clock, the heatmap, and the photo scale with
 
 Widgets have solid backgrounds, and icon labels have their own, so the contour lines never run behind text.
 
-**Ringkasan** (`/ringkasan`) is one ordinary scrolling page on a plain background: large name, introduction, portrait, clock, notes, projects, full GitHub details, contact, and CV. It prints cleanly.
+**Summary** (`/ringkasan`) is one ordinary scrolling page on a plain background: large name, introduction, portrait, clock, notes, projects, full GitHub details, contact, and CV. It prints cleanly.
 
 Every item shows real information or does something useful. Anything without verified data is left out.
 
@@ -659,7 +660,7 @@ Personal identity.
 
 ## 25. Authentic Copywriting Rules
 
-- Use simple, natural English.
+- Use simple, natural English and Indonesian (section 26).
 - Prefer first-person writing.
 - Use the owner's real name as the main hero headline.
 - Avoid generic motivational slogans.
@@ -686,3 +687,21 @@ Avoid phrases such as:
 
 The website should sound like a real Informatics student,
 not a marketing agency or an AI-generated portfolio template.
+
+
+## 26. Two Languages
+
+- English is the first language. A visitor changes it in the menu bar, in Settings, or in the command palette, and the choice is kept.
+- Everything is translated: interface, content, page titles, image descriptions, and text for screen readers. Dates and numbers follow the language.
+- Technical terms stay in English (Full-stack Development, Internet of Things, repository, widget, dashboard). So do names and the commands in the Terminal.
+- Indonesian addresses the visitor as "Anda" and the owner writes as "saya".
+- Indonesian words are often longer. A new label has to fit in both languages at 320px and at 1024px.
+- Addresses are the same in both languages, including `/ringkasan`, which is called Summary in English.
+- A translation says exactly what the original says. It never adds a fact.
+
+
+## 27. Shared Links
+
+- A shared link shows a 1200 × 630 picture that looks like the desk in its dark theme: menu bar, river lines, and the palette of section 3.
+- The homepage shows the name and the dock. A project shows its illustration in a window, with its category and title.
+- Text stays at 24px or larger, because the pictures are shown small. No claims or slogans.

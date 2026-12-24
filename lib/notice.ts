@@ -1,4 +1,5 @@
 import { createStore } from "./store";
+import { currentText } from "./text/desktop";
 
 // A short confirmation shown in the menu bar, for example after copying a link.
 export const notice = createStore("");
@@ -15,6 +16,6 @@ export async function copyText(text: string, message: string) {
     await navigator.clipboard.writeText(text);
     notify(message);
   } catch {
-    notify("Copying is blocked in this browser");
+    notify(currentText().copyBlocked);
   }
 }

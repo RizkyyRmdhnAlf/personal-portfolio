@@ -5,6 +5,7 @@ import { motion, useMotionValue, usePresence } from "motion/react";
 import { Maximize2, Minimize2, Minus, X } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ease, easing, useMotionAllowed } from "@/components/motion/settings";
+import { useLanguage, useText } from "@/components/providers/language-provider";
 import type { WindowApp } from "@/data/apps";
 import { AppIcon } from "./app-icon";
 import { currentRect, freeRect, keepReachable, resizeRect, snapAt, snapRect, type Area, type Edge } from "./window-geometry";
@@ -32,6 +33,8 @@ export function Window({ state, app, order, active, area, spot, children }: {
 }) {
   const { id, minimized, mode, detail } = state;
   const maximized = mode === "maximized";
+  const { close, window: text } = useText();
+  const label = app.label[useLanguage()];
   const titleId = useId();
   const hintId = useId();
   const allowed = useMotionAllowed();
@@ -229,7 +232,7 @@ export function Window({ state, app, order, active, area, spot, children }: {
   }
 
   const Zoom = maximized ? Minimize2 : Maximize2;
-  const zoomLabel = maximized ? "Restore" : "Maximize";
+  const zoomLabel = maximized ? text.restore : text.maximize;
 
   return (
     <motion.section
@@ -262,13 +265,13 @@ export function Window({ state, app, order, active, area, spot, children }: {
             }}
           >
             <div data-controls className="window-controls">
-              <button type="button" aria-label={`Close ${app.label}`} title="Close" data-control="close" onClick={() => leave(closeWindow)}>
+              <button type="button" aria-label={`${close} ${label}`} title={close} data-control="close" onClick={() => leave(closeWindow)}>
                 <X size={9} strokeWidth={3.5} aria-hidden="true" />
               </button>
-              <button type="button" aria-label={`Minimize ${app.label}`} title="Minimize" data-control="minimize" onClick={() => leave(minimizeWindow)}>
+              <button type="button" aria-label={`${text.minimize} ${label}`} title={text.minimize} data-control="minimize" onClick={() => leave(minimizeWindow)}>
                 <Minus size={9} strokeWidth={3.5} aria-hidden="true" />
               </button>
-              <button type="button" aria-label={`${zoomLabel} ${app.label}`} title={zoomLabel} data-control="maximize" onClick={() => toggleMaximized(id)}>
+              <button type="button" aria-label={`${zoomLabel} ${label}`} title={zoomLabel} data-control="maximize" onClick={() => toggleMaximized(id)}>
                 <Zoom size={8} strokeWidth={3.5} aria-hidden="true" />
               </button>
             </div>
@@ -279,11 +282,11 @@ export function Window({ state, app, order, active, area, spot, children }: {
               className="window-title flex h-full min-w-0 grow cursor-grab items-center gap-2 px-2 text-left active:cursor-grabbing"
             >
               <AppIcon id={id} className="size-4.5 shrink-0" />
-              <span id={titleId} className="truncate font-display text-sm font-semibold">{app.label}</span>
+              <span id={titleId} className="truncate font-display text-sm font-semibold">{label}</span>
               {detail && <span className="text-meta truncate text-muted-foreground">/ {detail}</span>}
             </button>
             <span id={hintId} hidden>
-              Drag to move, or use the arrow keys. Shift with the arrow keys resizes. Press Enter to maximize or restore.
+              {text.hint}
             </span>
           </div>
           <div ref={body} className="@container min-h-0 grow overflow-y-auto overscroll-contain">{children}</div>

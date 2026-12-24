@@ -12,11 +12,13 @@ The portfolio of Rizky Ramadhan Alfarizi, built as a small desktop in the browse
 npm install
 npm run dev      # http://localhost:3000
 npm run lint
-npx tsc --noEmit
+npx next typegen; npx tsc --noEmit
 npm run build
 ```
 
 All personal content is in `data/`. Components contain no facts about the owner.
+
+The site is in English and Indonesian. Text is written as a pair, `{ en: "…", id: "…" }`, in `data/` and `lib/text/`. See section 6 of `WORKSPACE_PLAN.md`.
 
 ## Tests
 
@@ -36,6 +38,32 @@ BROWSERS=all npm test                       # PowerShell: $env:BROWSERS="all"; n
 | Variable | Needed | Use |
 |---|---|---|
 | `GITHUB_TOKEN` | No | Read only on the server, for the official contribution calendar. Without it, the site shows recent public events. |
+| `NEXT_PUBLIC_SITE_URL` | For the public site | The full address, with `https://`. Used for canonical addresses, the sitemap, structured data, and the pictures of shared links. Without it, the sitemap is empty and shared links have no picture. |
+
+`NEXT_PUBLIC_SITE_URL` is built into the pages, so a change needs a new build. For local use, both can go in `.env.local`, which Git ignores.
+
+## Checks on GitHub
+
+`.github/workflows/checks.yml` runs lint, the TypeScript check, the build, and the tests in Chrome on every pull request. It needs no secrets. When a test fails, its trace is attached to the run as `test-results`.
+
+## Search engines and shared links
+
+- `app/sitemap.ts` and `app/robots.ts` follow the pages in `lib/paths.ts`.
+- `components/person-data.tsx` describes the owner on the homepage (JSON-LD), using `data/profile.ts`.
+- `app/og` draws the pictures for shared links, one for the homepage and one per project. To see one: `/og/en/home.png`.
+- Both languages share one address, so search engines and shared links get the English version.
+
+## Deploying to Vercel
+
+1. Bring the code to the production branch. Vercel uses `main`, so merge the pull request into `main` first.
+2. On [vercel.com/new](https://vercel.com/new), import the GitHub repository. Vercel recognizes Next.js, so the build settings can stay as they are. The Node.js version comes from `package.json`.
+3. Under Environment Variables, add `GITHUB_TOKEN` if you want the contribution calendar. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to public repositories only and no other permissions. Never put it in a variable that starts with `NEXT_PUBLIC_`, because those are sent to visitors.
+4. Deploy. The project now has an address, such as `https://your-project.vercel.app`. For your own domain, add it under Settings, Domains.
+5. Under Settings, Environment Variables, add `NEXT_PUBLIC_SITE_URL` with the final address, for Production only. Then open Deployments and redeploy the latest one.
+6. Check `/sitemap.xml`, `/robots.txt`, and `/og/en/home.png` on the live site, and send yourself a link to see its picture.
+7. Optional: add the site to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`.
+
+From then on, a push to `main` updates the site, and every pull request gets its own preview. When the address or a token changes, redeploy. When the token expires, the GitHub data shows as unavailable until you replace or remove it.
 
 ## Dependencies
 
@@ -48,5 +76,7 @@ BROWSERS=all npm test                       # PowerShell: $env:BROWSERS="all"; n
 | `lucide-react` | Small interface icons. App icons are drawn for this project. |
 | `clsx`, `tailwind-merge` | Combining class names |
 | `@playwright/test` (development) | End-to-end tests |
+
+The fonts in `assets/fonts` (Manrope and Inter, SIL Open Font License) are only for the pictures of shared links.
 
 Window dragging and resizing, the widget grid, and state are written in this project.

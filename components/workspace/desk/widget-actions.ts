@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { easing, motionAllowed } from "@/components/motion/settings";
 import { notify } from "@/lib/notice";
 import { createStore } from "@/lib/store";
+import { currentText } from "@/lib/text/desktop";
 import { getArea } from "../use-area";
 import { minimizeAll } from "../window-store";
 import { gridFor, layoutStore, moveWidget, resolveLayout, type Cell, type Layout, type WidgetId } from "./widget-grid";
@@ -40,11 +41,12 @@ export function commitLayout(next: Layout | null | undefined) {
 export function tidyWidgets() {
   const moved = layoutStore.get() !== null;
   if (moved) commitLayout(null);
-  notify(moved ? "Widgets are back in place" : "Widgets are already in place");
+  const { tidied, alreadyTidy } = currentText().desk;
+  notify(moved ? tidied : alreadyTidy);
 }
 
 export function startArranging() {
   minimizeAll();
   arranging.set(true);
-  notify("Drag a widget, or use Tab and the arrow keys");
+  notify(currentText().desk.howToArrange);
 }

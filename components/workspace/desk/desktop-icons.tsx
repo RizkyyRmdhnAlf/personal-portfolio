@@ -1,20 +1,18 @@
 "use client";
 
 import { useRef, useState, type MouseEvent } from "react";
-import type { AppId } from "@/data/apps";
+import { useLanguage, useText } from "@/components/providers/language-provider";
+import { getApp, type AppId } from "@/data/apps";
 import { AppIcon } from "../app-icon";
 import { useLaunch } from "../launch";
 
-const icons: readonly { id: AppId; label: string; href: string }[] = [
-  { id: "projects", label: "Projects", href: "/projects" },
-  { id: "resume", label: "CV", href: "/resume" },
-  { id: "about", label: "About Me", href: "/about" },
-  { id: "contact", label: "Contact", href: "/contact" },
-];
+const icons = (["projects", "resume", "about", "contact"] as const).map(getApp);
 
 // One click selects and two open, like files on a desktop. Enter, a tap, and assistive
 // technology open right away. They are ordinary links, so opening in a new tab works too.
 export function DesktopIcons() {
+  const language = useLanguage();
+  const { desk: text } = useText();
   const launch = useLaunch();
   const [selected, setSelected] = useState<AppId | null>(null);
   const pointer = useRef("");
@@ -28,7 +26,7 @@ export function DesktopIcons() {
   }
 
   return (
-    <nav aria-label="Desktop" className="absolute top-6 right-0 hidden w-30 desk:block">
+    <nav aria-label={text.icons} className="absolute top-6 right-0 hidden w-30 desk:block">
       <ul className="flex flex-col items-center gap-2">
         {icons.map(({ id, label, href }) => (
           <li key={id}>
@@ -44,7 +42,7 @@ export function DesktopIcons() {
               className="desk-icon"
             >
               <AppIcon id={id} className="size-13" />
-              <span>{label}</span>
+              <span>{id === "about" ? text.aboutMe : label[language]}</span>
             </a>
           </li>
         ))}

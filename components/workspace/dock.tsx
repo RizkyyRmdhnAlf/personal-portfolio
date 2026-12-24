@@ -3,14 +3,15 @@
 import { LayoutGrid } from "lucide-react";
 import { motion, motionValue, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { dockSpring, motionAllowed, usePointerMotion } from "@/components/motion/settings";
+import { useLanguage, useText } from "@/components/providers/language-provider";
 import { apps, currentState, getApp, type App } from "@/data/apps";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 import { openPalette } from "./command-palette";
 import { useDesk, useLaunch, useRoomForWindows } from "./launch";
+import { usePath } from "./use-path";
 import { focusedWindow, launched, openWindow, useWindows } from "./window-store";
 
 // Pixels from an icon's center where magnification ends, and the largest scale.
@@ -20,7 +21,9 @@ const GROWTH = 0.42;
 type Lift = { scale: MotionValue<number>; x: MotionValue<number> };
 
 function DockItem({ app, lift, magnify }: { app: App; lift: Lift; magnify: boolean }) {
-  const pathname = usePathname();
+  const pathname = usePath();
+  const language = useLanguage();
+  const { dock: text } = useText();
   const desk = useDesk();
   const room = useRoomForWindows();
   const launch = useLaunch();
@@ -69,8 +72,8 @@ function DockItem({ app, lift, magnify }: { app: App; lift: Lift; magnify: boole
           <motion.span style={magnify ? { scale } : undefined} className="block origin-bottom">
             <span ref={icon} className="block"><AppIcon id={app.id} className="size-8 md:size-(--dock-icon)" /></span>
           </motion.span>
-          <span className="dock-tip">{app.label}</span>
-          {open && <span className="sr-only">{active ? " (open, in front)" : " (open)"}</span>}
+          <span className="dock-tip">{app.label[language]}</span>
+          {open && <span className="sr-only">{" "}{active ? text.openInFront : text.open}</span>}
           <span aria-hidden="true" className="dock-mark" />
         </Link>
       </motion.div>
@@ -80,20 +83,22 @@ function DockItem({ app, lift, magnify }: { app: App; lift: Lift; magnify: boole
 
 // Minimized windows, to the right of the apps.
 function MinimizedWindows({ shift }: { shift: MotionValue<number> | undefined }) {
+  const language = useLanguage();
+  const { dock: text } = useText();
   const desk = useDesk();
   const windows = useWindows();
   const minimized = desk ? windows.filter((window) => window.minimized).sort((a, b) => a.opened - b.opened) : [];
   if (!minimized.length) return null;
 
   return (
-    <motion.ul aria-label="Minimized windows" style={shift && { x: shift }} className="relative ml-3 flex gap-2.5 border-l border-border pl-3">
+    <motion.ul aria-label={text.minimizedWindows} style={shift && { x: shift }} className="relative ml-3 flex gap-2.5 border-l border-border pl-3">
       {minimized.map(({ id, detail }) => {
-        const label = getApp(id)?.label;
+        const label = getApp(id).label[language];
         return (
           <li key={id}>
             <button type="button" data-minimized={id} onClick={() => openWindow(id)} className="dock-link gap-1 rounded-lg pb-2">
               <span className="mini-window"><AppIcon id={id} className="size-6" /></span>
-              <span className="dock-tip"><span className="sr-only">Restore </span>{label}{detail && ` / ${detail}`}</span>
+              <span className="dock-tip"><span className="sr-only">{text.restore} </span>{label}{detail && ` / ${detail}`}</span>
             </button>
           </li>
         );
@@ -104,7 +109,8 @@ function MinimizedWindows({ shift }: { shift: MotionValue<number> | undefined })
 
 export function Dock() {
   const magnify = usePointerMotion();
-  const pathname = usePathname();
+  const pathname = usePath();
+  const { dock: text } = useText();
   const desk = useDesk();
   const windows = useWindows();
   const shown = apps.filter((app) => !("dock" in app) || pathname === app.href || (desk && windows.some(({ id }) => id === app.id)));
@@ -160,7 +166,7 @@ export function Dock() {
             <span className="grid size-8 place-items-center rounded-lg bg-surface text-foreground">
               <LayoutGrid size={17} aria-hidden="true" />
             </span>
-            <span className="dock-tip">More</span>
+            <span className="dock-tip">{text.more}</span>
           </button>
         </li>
       </ul>

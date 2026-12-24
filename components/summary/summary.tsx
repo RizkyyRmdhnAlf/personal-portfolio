@@ -14,11 +14,14 @@ import { Notes } from "@/components/workspace/desk/notes";
 import { PinnedList } from "@/components/workspace/desk/pinned-projects";
 import { Polaroid } from "@/components/workspace/desk/polaroid";
 import { Widget, WidgetLink } from "@/components/workspace/desk/widget";
-import { profile } from "@/data/profile";
-import { pinnedProjects, projectHref, projects } from "@/data/projects";
+import { bio, profile } from "@/data/profile";
+import { getPinnedProjects, projectHref, projects } from "@/data/projects";
+import { getText } from "@/lib/text/server";
 
-function Profile() {
-  const { name, biography, education, location } = profile;
+async function Profile() {
+  const { language, text } = await getText();
+  const { biography, field } = bio[language];
+  const { name, education, location } = profile;
   const [first, middle, last] = name.split(" ");
   const clock = { timeZone: profile.timeZone, label: profile.timeZoneLabel, place: location ?? "" };
 
@@ -37,11 +40,11 @@ function Profile() {
         <FadeIn delay={180} distance={8} className="mt-5 flex flex-wrap items-center gap-x-6 text-sm font-medium">
           <Link href="/about" className="group inline-flex rounded-lg bg-accent px-5 text-background hover:bg-accent-hover motion-safe:transition-colors">
             <Magnetic>
-              About me
+              {text.aboutMe}
               <ArrowRight size={16} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
             </Magnetic>
           </Link>
-          <Link href="/contact" className="site-link inline-flex min-h-11 items-center">Get in touch</Link>
+          <Link href="/contact" className="site-link inline-flex min-h-11 items-center">{text.getInTouch}</Link>
         </FadeIn>
       </div>
       <FadeIn delay={100} distance={14} duration={600} className="order-first flex items-center gap-6 sm:order-none sm:block sm:justify-self-end">
@@ -51,12 +54,12 @@ function Profile() {
       </FadeIn>
       <div className="grid gap-x-10 gap-y-5 sm:col-span-full sm:grid-cols-[2fr_3fr]">
         <section aria-labelledby="education-widget" className="border-t border-border pt-3">
-          <h2 id="education-widget" className="text-sm tracking-[-0.01em] text-muted-foreground">Studying</h2>
-          <p className="mt-1 font-medium">{education.field}, {education.university}</p>
-          <p className="text-sm text-muted-foreground">Since <time dateTime={String(education.startYear)}>{education.startYear}</time></p>
+          <h2 id="education-widget" className="text-sm tracking-[-0.01em] text-muted-foreground">{text.summary.studying}</h2>
+          <p className="mt-1 font-medium">{field}, {education.university}</p>
+          <p className="text-sm text-muted-foreground">{text.summary.since} <time dateTime={String(education.startYear)}>{education.startYear}</time></p>
         </section>
         <section id="now" aria-labelledby="current-widget" className="border-t border-border pt-3">
-          <h2 id="current-widget" className="mb-0.5 text-sm tracking-[-0.01em] text-muted-foreground">Currently working on</h2>
+          <h2 id="current-widget" className="mb-0.5 text-sm tracking-[-0.01em] text-muted-foreground">{text.github.workingOn}</h2>
           <CurrentWork />
         </section>
       </div>
@@ -66,7 +69,8 @@ function Profile() {
 
 // The whole portfolio on one plain, scrolling page. The solid background keeps the wallpaper
 // lines out from behind the text.
-export function Summary() {
+export async function Summary() {
+  const { language, text } = await getText();
   return (
     <main id="main" tabIndex={-1} className="grow bg-background">
       <div className="mx-auto w-full max-w-[108rem] px-(--gutter) pt-6 pb-4 lg:pt-8">
@@ -80,12 +84,12 @@ export function Summary() {
       <StaggerReveal as="div" delay={220} distance={12} className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1.15fr)_minmax(0,0.8fr)]">
         <Widget
           id="pinned"
-          title="Pinned projects"
+          title={text.projects.pinned}
           className="md:col-span-2 lg:col-span-1"
-          aside={<WidgetLink href="/projects" label={`All ${projects.length} projects`}>All {projects.length}</WidgetLink>}
+          aside={<WidgetLink href="/projects" label={text.projects.all(projects.en.length)}>{text.projects.allShort(projects.en.length)}</WidgetLink>}
         >
           <PinnedList
-            projects={pinnedProjects.map((project) => ({
+            projects={getPinnedProjects(language).map((project) => ({
               slug: project.slug,
               href: projectHref(project),
               title: project.title,
@@ -101,8 +105,8 @@ export function Summary() {
       <section id="contact" aria-labelledby="summary-contact" className="mt-10 grid items-start gap-x-10 gap-y-5 border-t border-border pt-6 sm:grid-cols-[2fr_3fr]">
         <div className="min-w-0 space-y-4">
           <div>
-            <h2 id="summary-contact" className="text-title">Contact</h2>
-            <p className="mt-1 text-muted-foreground">Based in {profile.location} ({profile.timeZoneLabel})</p>
+            <h2 id="summary-contact" className="text-title">{text.contact.title}</h2>
+            <p className="mt-1 text-muted-foreground">{text.contact.basedIn} {profile.location} ({profile.timeZoneLabel})</p>
           </div>
           <EmailAddress />
           <div className="no-print"><ResumeLinks /></div>

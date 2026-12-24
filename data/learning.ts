@@ -1,7 +1,9 @@
+import type { Pair } from "@/lib/language";
+
 export type LearningEntry = {
   // YYYY-MM-DD
   date: string;
-  title: string;
+  title: Pair;
   href?: string;
 };
 

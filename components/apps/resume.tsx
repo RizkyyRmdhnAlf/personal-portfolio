@@ -5,9 +5,10 @@ import type { Level } from "@/components/layout/page-header";
 import { AppBody } from "@/components/workspace/page-frame";
 import { PrintButton } from "@/components/ui/print-button";
 import { experiences } from "@/data/experience";
-import { profile, socialLinks } from "@/data/profile";
+import { bio, profile, socialLinks } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { technologies } from "@/data/technologies";
+import { getText } from "@/lib/text/server";
 
 function Block({ title, level, children }: { title: string; level: Level; children: ReactNode }) {
   const Heading = level === 1 ? "h2" : "h3";
@@ -32,17 +33,19 @@ function Entry({ title, meta, children }: { title: string; meta?: ReactNode; chi
 }
 
 // Assembled from the same verified data as the rest of the site, so it never drifts.
-export function ResumeApp({ level = 1 }: { level?: Level }) {
+export async function ResumeApp({ level = 1 }: { level?: Level }) {
+  const { language, text } = await getText();
+  const { field } = bio[language];
   const { name, education, location } = profile;
   const Heading = `h${level}` as const;
-  const work = experiences.filter(({ category }) => category !== "Education");
+  const work = experiences[language].filter(({ category }) => category !== "Education");
 
   return (
     <AppBody className="mx-auto max-w-[54rem]">
       <div className="no-print mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-border pb-4">
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <FileText size={16} aria-hidden="true" />
-          Built from the data on this site
+          {text.resume.builtFrom}
         </p>
         <div className="flex flex-wrap gap-x-6">
           <ResumePdf />
@@ -52,7 +55,7 @@ export function ResumeApp({ level = 1 }: { level?: Level }) {
       <div className="pb-6">
         <Heading id="resume-title" className="text-[clamp(1.875rem,5cqi,2.75rem)] tracking-[-0.045em]">{name}</Heading>
         <p className="mt-2 text-muted-foreground">
-          {education.field} student at {education.university}{location && `, ${location}`}
+          {text.resume.studentAt(field, education.university)}{location && `, ${location}`}
         </p>
         <ul className="mt-1 flex flex-wrap gap-x-6 text-sm">
           {socialLinks.map(({ label, href }) => (
@@ -64,27 +67,27 @@ export function ResumeApp({ level = 1 }: { level?: Level }) {
           ))}
         </ul>
       </div>
-      <Block title="Education" level={level}>
-        <Entry title={education.university} meta={<>{education.startYear} &ndash; present</>}>{education.field}</Entry>
+      <Block title={text.resume.education} level={level}>
+        <Entry title={education.university} meta={<>{education.startYear} &ndash; {text.resume.untilNow}</>}>{field}</Entry>
       </Block>
-      <Block title="Experience" level={level}>
+      <Block title={text.experience.title} level={level}>
         {work.map(({ id, title, organization, startDate, endDate, description, responsibilities }) => (
-          <Entry key={id} title={title} meta={endDate ? `${startDate} \u2013 ${endDate}` : startDate}>
+          <Entry key={id} title={title} meta={endDate ? `${startDate} \u2013 ${endDate === "Present" ? text.resume.untilNow : endDate}` : startDate}>
             <p className="text-foreground">{organization}</p>
             <p>{description}</p>
             {responsibilities && <p>{responsibilities.join(", ")}.</p>}
           </Entry>
         ))}
       </Block>
-      <Block title="Projects" level={level}>
-        {projects.map(({ slug, title, category, shortDescription, technologies: stack }) => (
+      <Block title={text.projects.title} level={level}>
+        {projects[language].map(({ slug, title, category, shortDescription, technologies: stack }) => (
           <Entry key={slug} title={title} meta={category}>
             <p>{shortDescription}</p>
             {!!stack?.length && <p>{stack.join(", ")}</p>}
           </Entry>
         ))}
       </Block>
-      <Block title="Skills" level={level}>
+      <Block title={text.experience.skills} level={level}>
         <p>{technologies.map(({ name: skill }) => skill).join(", ")}</p>
       </Block>
     </AppBody>

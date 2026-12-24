@@ -7,14 +7,19 @@ import { FadeIn, StaggerReveal, TextReveal } from "@/components/motion/reveal";
 import { TextLink } from "@/components/ui/text-link";
 import { AppBody } from "@/components/workspace/page-frame";
 import { experiences } from "@/data/experience";
-import { profile } from "@/data/profile";
+import { bio, profile } from "@/data/profile";
 import { projectHref, projects } from "@/data/projects";
 import { publicAssetExists } from "@/lib/assets";
+import { getText } from "@/lib/text/server";
 
-function Portrait() {
+async function Portrait() {
+  const { language } = await getText();
+  const { portraitAlt, aboutImageAlt } = bio[language];
   const { aboutImage, portrait, name } = profile;
   // Prefer the dedicated About photo, then fall back to the profile portrait.
-  const image = publicAssetExists(aboutImage.src) ? { ...aboutImage, width: 900, height: 1200 } : portrait;
+  const image = publicAssetExists(aboutImage.src) 
+    ? { ...aboutImage, alt: aboutImageAlt, width: 900, height: 1200 }
+    : { ...portrait, alt: portraitAlt };
 
   return (
     <FadeIn duration={600} distance={12} className="w-full max-w-sm @2xl:justify-self-end">
@@ -39,14 +44,15 @@ function Row({ id, title, level, children }: { id: string; title: string; level:
 }
 
 // Study and experience in one list, newest first, from data/experience.ts.
-function Timeline() {
+async function Timeline() {
+  const { language, text } = await getText();
   return (
     <StaggerReveal as="ol" distance={6}>
-      {experiences.map(({ id, title, organization, startDate, endDate, description }) => (
+      {experiences[language].map(({ id, title, organization, startDate, endDate, description }) => (
         <li key={id} className="relative border-l border-border pb-7 pl-6 last:pb-0">
           <span aria-hidden="true" className="absolute top-1.5 -left-[5px] size-[9px] rounded-full bg-accent" />
           <p className="text-meta text-muted-foreground">
-            <time dateTime={String(startDate)}>{startDate}</time>{endDate ? ` \u2013 ${endDate}` : ""}
+            <time dateTime={String(startDate)}>{startDate}</time>{endDate ? ` \u2013 ${endDate === "Present" ? text.present : endDate}` : ""}
           </p>
           <p className="text-body-lg font-medium">{title}</p>
           <p className="text-sm text-accent">{organization}</p>
@@ -57,8 +63,10 @@ function Timeline() {
   );
 }
 
-export function AboutApp({ level = 1 }: { level?: Level }) {
-  const { name, biography, story, interests } = profile;
+export async function AboutApp({ level = 1 }: { level?: Level }) {
+  const { language, text } = await getText();
+  const { name, interests } = profile;
+  const { biography, story } = bio[language];
   const Heading = `h${level}` as const;
 
   return (
@@ -75,33 +83,33 @@ export function AboutApp({ level = 1 }: { level?: Level }) {
           </FadeIn>
           <FadeIn distance={8} delay={160} className="mt-4 flex flex-wrap gap-x-8">
             <TextLink href="/resume">CV</TextLink>
-            <TextLink href="/contact">Get in touch</TextLink>
+            <TextLink href="/contact">{text.getInTouch}</TextLink>
           </FadeIn>
         </div>
         <Portrait />
       </div>
 
-      <Row id="story-title" title="A bit more" level={level}>
+      <Row id="story-title" title={text.about.more} level={level}>
         <div className="max-w-[58ch] space-y-4">
           {story.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
       </Row>
 
-      <Row id="timeline-title" title="Study and experience" level={level}>
+      <Row id="timeline-title" title={text.about.timeline} level={level}>
         <Timeline />
-        <TextLink href="/experience" className="mt-3">All the details in Experience</TextLink>
+        <TextLink href="/experience" className="mt-3">{text.about.allDetails}</TextLink>
       </Row>
 
-      <Row id="interests-title" title="What I'm interested in" level={level}>
+      <Row id="interests-title" title={text.about.interests} level={level}>
         <ul className="border-b border-border">
           {interests.map(({ label, projectCategory }) => {
-            const related = projects.filter(({ filterCategory }) => filterCategory === projectCategory);
+            const related = projects[language].filter(({ filterCategory }) => filterCategory === projectCategory);
             return (
               <li key={label} className="grid gap-x-6 border-t border-border py-2 @xl:grid-cols-[13rem_1fr] @xl:items-center">
                 <p className="font-medium">{label}</p>
                 {related.length > 0 && (
                   <p className="text-sm">
-                    <span className="sr-only">Related projects: </span>
+                    <span className="sr-only">{text.about.related} </span>
                     {related.map((project, index) => (
                       <span key={project.slug}>
                         {index > 0 && ", "}
@@ -118,7 +126,7 @@ export function AboutApp({ level = 1 }: { level?: Level }) {
         </ul>
       </Row>
 
-      <Row id="technology-title" title="Tools and technologies" level={level}>
+      <Row id="technology-title" title={text.about.tools} level={level}>
         <TechnologyIndex />
       </Row>
     </AppBody>

@@ -2,9 +2,13 @@
 
 import { ChevronLeft, Search } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
+import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { useLanguage, useText } from "@/components/providers/language-provider";
+import { getApp } from "@/data/apps";
+import { dateFormat, timeFormat } from "@/lib/format";
 import { notice } from "@/lib/notice";
 import { cn } from "@/lib/utils";
 import { Mark } from "./app-icon";
@@ -15,6 +19,7 @@ import { useActiveApp, useMenus, type MenuItem } from "./use-menus";
 // The WAI-ARIA menubar pattern: arrows move between menus and items, Escape closes, and moving
 // the pointer along the bar switches between menus once one is open.
 function Menus() {
+  const { bar: text } = useText();
   const menus = useMenus();
   const [open, setOpen] = useState<number | null>(null);
   const [current, setCurrent] = useState(0);
@@ -75,7 +80,7 @@ function Menus() {
   }
 
   return (
-    <ul ref={bar} role="menubar" aria-label="Menus" onKeyDown={onKeyDown} onBlur={onBlur} className="hidden items-center text-[0.8125rem] desk:flex">
+    <ul ref={bar} role="menubar" aria-label={text.menus} onKeyDown={onKeyDown} onBlur={onBlur} className="hidden items-center text-[0.8125rem] desk:flex">
       {menus.map(({ name, groups }, index) => (
         <li key={name} role="none" className="relative">
           <button
@@ -105,14 +110,17 @@ function everySecond(update: () => void) {
   return () => clearInterval(timer);
 }
 
-const dateTime = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-});
-
 // The visitor's own date and time. Empty on the server, which can't know it.
 function MenuClock() {
-  const now = useSyncExternalStore(everySecond, () => dateTime.format(Date.now()).replace(",", ""), () => "");
-  return <p title="Your local time" className="hidden min-w-32 text-right text-[0.8125rem] whitespace-nowrap tabular-nums desk:block">{now}</p>;
+  const { bar: text } = useText();
+  const language = useLanguage();
+  const read = useMemo(() => {
+    const date = dateFormat(language, { weekday: "short", day: "numeric", month: "short" });
+    const time = timeFormat();
+    return () => `${date.format(Date.now()).replace(",", "")} ${time.format(Date.now())}`;
+  }, [language]);
+  const now = useSyncExternalStore(everySecond, read, () => "");
+  return <p title={text.localTime} className="hidden min-w-32 text-right text-[0.8125rem] whitespace-nowrap tabular-nums desk:block">{now}</p>;
 }
 
 function Notice() {
@@ -125,10 +133,12 @@ function Notice() {
 }
 
 export function MenuBar() {
+  const language = useLanguage();
+  const { bar: text, summary } = useText();
   const { label, pathname } = useActiveApp();
   const onSummary = pathname === "/ringkasan";
   // Phones have no window controls, so the bar has the way back.
-  const back = pathname === "/" ? null : pathname.startsWith("/projects/") ? { href: "/projects", label: "Projects" } : { href: "/", label: "Home" };
+  const back = pathname === "/" ? null : pathname.startsWith("/projects/") ? getApp("projects") : getApp("home");
 
   return (
     <header id="top" tabIndex={-1} className="menu-bar">
@@ -140,36 +150,38 @@ export function MenuBar() {
           document.getElementById("main")?.focus();
         }}
       >
-        Skip to content
+        {text.skip}
       </a>
       <div className="flex h-full items-center justify-between gap-3 px-(--gutter) desk:px-3">
         <div className="flex min-w-0 items-center gap-1">
           {back && (
-            <Link href={back.href} aria-label={`Back to ${back.label}`} className="site-link -ml-3 grid size-11 shrink-0 place-items-center md:hidden">
+            <Link href={back.href} aria-label={text.back(back.label[language])} className="site-link -ml-3 grid size-11 shrink-0 place-items-center md:hidden">
               <ChevronLeft size={22} aria-hidden="true" />
             </Link>
           )}
-          <Link href="/" aria-label="Rizky OS, go to the desktop" className={cn("site-link size-11 shrink-0 place-items-center max-lg:-ml-3 desk:size-8", back ? "hidden md:grid" : "grid")}>
+          <Link href="/" aria-label={text.home} className={cn("site-link size-11 shrink-0 place-items-center max-lg:-ml-3 desk:size-8", back ? "hidden md:grid" : "grid")}>
             <Mark className="size-5 desk:size-4.5" />
           </Link>
           <p className="truncate font-display text-[0.9375rem] font-bold tracking-[-0.02em] desk:pr-2 desk:text-[0.8125rem]">{label}</p>
           <Menus />
         </div>
         <div className="flex items-center gap-1">
-          <Link href={onSummary ? "/" : "/ringkasan"} className="site-link inline-flex min-h-11 items-center px-2 text-sm font-medium desk:min-h-8 desk:text-[0.8125rem]">
-            {onSummary ? "Desktop" : "Ringkasan"}
+          <Link href={onSummary ? "/" : "/ringkasan"} className="site-link inline-flex min-h-11 items-center px-2 text-sm font-medium whitespace-nowrap desk:min-h-8 desk:text-[0.8125rem]">
+            {onSummary ? "Desktop" : summary}
           </Link>
+          {/* On phones the dock's last item opens the same search. */}
           <button
             type="button"
-            aria-label="Search"
+            aria-label={text.search}
             aria-haspopup="dialog"
             aria-keyshortcuts="Control+K Meta+K"
-            title="Search (Ctrl K)"
+            title={`${text.search} (Ctrl K)`}
             onClick={openPalette}
-            className="site-link grid size-11 cursor-pointer place-items-center desk:h-8 desk:w-9"
+            className="site-link hidden size-11 cursor-pointer place-items-center md:grid desk:h-8 desk:w-9"
           >
             <Search size={16} aria-hidden="true" />
           </button>
+          <LanguageToggle />
           <ThemeToggle />
           <MenuClock />
         </div>

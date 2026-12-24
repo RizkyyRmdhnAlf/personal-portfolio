@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useLanguage, useText } from "@/components/providers/language-provider";
 import { notify } from "@/lib/notice";
 import { useDesk } from "../launch";
 import { useArea } from "../use-area";
@@ -27,6 +28,8 @@ function ignoreNextClick() {
 }
 
 export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode }) {
+  const { desk: text } = useText();
+  const label = widgets[id].label[useLanguage()];
   const desk = useDesk();
   const area = useArea();
   const saved = layoutStore.useValue();
@@ -90,7 +93,7 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
     const stays = !target || (target.cell.col === layout[id].col && target.cell.row === layout[id].row);
     const next = drop && !stays ? planMove(id, target.cell) : undefined;
     commitLayout(next ?? undefined);
-    if (drop && !stays && !next) notify("There is no room for it there");
+    if (drop && !stays && !next) notify(text.noRoom);
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -108,7 +111,7 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
       next = planMove(id, to);
     }
     if (next) commitLayout(next);
-    notify(next ? `${widgets[id].label}: column ${to.col}, row ${to.row}` : "There is no room in that direction");
+    notify(next ? text.movedTo(label, to.col, to.row) : text.noRoomThatWay);
   }
 
   return (
@@ -123,7 +126,7 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
       <div className="contents" inert={editing}>{children}</div>
       {editing && (
         <button type="button" className="widget-handle" onKeyDown={onKeyDown}>
-          <span className="sr-only">Move {widgets[id].label} with the arrow keys</span>
+          <span className="sr-only">{text.handle(label)}</span>
         </button>
       )}
     </div>
