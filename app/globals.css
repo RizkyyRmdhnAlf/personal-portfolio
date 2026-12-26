@@ -672,16 +672,6 @@
     white-space: nowrap;
   }
 
-  .desk-icon[data-selected="true"] {
-    border-color: var(--border);
-    background: var(--surface);
-  }
-
-  .desk-icon[data-selected="true"] span {
-    background: var(--accent);
-    color: var(--background);
-  }
-
   /* ---- Menu bar ---- */
 
   .menu-bar {

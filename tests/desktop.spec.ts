@@ -67,6 +67,22 @@ test("the summary has a working CV link and every contact that is set", async ({
   await expect(main.locator('a[href^="mailto:"]')).toHaveCount(profile.email ? 2 : 0);
 });
 
+test("one click on a desktop icon opens its window, and so does Enter", async ({ page }) => {
+  await openDesk(page);
+  for (const id of ["projects", "resume", "about", "contact"]) {
+    await page.locator(`[data-icon=${id}]`).click();
+    await expect(windowOf(page, id)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(windowOf(page, id)).toHaveCount(0);
+    await page.locator(`[data-icon=${id}]`).press("Enter");
+    await expect(windowOf(page, id)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(windowOf(page, id)).toHaveCount(0);
+  }
+  // Still on the desk: no page was loaded instead.
+  await expect(page).toHaveURL("/");
+});
+
 test("the menu bar names the app in front, and nothing on the empty desk", async ({ page }) => {
   await openDesk(page);
   const name = page.getByRole("banner").getByRole("paragraph").first();

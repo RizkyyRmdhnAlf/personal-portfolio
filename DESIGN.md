@@ -321,7 +321,7 @@ These are the first places. Widgets can be moved:
 
 The note paper has two tabs. "From Rizky" comes first and points to Summary, a project, and the search. "Your notes" is the visitor's own and comes first once something is saved in it. Lines about the keyboard and about moving widgets show only where they are true. On Summary the paper is only for the visitor, without tabs. On the desktop the size of the letters and the distance between the lines follow the paper, so the note always fills it without scrolling. It has room for eight lines of about 29 characters and the signature.
 
-Desktop icons on the right: Projects, CV, About Me, Contact. A click selects; a double-click, Enter, or a tap opens.
+Desktop icons on the right: Projects, CV, About Me, Contact. One click opens, like in the dock.
 
 Their contents follow the cell: the clock, the heatmap, and the photo scale with it, text grows more slowly, and pinned projects show a fourth row from 168px. The cell formula is in two places that have to match: `gridFor` in `widget-grid.ts` and `.desk-grid` in `globals.css`. A test compares them.
 
