@@ -46,6 +46,8 @@ for (const [width, height] of sizes) for (const { value: language, label } of la
       tiles.filter((tile) => tile.scrollHeight > tile.clientHeight + 1 || tile.scrollWidth > tile.clientWidth + 1)
         .map((tile) => tile.closest<HTMLElement>("[data-widget]")!.dataset.widget));
     expect(cramped).toEqual([]);
+    const note = widget(page, "notes").locator(".note-lines");
+    expect(await note.evaluate((lines) => lines.scrollHeight <= lines.clientHeight), "the note fits its paper").toBe(true);
   });
 }
 

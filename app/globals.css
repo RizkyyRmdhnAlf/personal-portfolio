@@ -376,6 +376,8 @@
   /* A sheet of paper: stays light in both themes, with one corner cut. */
   .slip {
     --accent: #2e5c3c;
+    --accent-hover: #1f4530;
+    --note-line: 1.75rem;
     background: var(--paper);
     color: var(--art-ink);
     clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 0 100%);
@@ -393,10 +395,48 @@
     clip-path: polygon(0 0, 100% 100%, 0 100%);
   }
 
-  .slip textarea {
-    background: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), rgb(23 32 27 / 0.16) calc(1.75rem - 1px) 1.75rem) local;
-    line-height: 1.75rem;
+  .slip textarea,
+  .note-lines {
+    background: repeating-linear-gradient(transparent 0 calc(var(--note-line) - 1px), rgb(23 32 27 / 0.16) calc(var(--note-line) - 1px) var(--note-line)) local;
+    line-height: var(--note-line);
   }
+
+  /* The tabs written at the top of the paper. */
+  .note-tab {
+    min-height: 1.75rem;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    color: rgb(23 32 27 / 0.75);
+  }
+
+  .note-tab:hover { color: var(--art-ink); }
+
+  .note-tab[aria-selected="true"] {
+    border-color: var(--accent);
+    color: var(--art-ink);
+  }
+
+  .note-link {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .note-link:hover {
+    color: var(--accent-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .note-tab { min-height: 2.75rem; }
+    /* Every line is tall enough to tap the link in it. */
+    .note-lines { --note-line: 2.75rem; }
+    .note-link { padding-block: 0.8125rem; }
+  }
+
+  :root[data-notes="pending"] .note-panels { visibility: hidden; }
 
   .row-link {
     border-radius: 0.5rem;
@@ -530,6 +570,11 @@
   }
 
   .pinned-more { display: none; }
+
+  /* The smallest cells leave the note less height. */
+  @container widget (max-height: 320px) {
+    .note-lines { --note-line: 1.5rem; }
+  }
 
   /* Room for a fourth project. Touch screens keep three taller rows. */
   @container widget (min-height: 168px) {

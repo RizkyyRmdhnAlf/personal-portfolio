@@ -52,6 +52,8 @@ export const defaultPreferences: Preferences = {
 
 export const PREFERENCES_KEY = "rizky-os";
 export const WIDGETS_KEY = "rizky-os-widgets";
+// Must not change, or the notes visitors have saved would be lost.
+export const NOTES_KEY = "rizky-os-notes";
 
 // The scene behind the desk, kept in data-scene on <html>. The hours are the owner's, like the
 // clock widget: morning from 5:00, day from 10:00, and night from 18:00. It is sent as text inside
@@ -64,24 +66,26 @@ export function sceneFor(choice: string | undefined, timeZone: string, now: numb
 }
 
 // Runs before first paint so saved settings never flash. Unknown values match no CSS rule. When
-// widgets were moved, they stay hidden until React has put them in their place.
+// widgets were moved, they stay hidden until React has put them in their place. The same goes for the
+// note paper when there are saved notes, because it then opens on another tab.
 //
 // Safari's engine, which every iPhone browser uses, can crash the tab during a view transition
 // (seen in WebKit 27.2). GestureEvent exists only there. Without the API, pages and themes change
 // at once. Remove this when tests/small-screens.spec.ts passes without it.
 //
 // It is sent as text, so it can only use its own arguments.
-function prepare(defaults: Preferences, preferencesKey: string, widgetsKey: string, timeZone: string, scene: typeof sceneFor) {
+function prepare(defaults: Preferences, preferencesKey: string, widgetsKey: string, notesKey: string, timeZone: string, scene: typeof sceneFor) {
   const { dataset } = document.documentElement;
   try {
     Object.assign(dataset, defaults, JSON.parse(localStorage.getItem(preferencesKey) || "{}"));
     if ((localStorage.getItem(widgetsKey) || "null") !== "null") dataset.widgets = "pending";
+    if (JSON.parse(localStorage.getItem(notesKey) || '""').trim()) dataset.notes = "pending";
   } catch {}
   dataset.scene = scene(dataset.timeOfDay, timeZone, Date.now());
   if ("GestureEvent" in window) delete (Document.prototype as Partial<Document>).startViewTransition;
 }
 
-const settings = [defaultPreferences, PREFERENCES_KEY, WIDGETS_KEY, profile.timeZone] as const;
+const settings = [defaultPreferences, PREFERENCES_KEY, WIDGETS_KEY, NOTES_KEY, profile.timeZone] as const;
 export const preferencesScript = `(${prepare})(${settings.map((value) => JSON.stringify(value))},${sceneFor})`;
 
 // An unknown address arrives as an empty page that React fills in, and a script never runs there.

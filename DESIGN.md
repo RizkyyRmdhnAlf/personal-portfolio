@@ -289,7 +289,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 | Profile: portrait, name (`h1`), study, role, status, About me, CV | 2 × 2 | 1,1 | `data/profile.ts`, `data/experience.ts` |
 | Currently working on: two repositories | 2 × 1 | 1,3 | GitHub |
 | Clock: time, date, Jambi (WIB) | 2 × 1 | 3,1 | The visitor's device clock |
-| Quick notes | 2 × 2 | 3,2 | The visitor's own text, saved in their browser |
+| Quick notes: a note from the owner, and the visitor's own | 2 × 2 | 3,2 | `welcomeNote` in `data/profile.ts`, and the visitor's text, saved in their browser |
 | GitHub activity: total and heatmap | 3 × 1 | 5,1 | GitHub API |
 | Reserved for the music widget, empty until it is built | 3 × 1 | 5,2 | |
 | Pinned projects: three or four, as a list | 3 × 1 | 5,3 | `data/projects.ts` |
@@ -302,6 +302,8 @@ These are the first places. Widgets can be moved:
 - "Arrange widgets" gives every widget a handle for the arrow keys. It minimizes the windows, and ends with Done, Escape, or when a window opens.
 - "Tidy widgets" returns everything to the first places.
 - Right-click the empty desktop for a menu: Tidy widgets, Arrange widgets, the four backgrounds, the time of day, Summary, and Settings. The time of day is also in Settings and the palette, and the rest in the View menu, so nothing depends on a right-click.
+
+The note paper has two tabs. "From Rizky" comes first and points to Summary, a project, and the search. "Your notes" is the visitor's own and comes first once something is saved in it. Lines about the keyboard and about moving widgets show only where they are true. On Summary the paper is only for the visitor, without tabs.
 
 Desktop icons on the right: Projects, CV, About Me, Contact. A click selects; a double-click, Enter, or a tap opens.
 

@@ -96,10 +96,68 @@ test("a moved widget stays put and can be tidied", async ({ page }) => {
 
 test("notes are kept in the browser", async ({ page }) => {
   await openDesk(page);
-  const notes = widget(page, "notes").getByRole("textbox");
+  const paper = widget(page, "notes");
+  const notes = paper.getByRole("textbox", { name: "Your notes" });
+  // A first visit starts with the note from the owner.
+  await expect(paper.getByRole("tab", { name: "From Rizky" })).toHaveAttribute("aria-selected", "true");
+  await expect(notes).toBeHidden();
+  await paper.getByRole("tab", { name: "Your notes" }).click();
   await notes.fill("Remember this");
+  expect(await page.evaluate(() => localStorage.getItem("rizky-os-notes"))).toBe('"Remember this"');
+
+  // With saved notes, those come first.
   await page.reload();
+  await expect(notes).toBeVisible();
   await expect(notes).toHaveValue("Remember this");
+  // Clearing them does not take the paper away while writing.
+  await notes.fill("");
+  await expect(notes).toBeVisible();
+});
+
+test("the note from Rizky links to the summary, a project, and the search", async ({ page }) => {
+  await openDesk(page);
+  const note = widget(page, "notes").getByRole("tabpanel", { name: "From Rizky" });
+  await expect(note.getByRole("paragraph")).toHaveText([
+    "Hi, I'm Rizky. Welcome!",
+    "In a hurry? Open Ringkasan.",
+    "Curious? Start with EduConnect.",
+    "Love shortcuts? Press Ctrl+K.",
+    "Drag things around. You can't break anything.",
+  ]);
+  // Only these words can be clicked, and they look like links.
+  await expect(note.locator("a, button")).toHaveText(["Ringkasan", "EduConnect", "Ctrl+K"]);
+  for (const word of await note.locator("a, button").all()) await expect(word).toHaveCSS("text-decoration-line", "underline");
+
+  await note.getByRole("button", { name: "Ctrl+K" }).click();
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(note.getByRole("button", { name: "Ctrl+K" })).toBeFocused();
+
+  await note.getByRole("link", { name: "EduConnect" }).click();
+  await expect(windowOf(page, "projects").getByRole("heading", { name: "EduConnect", exact: true })).toBeVisible();
+  await windowOf(page, "projects").getByRole("button", { name: "Close Projects" }).click();
+
+  await note.getByRole("link", { name: "Ringkasan" }).click();
+  await expect(page).toHaveURL(/\/ringkasan$/);
+  // There, the paper is only for the visitor.
+  await expect(page.getByRole("textbox", { name: "Quick notes" })).toBeVisible();
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+});
+
+test("the tabs on the note work with the arrow keys", async ({ page }) => {
+  await openDesk(page);
+  const paper = widget(page, "notes");
+  const welcome = paper.getByRole("tablist", { name: "Quick notes" }).getByRole("tab", { name: "From Rizky" });
+  const yours = paper.getByRole("tab", { name: "Your notes" });
+  await welcome.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(yours).toBeFocused();
+  await expect(yours).toHaveAttribute("aria-selected", "true");
+  await expect(welcome).toHaveAttribute("tabindex", "-1");
+  await expect(paper.getByRole("tabpanel", { name: "Your notes" })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(welcome).toBeFocused();
+  await expect(paper.getByRole("tabpanel", { name: "From Rizky" })).toBeVisible();
 });
 
 test("Mission Control picks a window with the keyboard", async ({ page }) => {

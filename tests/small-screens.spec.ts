@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { apps } from "../data/apps";
-import { overflowsSideways } from "./helpers";
+import { overflowsSideways, widget } from "./helpers";
 
 test("a project opens full screen and the bar leads back home", async ({ page }) => {
   await page.goto("/");
@@ -14,6 +14,16 @@ test("a project opens full screen and the bar leads back home", async ({ page })
   await page.getByRole("link", { name: "Back to Home" }).tap();
   await expect(page.getByRole("navigation", { name: "More apps" })).toBeVisible();
   expect(await overflowsSideways(page)).toBe(false);
+});
+
+test("the note from Rizky leaves out what a touch screen can't do", async ({ page }) => {
+  await page.goto("/");
+  const note = widget(page, "notes").getByRole("tabpanel", { name: "From Rizky" });
+  await expect(note.getByRole("paragraph").filter({ visible: true })).toHaveText([
+    "Hi, I'm Rizky. Welcome!", "In a hurry? Open Ringkasan.", "Curious? Start with EduConnect.",
+  ]);
+  await note.getByRole("link", { name: "EduConnect" }).tap();
+  await expect(page).toHaveURL(/\/projects\/educonnect$/);
 });
 
 for (const [width, height] of [[360, 740], [844, 390], [820, 1180]]) {

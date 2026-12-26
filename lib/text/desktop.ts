@@ -115,6 +115,8 @@ const source = {
 
   notes: {
     title: { en: "Quick notes", id: "Catatan cepat" },
+    welcome: { en: "From Rizky", id: "Dari Rizky" },
+    yours: { en: "Your notes", id: "Catatan Anda" },
     placeholder: { en: "Jot something down while you look around.", id: "Catat sesuatu sambil melihat-lihat." },
     hint: { en: "Yours only. Saved in this browser.", id: "Hanya tersimpan di browser ini." },
   },

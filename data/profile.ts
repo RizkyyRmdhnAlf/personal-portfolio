@@ -35,6 +35,16 @@ type Bio = {
   aboutImageAlt: string;
 };
 
+// One line of the note on the desk. Only `word`, a part of `text`, can be clicked: it opens `href`,
+// or the search when there is none.
+export type NoteLine = {
+  text: string;
+  word?: string;
+  href?: string;
+  // Shown only where it is true: with a mouse or trackpad, or where widgets can be moved.
+  where?: "mouse" | "desk";
+};
+
 const shortName = "Rizky";
 const name = `${shortName} Ramadhan Alfarizi`;
 const country = "Indonesia";
@@ -105,6 +115,14 @@ export const bio = content<Bio>({
   portraitAlt: { en: `Portrait of ${name} outdoors`, id: `Foto ${name} di luar ruangan` },
   aboutImageAlt: { en: `Portrait of ${name}`, id: `Foto ${name}` },
 });
+
+export const welcomeNote = content<readonly NoteLine[]>([
+  { text: { en: `Hi, I'm ${shortName}. Welcome!`, id: `Hai, saya ${shortName}. Selamat datang!` } },
+  { text: { en: "In a hurry? Open Ringkasan.", id: "Buru-buru? Buka Ringkasan." }, word: "Ringkasan", href: "/ringkasan" },
+  { text: { en: "Curious? Start with EduConnect.", id: "Penasaran? Mulai dari EduConnect." }, word: "EduConnect", href: "/projects/educonnect" },
+  { text: { en: "Love shortcuts? Press Ctrl+K.", id: "Suka pintasan? Tekan Ctrl+K." }, word: "Ctrl+K", where: "mouse" },
+  { text: { en: "Drag things around. You can't break anything.", id: "Geser saja semuanya. Tidak akan ada yang rusak." }, where: "desk" },
+]);
 
 const channels = [
   { label: "GitHub", href: profile.githubUrl },

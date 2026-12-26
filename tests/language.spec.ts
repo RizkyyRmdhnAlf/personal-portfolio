@@ -23,7 +23,7 @@ test("the site starts in English, and the choice in the menu bar is kept", async
   await expect(page.getByRole("menuitem", { name: "Tampilan" })).toBeVisible();
   await expect(widget(page, "notes").getByRole("heading")).toHaveText("Catatan cepat");
 
-  await page.getByRole("link", { name: "Ringkasan", exact: true }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Ringkasan", exact: true }).click();
   await expect(page).toHaveURL(/\/ringkasan$/);
   await expect(page.getByRole("heading", { name: "Proyek pilihan" })).toBeVisible();
   await page.reload();
