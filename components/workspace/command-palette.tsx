@@ -1,6 +1,6 @@
 "use client";
 
-import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, Languages, LayoutGrid, Mail, Minus, MousePointer2, MoonStar, Palette, Search, Sparkles, SunMoon, Wallpaper, X, type LucideIcon } from "lucide-react";
+import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, Languages, LayoutGrid, Mail, Minus, MonitorPlay, MousePointer2, MoonStar, Palette, Search, Sparkles, SunMoon, Wallpaper, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { setLanguage, useLanguage, useText } from "@/components/providers/language-provider";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 import { startArranging, tidyWidgets } from "./desk/widget-actions";
 import { useDesk, useLaunch } from "./launch";
+import { startScreensaver } from "./screensaver";
 import { openShortcuts } from "./shortcuts-dialog";
 import { usePlaySong } from "./use-play-song";
 import { useThemeSwitch } from "./use-theme-switch";
@@ -98,6 +99,7 @@ function useItems(projects: readonly PaletteProject[]): Item[] {
     ...(desk ? [
       { id: "arrange", group: text.actions, label: ui.desk.arrange, keywords: "move drag layout desktop geser atur", icon: glyph(LayoutGrid), run: startArranging },
       { id: "tidy", group: text.actions, label: ui.desk.tidy, keywords: "tidy reset layout rapikan", icon: glyph(LayoutGrid), run: tidyWidgets },
+      { id: "screensaver", group: text.actions, label: ui.desk.startSaver, keywords: "screensaver idle clock river mulai layar jam sungai", icon: glyph(MonitorPlay), run: startScreensaver },
     ] : []),
     ...(desk && focusedWindow(windows) ? [
       { id: "mission", group: text.actions, label: "Mission Control", hint: "F3", keywords: "overview all windows expose semua jendela", icon: glyph(AppWindow), run: toggleOverview },

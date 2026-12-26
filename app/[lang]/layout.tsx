@@ -9,6 +9,7 @@ import { FlowingRiver } from "@/components/workspace/flowing-river";
 import { LinkRouter } from "@/components/workspace/launch";
 import { MenuBar } from "@/components/workspace/menu-bar";
 import { SceneClock } from "@/components/workspace/scene-clock";
+import { Screensaver } from "@/components/workspace/screensaver";
 import { ShortcutsDialog } from "@/components/workspace/shortcuts-dialog";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
                 slug, title, category, keywords: technologies.join(" "),
               }))}
             />
+            <Screensaver />
           </ThemeProvider>
         </LanguageProvider>
       </body>

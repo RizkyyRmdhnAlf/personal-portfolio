@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { profile } from "../data/profile";
 import { LANGUAGE_COOKIE, languages } from "../lib/language";
 import { github, githubSite } from "../playwright.config";
+import { kindOf } from "../lib/weather-kinds";
 import type { State } from "./github-server";
 import { openDesk, overflowsSideways, widget } from "./helpers";
 
@@ -114,6 +115,53 @@ test("the clock shows the weather, and nothing in its place when it can't be loa
   await expect(clock.locator("time")).toHaveText(/^\d\d:\d\d$/);
   await expect(clock.locator("svg, a")).toHaveCount(0);
   await expect(clock).not.toContainText("°");
+});
+
+const setWeather = (code: number, day: 0 | 1 = 1) => fetch(`${github}/weather/${code}?${day}`, { method: "PUT" });
+
+test("every kind of weather has its own icon and moves like it, only while that is wanted", async ({ page }) => {
+  test.slow();
+  await answer("working");
+  const icon = widget(page, "clock").locator("[data-weather]");
+  const moving = () => icon.evaluate((svg) => [...new Set(svg.getAnimations({ subtree: true })
+    .filter(({ playState }) => playState === "running").map((animation) => (animation as CSSAnimation).animationName))].sort());
+  const kinds: [string, number[], string[]][] = [
+    ["clear", [0, 1], ["weather-turn"]],
+    ["partly", [2], ["weather-drift", "weather-turn"]],
+    ["cloudy", [3], ["weather-drift"]],
+    ["fog", [45, 48], ["weather-drift"]],
+    ["drizzle", [51, 53, 55, 56, 57], ["weather-drift", "weather-fall"]],
+    ["rain", [61, 63, 65, 66, 67, 80, 81, 82], ["weather-drift", "weather-fall"]],
+    ["snow", [71, 73, 75, 77, 85, 86], ["weather-drift", "weather-fall"]],
+    ["storm", [95, 96, 99], ["weather-drift", "weather-fall"]],
+  ];
+  const pictures = new Set<string>();
+  for (const [kind, codes, animations] of kinds) {
+    for (const code of codes) {
+      expect(kindOf(code), `code ${code}`).toBe(kind);
+    }
+    await setWeather(codes[0]);
+    await openDesk(page);
+    await expect(icon).toHaveAttribute("data-weather", kind);
+    expect(await moving(), kind).toEqual(animations);
+    pictures.add(await icon.innerHTML());
+  }
+  expect(pictures.size).toBe(kinds.length);
+
+  await page.evaluate(() => { document.documentElement.dataset.motion = "reduce"; });
+  expect(await moving()).toEqual([]);
+  await page.evaluate(() => { document.documentElement.dataset.motion = "system"; });
+  expect(await moving()).toEqual(["weather-drift", "weather-fall"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await moving()).toEqual([]);
+
+  // The moon stands still.
+  await page.emulateMedia({ reducedMotion: null });
+  await setWeather(0, 0);
+  await openDesk(page);
+  await expect(icon).toHaveAttribute("data-weather", "clear");
+  expect(await moving()).toEqual([]);
+  await setWeather(2);
 });
 
 for (const state of ["working", "badToken", "empty", "failing"] as const) {

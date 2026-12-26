@@ -13,12 +13,15 @@ const SOURCE = "/wallpapers/river.svg";
 const WIDTH = 1600;
 const HEIGHT = 1000;
 const FRAME = 1000 / 30;
-// How far the lines sway, in SVG units, and how many seconds the sway takes to build up.
-const SWAY = 11;
+// How many seconds the sway of the lines takes to build up.
 const EASE_IN = 4;
 // Glints of light that travel downstream. Length and speed are in SVG units.
-const GLINTS = 9;
 const GLINT_LENGTH = 440;
+// How far the lines sway, in SVG units, the number of glints, and how much stronger than in river.svg
+// the lines are. The screensaver has nothing in front of it, so its river is a little stronger.
+type Look = { sway: number; glints: number; opacity: number; width: number };
+const WALLPAPER: Look = { sway: 11, glints: 9, opacity: 1, width: 1 };
+export const SCREENSAVER: Look = { sway: 14, glints: 12, opacity: 1.25, width: 1.15 };
 // The same radius and strength as .lens .river in globals.css.
 const LENS = 256;
 const LENS_OPACITY = 0.34;
@@ -36,15 +39,15 @@ type Line = { points: Float32Array; moved: Float32Array; width: number; opacity:
 type Glint = { line: number; x: number; speed: number; strength: number };
 
 // Every line is one "M x y Q cx cy x y ..." path.
-function parseLines(svg: string): Line[] {
+function parseLines(svg: string, look: Look): Line[] {
   const paths = new DOMParser().parseFromString(svg, "image/svg+xml").querySelectorAll("path");
   return [...paths].map((path) => {
     const points = Float32Array.from(path.getAttribute("d")?.match(/-?[\d.]+/g) ?? [], Number);
     return {
       points,
       moved: new Float32Array(points.length),
-      width: Number(path.getAttribute("stroke-width")),
-      opacity: Number(path.getAttribute("opacity")),
+      width: Number(path.getAttribute("stroke-width")) * look.width,
+      opacity: Math.min(Number(path.getAttribute("opacity")) * look.opacity, 1),
     };
   });
 }
@@ -61,15 +64,20 @@ function trace(context: CanvasRenderingContext2D, { moved }: Line, from = -Infin
   }
 }
 
-function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, lines: Line[]) {
+function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, lines: Line[], look: Look) {
   const root = document.documentElement;
+  const wallpaper = look === WALLPAPER;
+  // Told when the lines move, so CSS can hide the still ones behind them.
+  const { dataset } = wallpaper ? root : canvas;
+  // What the colors come from: <html>, or the screensaver, which has its own scene.
+  const scene = canvas.closest("[data-scene]") ?? root;
   const newGlint = (x: number): Glint => ({
     line: Math.floor(Math.random() * lines.length),
     x,
     speed: 90 + Math.random() * 70,
     strength: 0.45 + Math.random() * 0.4,
   });
-  const glints = Array.from({ length: GLINTS }, () => newGlint(Math.random() * (WIDTH + GLINT_LENGTH)));
+  const glints = Array.from({ length: look.glints }, () => newGlint(Math.random() * (WIDTH + GLINT_LENGTH)));
 
   let frame = 0, last = 0, time = 0;
   let scale = 1, left = 0, top = 0, ratio = 1;
@@ -157,7 +165,9 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
 
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
-    const lens = document.querySelector<HTMLElement>(".cursor-spotlight[data-visible]");
+    // Behind the screensaver, time stands still for the wallpaper.
+    if (wallpaper && root.dataset.saving === "on") return;
+    const lens = wallpaper ? document.querySelector<HTMLElement>(".cursor-spotlight[data-visible]") : null;
     // 30 frames a second is enough for the water. The cursor light needs every frame.
     if (!lens && !cleared && now - last < FRAME - 2) return;
     // Time stands still while the tab is hidden, so the river never jumps.
@@ -169,7 +179,7 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
     if (started < fadingUntil) readColors();
 
     const eased = Math.min(time / EASE_IN, 1);
-    sway(SWAY * eased * eased * (3 - 2 * eased));
+    sway(look.sway * eased * eased * (3 - 2 * eased));
 
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -184,7 +194,7 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
     drawGlints(seconds);
     if (lens) drawLens(lens);
     // The first frame matches the still wallpaper, so the switch can't be seen.
-    root.dataset.river = "flowing";
+    dataset.river = "flowing";
 
     if (times.length < TIMED_FRAMES && times.push(performance.now() - started) === TIMED_FRAMES) {
       times.sort((a, b) => a - b);
@@ -197,7 +207,7 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
     colors.disconnect();
     window.removeEventListener("resize", resize);
     canvas.width = 0;
-    delete root.dataset.river;
+    delete dataset.river;
   }
 
   readColors();
@@ -206,7 +216,7 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
     readColors();
     if (changes.some(({ attributeName }) => attributeName === "data-scene")) fadingUntil = performance.now() + SCENE_FADE;
   });
-  colors.observe(root, { attributeFilter: ["data-theme", "data-time-theme", "data-accent", "data-scene", "class"] });
+  colors.observe(scene, { attributeFilter: ["data-theme", "data-time-theme", "data-accent", "data-scene", "class"] });
   window.addEventListener("resize", resize);
   frame = requestAnimationFrame((now) => {
     last = now;
@@ -216,15 +226,9 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
   return stop;
 }
 
-export function FlowingRiver() {
+// For a <canvas className="flowing-river">.
+export function useRiver(enabled: boolean, look: Look) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const hydrated = useHydrated();
-  const { wallpaper } = usePreferences();
-  const allowed = useMotionAllowed();
-  const large = useLargeScreen();
-  // The summary has a solid background, so nothing would be seen there.
-  const covered = usePath() === "/ringkasan";
-  const enabled = hydrated && wallpaper === "flow" && allowed && large && !covered;
 
   useEffect(() => {
     const element = canvas.current;
@@ -236,8 +240,8 @@ export function FlowingRiver() {
     fetch(SOURCE, { signal: controller.signal })
       .then((response) => (response.ok ? response.text() : Promise.reject(new Error(response.statusText))))
       .then((svg) => {
-        const lines = parseLines(svg);
-        if (lines.length && !controller.signal.aborted) stop = startRiver(element, context, lines);
+        const lines = parseLines(svg, look);
+        if (lines.length && !controller.signal.aborted) stop = startRiver(element, context, lines, look);
       })
       // The still wallpaper stays.
       .catch(() => {});
@@ -246,7 +250,20 @@ export function FlowingRiver() {
       controller.abort();
       stop?.();
     };
-  }, [enabled]);
+  }, [enabled, look]);
+
+  return canvas;
+}
+
+export function FlowingRiver() {
+  const hydrated = useHydrated();
+  const { wallpaper } = usePreferences();
+  const allowed = useMotionAllowed();
+  const large = useLargeScreen();
+  // The summary has a solid background, so nothing would be seen there.
+  const covered = usePath() === "/ringkasan";
+  const enabled = hydrated && wallpaper === "flow" && allowed && large && !covered;
+  const canvas = useRiver(enabled, WALLPAPER);
 
   return enabled ? <canvas ref={canvas} aria-hidden="true" className="flowing-river" /> : null;
 }

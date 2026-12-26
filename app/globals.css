@@ -400,6 +400,92 @@
     display: none;
   }
 
+  /* ---- Screensaver ---- */
+
+  /* It covers the whole screen with a sky and a river of its own, and the desktop fades out below it.
+     data-saving on <html> is "on" while it shows and "leaving" while it fades away. */
+  .screensaver {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: clip;
+    background: linear-gradient(var(--scene-top), var(--scene-bottom));
+    color: var(--art-ink);
+    user-select: none;
+  }
+
+  .screensaver[data-scene="night"] {
+    --scene-line: #2c3e43;
+    color: var(--art-bone);
+  }
+
+  .screensaver :is(.wallpaper, .flowing-river) { z-index: 0; }
+
+  /* River lines, whatever the wallpaper is. */
+  .screensaver .wallpaper.river {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    mask: url("/wallpapers/river.svg") center / cover no-repeat;
+  }
+
+  .screensaver .flowing-river[data-river="flowing"] + .river { visibility: hidden; }
+
+  .screensaver-clock {
+    --size: min(13vw, 27.5vh);
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: var(--font-manrope), sans-serif;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .screensaver-logo {
+    width: calc(var(--size) * 0.296);
+    margin-bottom: calc(var(--size) * 0.104);
+  }
+
+  .screensaver-time {
+    font-size: var(--size);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .screensaver-date {
+    margin-top: calc(var(--size) * 0.08);
+    font-size: max(1.125rem, var(--size) * 0.136);
+    line-height: 1.3;
+  }
+
+  :root[data-saving="on"] :is(.menu-bar, .dock > *, #main, .window-layer) { opacity: 0; }
+  :root[data-saving="on"] #main { scale: 1.015; }
+  :root[data-saving="on"], :root[data-saving="on"] * { cursor: none !important; }
+  :root[data-saving="leaving"] .screensaver { opacity: 0; pointer-events: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-saving] :is(.menu-bar, .dock > *, #main, .window-layer) { transition: opacity 600ms ease, scale 600ms var(--ease); }
+
+    /* The colors fade like those of the desktop when the time of day changes. */
+    .screensaver {
+      transition: opacity 600ms ease, --scene-top 2s ease, --scene-bottom 2s ease, --scene-line 2s ease, --scene-glint 2s ease, color 2s ease;
+      @starting-style { opacity: 0; }
+    }
+
+    .screensaver-clock { transition: translate 1.5s ease; }
+  }
+
   .panel {
     border: 1px solid var(--border);
     border-radius: 0.875rem;
@@ -646,6 +732,92 @@
     --tile-small: max(0.75rem, 0.4rem + var(--cell) * 0.038);
   }
 
+  /* The time in the clock widget, like the board of an airport. A digit is ordinary text with a faint
+     fold across it. While it changes, four halves lie over it: the new top, the old bottom, and the
+     flap, which falls from the old top to the new bottom. */
+  .flap { position: relative; }
+
+  .flap::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    right: 4%;
+    left: 4%;
+    height: 1px;
+    background: var(--panel);
+    opacity: 0.5;
+  }
+
+  /* The halves are as wide as the digit, without the tighter spacing of the text. */
+  .flap-half {
+    position: absolute;
+    top: 50%;
+    right: -0.05em;
+    left: 0;
+    height: 0.5em;
+    overflow: hidden;
+    background: var(--panel);
+    line-height: 1;
+    backface-visibility: hidden;
+  }
+
+  .flap-half::before { content: attr(data-digit); display: block; }
+  .flap-half[data-half="top"] { translate: 0 -100%; }
+  .flap-half[data-half="bottom"]::before { translate: 0 -50%; }
+
+  .flap-half[data-falls] { z-index: 2; }
+
+  .flap-half[data-half="top"][data-falls] {
+    transform-origin: 50% 100%;
+    animation: flap-top 220ms ease-in both;
+  }
+
+  .flap-half[data-half="bottom"][data-falls] {
+    transform-origin: 50% 0;
+    animation: flap-bottom 240ms 220ms cubic-bezier(0.2, 0.8, 0.3, 1.25) both;
+  }
+
+  @keyframes flap-top {
+    from { transform: perspective(4em) rotateX(0); }
+    to { transform: perspective(4em) rotateX(-90deg); filter: brightness(0.85); }
+  }
+
+  @keyframes flap-bottom {
+    from { transform: perspective(4em) rotateX(90deg); filter: brightness(1.1); }
+    to { transform: perspective(4em) rotateX(0); }
+  }
+
+  /* The weather moves like the weather outside. It rests while the screensaver covers it, and browsers
+     stop it in hidden tabs. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduce"]) {
+      .weather-cloud { animation: weather-drift 7s ease-in-out infinite alternate; }
+      .weather-rays { transform-origin: 24px 24px; animation: weather-turn 40s linear infinite; }
+      .weather-drop { animation: weather-fall 1.5s linear infinite; }
+      .weather-drop:nth-child(2) { animation-delay: -550ms; }
+      .weather-drop:nth-child(3) { animation-delay: -1050ms; }
+    }
+
+    :root[data-saving="on"] [data-weather] * { animation-play-state: paused; }
+  }
+
+  @keyframes weather-drift {
+    from { transform: translateX(-3px); }
+    to { transform: translateX(3px); }
+  }
+
+  @keyframes weather-turn {
+    to { transform: rotate(1turn); }
+  }
+
+  /* Out of the cloud and away below it. --slant leans it like the drop itself. */
+  @keyframes weather-fall {
+    0% { transform: translate(calc(-5 * var(--slant, 0px)), -5px); opacity: 0; }
+    25%, 75% { opacity: 1; }
+    100% { transform: translate(calc(9 * var(--slant, 0px)), 9px); opacity: 0; }
+  }
+
   .pinned-tile {
     --row: calc(var(--cell) * 0.186);
   }
@@ -679,6 +851,51 @@
     border: 1px solid transparent;
     border-radius: 0.75rem;
     user-select: none;
+  }
+
+  /* The icon of Projects. Under the mouse or with focus from the keyboard, its flap opens and three
+     covers rise out of it. The parts are placed in units of the icon, which is 48 wide. */
+  .folder {
+    --unit: calc(3.25rem / 48);
+    position: relative;
+    width: 3.25rem;
+    height: 3.25rem;
+    pointer-events: none;
+  }
+
+  .folder > * { position: absolute; }
+  .folder > svg { inset: 0; width: 100%; height: 100%; }
+
+  .folder-cover {
+    top: calc(20.6 * var(--unit));
+    left: calc(12.3 * var(--unit));
+    width: calc(23.4 * var(--unit));
+    height: calc(13.7 * var(--unit));
+    overflow: hidden;
+    border: calc(1.2 * var(--unit)) solid var(--art-bone);
+    border-radius: 2px;
+    background: var(--art-bone);
+  }
+
+  .folder-flap {
+    top: calc(26 * var(--unit));
+    left: calc(9 * var(--unit));
+    width: calc(30 * var(--unit));
+    height: calc(11 * var(--unit));
+    background: var(--art-forest);
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .folder-cover { transition: transform 280ms cubic-bezier(0.22, 1.2, 0.36, 1); }
+    .folder-flap { transition: transform 280ms var(--ease); }
+
+    :root:not([data-motion="reduce"]) .desk-icon:is(:hover, :focus-visible) {
+      .folder-flap { transform: perspective(calc(72 * var(--unit))) rotateX(-38deg); }
+      .folder-cover { transform: translateY(calc(-21.8 * var(--unit))) scale(1.08); }
+      .folder-cover[data-side="left"] { transform: translate(calc(-10.5 * var(--unit)), calc(-17 * var(--unit))) rotate(-13deg) scale(1.08); }
+      .folder-cover[data-side="right"] { transform: translate(calc(10.5 * var(--unit)), calc(-17 * var(--unit))) rotate(13deg) scale(1.08); }
+    }
   }
 
   /* The label has its own background, so wallpaper lines never cross it. */
@@ -1402,6 +1619,7 @@
 
   @media (forced-colors: active) {
     .sky, .sky-orb, .wallpaper, .flowing-river { display: none !important; }
+    .screensaver { background: Canvas; }
     .heat-cell { forced-color-adjust: none; }
   }
 
@@ -1611,7 +1829,7 @@
     --border: #c8c8c8;
   }
 
-  .menu-bar, .dock, .sky, .sky-orb, .wallpaper, .flowing-river, .page-sheet .window-bar, .no-print, footer {
+  .menu-bar, .dock, .sky, .sky-orb, .wallpaper, .flowing-river, .screensaver, .page-sheet .window-bar, .no-print, footer {
     display: none !important;
   }
 

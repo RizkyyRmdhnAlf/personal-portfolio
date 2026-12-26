@@ -280,7 +280,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 ### 7.6 Settings
 
-- Theme (time of day, light, dark, system), accent color, background (flowing river, river, grid, plain), time of day (automatic, morning, day, night, off), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
+- Theme (time of day, light, dark, system), accent color, background (flowing river, river, grid, plain), time of day (automatic, morning, day, night, off), dock size, cursor effects, the screensaver (only where the desktop is), reduced motion, a reset of windows and widgets, and a reset of the settings.
 - Stored in the browser only. Applied before the first paint, so nothing flashes.
 
 ### 7.7 Other Apps
@@ -304,6 +304,16 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 - A video that can't be played makes way for a short message, a link to YouTube, and the next song.
 - On touch screens the volume is left to the device.
 - No logo, name, or icon of a music service.
+
+### 7.9 Screensaver
+
+- After two minutes without mouse, touch, or keyboard, only on the desktop: the river on the whole screen with the logo, a large clock, and the date, in the colors of the time of day. With the time of day set to Off, it follows the hour.
+- The menu bar, dock, widgets, icons, and windows fade over 600ms and stay open. `data-saving` on `<html>` is `on`, then `leaving`. The wallpaper's river and the weather rest below it.
+- The clock moves a little every minute, so nothing burns into the screen.
+- Any movement brings the desktop back. The click or key that does so never reaches the page, up to its release.
+- It doesn't come while a song plays, while a text field has focus, or in a hidden tab. "Start screensaver" is in the desktop's right-click menu and in Ctrl+K, and works with the setting off too. While a song plays, it asks to pause the music first.
+- With reduced motion it shows the still river, and the clock keeps its place.
+- `components/workspace/screensaver.tsx`. It draws with `useRiver` from `flowing-river.tsx`, slightly stronger than the wallpaper.
 
 ## 8. Homepage: The Desktop
 
@@ -345,7 +355,8 @@ Every item shows real information or does something useful. Anything without ver
 
 - A `<section>` labelled by a short `h2`, in sentence case.
 - An optional link at the top right.
-- The weather is small and optional: temperature, condition, and an icon of our own. It is hidden when it can't be loaded, and links to Open-Meteo, as its license asks.
+- The clock turns like the board of an airport: only the digits that change, once a minute, in about 450ms. The digits stay ordinary text with a faint fold. After loading, or when the tab comes back, it shows the right time at once.
+- The weather is small and optional: temperature, condition, and an icon of our own, one for every weather code of Open-Meteo. Drops fall one after another, clouds drift 3px, and the rays of the sun turn once in 40 seconds, in CSS with transform and opacity only. It is hidden when it can't be loaded, and links to Open-Meteo, as its license asks.
 - Loading: a skeleton. Failure: say plainly that the data is unavailable and point to GitHub.
 
 ### 8.3 GitHub Data
@@ -417,6 +428,7 @@ Workspace motion:
 - Windows open in 220ms, close in 160ms, and minimize into the dock in 320ms. Maximize and snap take 220ms. Transform and opacity only.
 - Mission Control takes 280ms, widgets glide to their cells in 240ms, and a dock icon's bounce takes 620ms.
 - Dragging and resizing write straight to the element once per frame, and reach the store on release.
+- The Projects folder on the desktop opens in 280ms under the mouse or with keyboard focus, and the covers of three projects rise out of it. Its label and its click area never move.
 - Theme: a short cross-fade of the whole page.
 - Time of day: the sky, the lines, and the sun or moon change over 2 seconds, or at once with reduced motion. Never while a page is loading.
 - When the system or the visitor's own setting asks for reduced motion, movement stops. Windows, pages, and the palette use a 120ms fade in place. Pointer-driven motion never runs on touch.

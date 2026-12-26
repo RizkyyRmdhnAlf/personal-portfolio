@@ -11,6 +11,7 @@ const allowed: { [K in keyof Preferences]: readonly string[] } = {
   timeOfDay: timesOfDay.map(({ value }) => value),
   dockSize: dockSizes.map(({ value }) => value),
   cursor: ["on", "off"],
+  screensaver: ["on", "off"],
   motion: ["system", "reduce"],
 };
 

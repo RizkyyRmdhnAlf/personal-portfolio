@@ -41,6 +41,8 @@ export type Preferences = {
   timeOfDay: (typeof timesOfDay)[number]["value"];
   dockSize: (typeof dockSizes)[number]["value"];
   cursor: "on" | "off";
+  // Whether it comes by itself. It can always be started by hand.
+  screensaver: "on" | "off";
   // "system" follows prefers-reduced-motion. There is no way to override it upwards.
   motion: "system" | "reduce";
 };
@@ -51,6 +53,7 @@ export const defaultPreferences: Preferences = {
   timeOfDay: "auto",
   dockSize: "medium",
   cursor: "on",
+  screensaver: "on",
   motion: "system",
 };
 

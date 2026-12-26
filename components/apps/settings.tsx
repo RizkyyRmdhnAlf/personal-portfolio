@@ -68,7 +68,7 @@ export function SettingsApp({ level = 1 }: { level?: Level }) {
   const language = useLanguage();
   const text = useText();
   const hydrated = useHydrated();
-  const { accent, wallpaper, timeOfDay, dockSize, cursor, motion } = usePreferences();
+  const { accent, wallpaper, timeOfDay, dockSize, cursor, screensaver, motion } = usePreferences();
   const { theme, change } = useThemeSwitch();
   // Two copies could share a document (page and window), and radio groups are matched by name.
   const scope = `settings-${level}`;
@@ -133,6 +133,15 @@ export function SettingsApp({ level = 1 }: { level?: Level }) {
           checked={cursor === "on"}
           onChange={(on) => setPreferences({ cursor: on ? "on" : "off" })}
         />
+        {/* It only comes over the desktop. */}
+        <div className="hidden desk:block">
+          <Toggle
+            label={text.settings.screensaver}
+            note={text.settings.screensaverNote}
+            checked={screensaver === "on"}
+            onChange={(on) => setPreferences({ screensaver: on ? "on" : "off" })}
+          />
+        </div>
         <Toggle
           label={text.settings.motion}
           note={text.settings.motionNote}

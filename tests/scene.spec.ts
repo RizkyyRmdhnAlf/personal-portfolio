@@ -437,5 +437,6 @@ test("the window in front has a deeper shadow than the ones behind it", async ({
     // The blur of the largest layer.
     return Math.max(...[...getComputedStyle(node).boxShadow.matchAll(/-?[\d.]+px -?[\d.]+px ([\d.]+)px/g)].map(([, blur]) => Number(blur)));
   });
-  expect(await depth("contact")).toBeGreaterThan(3 * (await depth("projects")));
+  // The shadows change over 200ms.
+  await expect.poll(async () => (await depth("contact")) > 3 * (await depth("projects"))).toBe(true);
 });

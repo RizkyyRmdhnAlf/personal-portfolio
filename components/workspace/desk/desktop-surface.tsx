@@ -10,6 +10,7 @@ import { setPreferences, usePreferences } from "@/lib/preferences";
 import { useDesk, useLaunch } from "../launch";
 import { useArea } from "../use-area";
 import { MenuList, moveInMenu } from "../menu-list";
+import { startScreensaver } from "../screensaver";
 import type { MenuItem } from "../use-menus";
 import { focusedWindow, useWindows } from "../window-store";
 import { arranging, startArranging, tidyWidgets } from "./widget-actions";
@@ -98,6 +99,7 @@ export function DesktopSurface({ children }: { children: ReactNode }) {
       label: ui.timeOfDay(label[language]), checked: timeOfDay === value, run: () => setPreferences({ timeOfDay: value }),
     })),
     [
+      { label: text.startSaver, run: startScreensaver },
       { label: ui.summary, run: () => router.push("/ringkasan") },
       { label: getApp("settings").label[language], run: () => launch("/settings") },
     ],

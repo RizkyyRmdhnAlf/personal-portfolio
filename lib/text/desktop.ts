@@ -98,6 +98,8 @@ const source = {
     tidy: { en: "Tidy widgets", id: "Rapikan widget" },
     tidied: { en: "Widgets are back in place", id: "Widget sudah kembali ke tempatnya" },
     alreadyTidy: { en: "Widgets are already in place", id: "Widget sudah rapi" },
+    startSaver: { en: "Start screensaver", id: "Mulai screensaver" },
+    saverWaits: { en: "Pause the music first", id: "Jeda musiknya dulu" },
     hidden: {
       en: (name: string) => `No room left for ${name}. Tidy widgets brings it back.`,
       id: (name: string) => `Tidak ada ruang lagi untuk ${name}. Rapikan widget menampilkannya lagi.`,
@@ -216,6 +218,11 @@ const source = {
     cursorNote: {
       en: "A soft light and a small ring that follow the mouse. Never shown on touch screens.",
       id: "Cahaya lembut dan lingkaran kecil yang mengikuti mouse. Tidak pernah tampil di layar sentuh.",
+    },
+    screensaver: { en: "Screensaver", id: "Screensaver" },
+    screensaverNote: {
+      en: "The river and a large clock after two minutes without activity. It waits while music plays.",
+      id: "Sungai dan jam besar setelah dua menit tanpa aktivitas. Tidak muncul saat musik diputar.",
     },
     motion: { en: "Reduce motion", id: "Kurangi animasi" },
     motionNote: {

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { StaggerReveal } from "@/components/motion/reveal";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { profile, welcomeNote } from "@/data/profile";
+import { getPinnedProjects } from "@/data/projects";
 import { getLanguage } from "@/lib/text/server";
 import { AppRow } from "./app-row";
 import { Clock } from "./clock";
@@ -15,7 +17,10 @@ import { Weather } from "./weather";
 // grid of square cells (widget-grid.ts) and can be moved. Smaller screens show the same widgets
 // as a scrolling home screen, in source order.
 export async function Desk() {
-  const welcome = welcomeNote[await getLanguage()];
+  const language = await getLanguage();
+  const covers = getPinnedProjects(language).slice(0, 3).map((project) => (
+    <ProjectCover key={project.slug} project={project} sizes="32px" className="aspect-auto size-full" />
+  ));
   return (
     <DesktopSurface>
       <StaggerReveal as="div" stagger={50} distance={8} className="desk-grid">
@@ -27,13 +32,13 @@ export async function Desk() {
           </Clock>
         </DeskWidget>
         <DeskWidget id="now"><NowTile /></DeskWidget>
-        <DeskWidget id="notes"><Notes welcome={welcome} signature={`- ${profile.shortName}`} className="desk:min-h-0" /></DeskWidget>
+        <DeskWidget id="notes"><Notes welcome={welcomeNote[language]} signature={`- ${profile.shortName}`} className="desk:min-h-0" /></DeskWidget>
         <DeskWidget id="github"><GitHubTile /></DeskWidget>
         <DeskWidget id="songs"><SongsTile /></DeskWidget>
         <DeskWidget id="pinned"><PinnedTile /></DeskWidget>
         <DropMark />
       </StaggerReveal>
-      <DesktopIcons />
+      <DesktopIcons covers={covers} />
     </DesktopSurface>
   );
 }

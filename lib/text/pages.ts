@@ -196,6 +196,7 @@ const source = {
       fog: { en: "Foggy", id: "Berkabut" },
       drizzle: { en: "Drizzle", id: "Gerimis" },
       rain: { en: "Rain", id: "Hujan" },
+      snow: { en: "Snow", id: "Salju" },
       storm: { en: "Thunderstorm", id: "Hujan petir" },
     },
   },

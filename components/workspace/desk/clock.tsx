@@ -1,16 +1,12 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { useLanguage, useText } from "@/components/providers/language-provider";
-import { dateFormat, timeFormat } from "@/lib/format";
+import type { ReactNode } from "react";
+import { useText } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
+import { useLocalTime } from "../use-local-time";
+import { FlapTime } from "./flap-time";
 
-function subscribe(update: () => void) {
-  const timer = setInterval(update, 1000);
-  return () => clearInterval(timer);
-}
-
-// The owner's local time, wherever the visitor is. Empty on the server, so nothing goes stale.
+// The owner's local time, wherever the visitor is.
 export function Clock({ timeZone, label, place, compact, className, children }: {
   timeZone: string;
   label: string;
@@ -21,23 +17,16 @@ export function Clock({ timeZone, label, place, compact, className, children }: 
   // To the right of the time in the desktop widget.
   children?: ReactNode;
 }) {
-  const language = useLanguage();
   const { clock: text } = useText();
-  const format = useMemo(() => {
-    const time = timeFormat({ timeZone, second: "2-digit" });
-    const date = dateFormat(language, { timeZone, weekday: "long", day: "numeric", month: "long" });
-    return () => `${time.format(Date.now())}|${date.format(Date.now())}`;
-  }, [language, timeZone]);
-  const now = useSyncExternalStore(subscribe, format, () => "--:--:--|");
-  const [time, date] = now.split("|");
+  const { time, date, turning } = useLocalTime({ timeZone, seconds: !compact });
 
   if (compact) {
     const [city] = place.split(",");
     return (
       <section aria-label={text.label(city)} className={cn("panel tile flex justify-between gap-3", className)}>
         <div className="flex flex-col justify-between">
-          <time dateTime={date ? time.slice(0, 5) : undefined} className="block font-display text-[calc(var(--cell)*0.378)] leading-[0.9] font-medium tracking-[-0.05em]">
-            {time.slice(0, 5)}
+          <time dateTime={date ? time : undefined} className="block font-display text-[calc(var(--cell)*0.378)] leading-[0.9] font-medium tracking-[-0.05em]">
+            <FlapTime time={time} turning={turning} />
           </time>
           <p className="mt-3 min-h-10 text-(length:--tile-text) leading-[1.43] desk:mt-0">
             {date && <>{date} <span className="block text-muted-foreground">{city} ({label})</span></>}

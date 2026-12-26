@@ -95,7 +95,7 @@ export function WindowLayer({ content }: { content: Record<WindowId, ReactNode> 
   const spots = Object.fromEntries(visible.map(({ id }, index) => [id, places[index]]));
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-100 overflow-clip">
+    <div className="window-layer pointer-events-none fixed inset-0 z-100 overflow-clip">
       {/* Just below the window being dragged, which is always the front one. */}
       {preview && <div aria-hidden="true" className="snap-preview" style={{ ...rectStyle(snapRect(preview, area)), zIndex: windows.length }} />}
       {inOverview && <div aria-hidden="true" className="mission-backdrop" />}
