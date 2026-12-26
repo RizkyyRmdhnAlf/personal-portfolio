@@ -21,7 +21,7 @@ export async function Polaroid({ sizes, tall, className }: {
         {...portrait}
         alt={portraitAlt}
         sizes={sizes}
-        className={cn("w-full object-cover object-[50%_40%]", tall ? "h-0 min-h-44 grow desk:min-h-0" : "aspect-[4/5]")}
+        className={cn("w-full object-cover object-[50%_40%]", tall ? "h-0 min-h-44 grow" : "aspect-[4/5]")}
         preload
       />
       <figcaption className="pt-1.5 text-center font-mono text-[0.6875rem]">{location}</figcaption>

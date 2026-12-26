@@ -11,7 +11,7 @@ Rizky OS: a personal operating system, set like an editorial page and cut from p
 
 The homepage is a desk. Real information lies on it, a dock launches apps, and apps open as windows. Three ideas make it this site and not another desktop clone:
 
-1. **Paper-cut artwork.** App icons, the logo, the favicon, and the project covers are flat shapes in one fixed palette (section 3.3). Notes and the portrait are paper objects lying on the desk.
+1. **Paper-cut artwork.** App icons, the logo, the favicon, and the project covers are flat shapes in one fixed palette (section 3.3). Notes are paper lying on the desk, and the portrait is on an ID card that hangs from a lanyard. On phones and on Summary it is a paper photo.
 2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. By default the lines sway slowly and glints of light travel downstream. They stay still on small screens, with reduced motion, and on computers that draw them slowly. The cursor light redraws those lines in the color of the glints. The sky behind them follows the time of day in Jambi (section 3.5).
 3. **One screen, one page.** The desktop is a single screen that never scrolls. The editorial version, with the large name and the full text, is the Summary page.
 
@@ -219,7 +219,7 @@ Workspace surfaces:
 - Text on glass reaches 4.5:1 over black and over white, so also over everything between. Its muted color is stronger for that (`--glass-muted`), and accent-colored text doesn't belong there. A test checks this.
 - The glass is a solid panel when the visitor asks for less transparency or more contrast, and in browsers without `backdrop-filter`. Chrome and Edge can tell about reduced transparency; where a browser can't, more contrast does the same.
 - Windows: the same solid surface. The front window has a stronger border and a much deeper shadow; the others recede.
-- Paper: no border. Notes have a cut corner, on the desktop with the other three rounded like the widgets, and the photo is slightly rotated.
+- Paper: no border. Notes have a cut corner, on the desktop with the other three rounded like the widgets, and the photo on phones and on Summary is slightly rotated.
 - App icons: a square tile with a 23% corner radius and a hairline edge.
 
 ## 7. Navigation and Shell
@@ -311,7 +311,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 | Widget | Cells | Place (7 columns) | Source |
 |---|---|---|---|
-| Profile: portrait, name (`h1`), study, role, status, About me, CV | 2 × 2 | 1,1 | `data/profile.ts`, `data/experience.ts` |
+| Profile: portrait on an ID card, name (`h1`), study, role, status, About me, CV | 2 × 2 | 1,1 | `data/profile.ts`, `data/experience.ts` |
 | Currently working on: the current work, then up to two repositories | 2 × 1 | 1,3 | `currentWork` in `data/profile.ts`, GitHub |
 | Clock: time, date, Jambi (WIB), and the weather there | 2 × 1 | 3,1 | The visitor's device clock, Open-Meteo |
 | Quick notes: a note from the owner, and the visitor's own | 2 × 2 | 3,2 | `welcomeNote` in `data/profile.ts`, and the visitor's text, saved in their browser |
@@ -326,13 +326,14 @@ These are the first places. Widgets can be moved:
 - The arrangement is saved in the browser. A smaller screen adapts it and a larger one brings it back. Screens with room for more cells offer them.
 - "Arrange widgets" gives every widget a handle for the arrow keys. It minimizes the windows, and ends with Done, Escape, or when a window opens.
 - "Tidy widgets" returns everything to the first places.
+- The ID card in the profile widget moves on its own: it can be pulled and thrown on its strap without moving the widget, and a click or Enter turns it over. While pulled it is above the other widgets and below windows, the menu bar, and the dock. With reduced motion it hangs still and turns over at once.
 - Right-click the empty desktop for a menu: Tidy widgets, Arrange widgets, the four backgrounds, the time of day, Summary, and Settings. The time of day is also in Settings and the palette, and the rest in the View menu, so nothing depends on a right-click.
 
 The note paper has two tabs. "From Rizky" comes first and points to Summary, a project, and the search. "Your notes" is the visitor's own and comes first once something is saved in it. Lines about the keyboard and about moving widgets show only where they are true. On Summary the paper is only for the visitor, without tabs. On the desktop the size of the letters and the distance between the lines follow the paper, so the note always fills it without scrolling. It has room for eight lines of about 29 characters and the signature.
 
 Desktop icons on the right: Projects, CV, About Me, Contact. One click opens, like in the dock.
 
-Their contents follow the cell: the clock, the heatmap, and the photo scale with it, text grows more slowly, and pinned projects show a fourth row from 168px. The cell formula is in two places that have to match: `gridFor` in `widget-grid.ts` and `.desk-grid` in `globals.css`. A test compares them.
+Their contents follow the cell: the clock, the heatmap, and the ID card scale with it, text grows more slowly, and pinned projects show a fourth row from 168px. The cell formula is in two places that have to match: `gridFor` in `widget-grid.ts` and `.desk-grid` in `globals.css`. A test compares them.
 
 Widgets have solid backgrounds, and icon labels have their own, so the contour lines never run behind text.
 

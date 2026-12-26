@@ -108,7 +108,7 @@ export function DesktopSurface({ children }: { children: ReactNode }) {
       id="main"
       tabIndex={-1}
       onContextMenu={openMenu}
-      className="grow px-(--gutter) py-5 desk:fixed desk:inset-x-0 desk:top-(--bar) desk:bottom-(--dock-space) desk:overflow-hidden desk:p-0"
+      className="grow px-(--gutter) py-5 desk:fixed desk:inset-x-0 desk:top-(--bar) desk:bottom-(--dock-space) desk:overflow-clip desk:[overflow-clip-margin:var(--dock-space)] desk:p-0"
     >
       {children}
       {editing && createPortal(<ArrangeBar />, document.body)}

@@ -28,6 +28,8 @@ for (const [width, height] of sizes) for (const { value: language, label } of la
   test(`widgets fill ${width}x${height} in ${label} and stay clear of the dock`, async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: LANGUAGE_COOKIE, value: language, url: baseURL! }]);
     await page.setViewportSize({ width, height });
+    // Measured at rest: the ID card swings in past the edge of its widget.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openDesk(page);
     // The formula in globals.css and the one in widget-grid.ts have to agree.
     const { cell } = gridFor(area(width, height));

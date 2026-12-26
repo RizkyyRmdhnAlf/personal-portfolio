@@ -8,6 +8,7 @@ import { getPinnedProjects, projectHref, projects } from "@/data/projects";
 import { formatNumber } from "@/lib/format";
 import { getText } from "@/lib/text/server";
 import { cn } from "@/lib/utils";
+import { DeskIdCard } from "./desk-id-card";
 import { ActivityNotice, describeCalendar, formatDay, getOtherRepositories, Heatmap, lastWeeks, loadCalendar, RepositoryDate } from "./github";
 import { OnRepeat } from "./on-repeat";
 import { Polaroid } from "./polaroid";
@@ -24,10 +25,11 @@ function Tile({ id, title, className, children }: { id: string; title: string; c
 
 export async function ProfileTile({ className }: { className?: string }) {
   const { language, text } = await getText();
-  const { name, education } = profile;
+  const { name, shortName, location, portrait, education } = profile;
   const { field, status } = bio[language];
   const role = currentRole(language);
-  const lines = [role?.short && `${role.short.title}, ${role.short.organization}`, status].filter(Boolean);
+  const position = role?.short ? `${role.short.title}, ${role.short.organization}` : "";
+  const lines = [position, status].filter(Boolean);
   return (
     <section aria-labelledby="desk-name" className={cn("panel tile flex flex-col justify-between gap-4", className)}>
       <div className="flex grow justify-between gap-3">
@@ -42,7 +44,13 @@ export async function ProfileTile({ className }: { className?: string }) {
             </p>
           )}
         </div>
-        <Polaroid tall sizes="200px" className="mt-0.5 mr-1 w-[min(var(--cell)*0.95,var(--cell)*1.784-7.875rem)] shrink-0 p-1.5 pb-1" />
+        <Polaroid tall sizes="200px" className="mt-0.5 mr-1 w-[min(var(--cell)*0.95,var(--cell)*1.784-7.875rem)] shrink-0 p-1.5 pb-1 desk:hidden" />
+        <div className="relative hidden w-[min(var(--cell)*0.95,var(--cell)*1.784-7.875rem)] shrink-0 desk:block">
+          {/* Up through the padding and the border of the tile, so the strap hangs from its edge. */}
+          <div className="absolute inset-x-0 top-[calc(var(--cell)*-0.108-1px)] bottom-0">
+            <DeskIdCard portrait={portrait} name={shortName} caption={location ?? ""} role={position} status={status} />
+          </div>
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-2 text-sm font-medium">
         <Link href="/about" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent text-background hover:bg-accent-hover motion-safe:transition-colors desk:min-h-9 desk:pointer-coarse:min-h-11">

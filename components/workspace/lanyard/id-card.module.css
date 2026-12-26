@@ -1,0 +1,57 @@
+/* Sizes use the lanyard box (cqh), so the text grows and shrinks with the card. */
+.front, .back {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.front { padding: 7% 7% 5%; text-align: left; }
+
+.photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 5%;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: #d0c8b5;
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  pointer-events: none;
+}
+
+.name {
+  margin-top: 5%;
+  font-family: var(--font-manrope), sans-serif;
+  font-size: max(0.875rem, 5.6cqh);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.caption {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: max(0.625rem, 2.9cqh);
+  line-height: 1.5;
+}
+
+.back {
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  background: #1f4330;
+  color: #efe8d6;
+  text-align: center;
+}
+
+.logo { width: 52%; margin-bottom: 12%; }
+.role { font-size: max(0.6875rem, 3.4cqh); font-weight: 600; line-height: 1.35; }
+.status { margin-top: 3%; color: #dba548; font-size: max(0.6875rem, 3.2cqh); line-height: 1.35; }

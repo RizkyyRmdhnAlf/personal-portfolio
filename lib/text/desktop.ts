@@ -88,6 +88,7 @@ const source = {
   },
 
   desk: {
+    turnCard: { en: "Turn the ID card over", id: "Balik kartu ID" },
     icons: { en: "Desktop", id: "Desktop" },
     aboutMe: { en: "About Me", id: "Tentang Saya" },
     menu: { en: "Desktop menu", id: "Menu desktop" },

@@ -564,6 +564,25 @@
     cursor: grabbing;
   }
 
+  /* Its ID card can be pulled over the other widgets, and stays above them while it swings back,
+     which takes just under four seconds from far away. */
+  .desk-widget[data-widget="profile"] {
+    z-index: 0;
+    transition: z-index 0s 4s;
+  }
+
+  .desk-widget[data-widget="profile"]:is([data-dragging], :has(button[data-dragging])) {
+    z-index: 5;
+    transition: none;
+  }
+
+  /* The same for its first swing, which starts when it gets this class. */
+  .desk-widget:has(.swings-in) { animation: swing-above 4s; }
+
+  @keyframes swing-above {
+    from, to { z-index: 5; }
+  }
+
   /* Paper keeps its cut corner, which would also cut off a shadow of its own. */
   .desk-widget .slip { border-radius: 1.375rem 0 1.375rem 1.375rem; }
   .desk-widget:has(.slip) { filter: drop-shadow(0 8px 10px rgb(var(--shadow) / 0.14)); }
