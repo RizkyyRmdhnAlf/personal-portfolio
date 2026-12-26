@@ -3,7 +3,7 @@ import { apps } from "../data/apps";
 import { songs } from "../data/songs";
 import { LANGUAGE_COOKIE } from "../lib/language";
 import { dockItem, drag, openDesk, overflowsSideways, widget, windowOf } from "./helpers";
-import { inYouTube, setTime, test, youtube } from "./youtube";
+import { inYouTube, setSilent, setTime, test, youtube } from "./youtube";
 
 const music = (page: Page) => windowOf(page, "music");
 const controls = (page: Page) => page.getByRole("group", { name: "Player controls" });
@@ -71,6 +71,33 @@ test("another song changes the title in the same player", async ({ page }) => {
   await expect(page.locator("iframe")).toHaveCount(1);
   expect((await youtube(page))!.players).toBe(1);
   expect((await calls(page)).filter((call) => call.startsWith("load"))).toEqual([`load ${songs[2].youtubeId}`, `load ${songs[3].youtubeId}`]);
+});
+
+test("the sliders keep real numbers while the player has no answers yet", async ({ page }) => {
+  await startFirst(page);
+  const position = controls(page).getByRole("slider", { name: "Position in the song" });
+  await expect(position).toHaveAttribute("max", "200");
+  // Notes every value the sliders are given.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver((changes) => changes.forEach(({ target }) => {
+      const { max, value, ariaValueText } = target as HTMLInputElement;
+      seen.push(`${max} ${value} ${ariaValueText}`);
+    })).observe(document.querySelector(".music-controls")!, { subtree: true, attributes: true, attributeFilter: ["max", "value", "aria-valuetext"] });
+  });
+  await setSilent(page, true);
+  await controls(page).getByRole("button", { name: "Next song" }).click();
+  await expect(caption(page)).toHaveText("cardigan");
+  // The player is asked four times a second.
+  await page.waitForTimeout(700);
+  await expect(position).toHaveAttribute("aria-valuetext", "0:00 of 0:00");
+  await expect(controls(page).getByRole("slider", { name: "Volume" })).toHaveValue("80");
+  await setSilent(page, false);
+  await expect(position).toHaveAttribute("max", "200");
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.filter((values) => /NaN|undefined/.test(values))).toEqual([]);
 });
 
 test("closing the window stops the song", async ({ page }) => {
@@ -190,7 +217,10 @@ test("repeat, shuffle, and Play all work from the keyboard", async ({ page }) =>
 test("the sliders and mute work from the keyboard", async ({ page }) => {
   await startFirst(page);
   const bar = controls(page);
-  await bar.getByRole("slider", { name: "Position in the song" }).press("End");
+  const position = bar.getByRole("slider", { name: "Position in the song" });
+  // It is off until the length of the song is known.
+  await expect(position).toBeEnabled();
+  await position.press("End");
   await expect.poll(() => calls(page)).toContain("seek 200");
   await bar.getByRole("slider", { name: "Volume" }).press("Home");
   await expect(bar.getByRole("button", { name: "Unmute" })).toBeVisible();

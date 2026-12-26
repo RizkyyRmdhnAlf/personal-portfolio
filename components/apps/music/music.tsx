@@ -61,7 +61,7 @@ export function MusicApp() {
           <div ref={place} className="music-video" hidden={status === "idle" || failed} />
           {status === "idle" && (
             <button type="button" aria-label={text.play(song.title, song.artist)} onClick={(event) => { play(); focusPlay(event); }} className="music-video relative cursor-pointer">
-              <Image src={thumbnail(song, "sd")} alt="" fill sizes="640px" className="object-cover" />
+              <Image src={thumbnail(song, "sd")} alt="" fill sizes="640px" loading="eager" className="object-cover" />
             </button>
           )}
           {failed && (

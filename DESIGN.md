@@ -69,7 +69,7 @@ Colors are semantic CSS custom properties in `app/globals.css`. Components never
 | Token | Light | Dark |
 |---|---|---|
 | Background (the desk) | #EBE6D9 | #0E1411 |
-| Panel (widgets, windows, and the menu bar and dock at 76%) | #F8F5EC | #161E19 |
+| Panel (widgets, windows, and the menu bar and dock at 84%) | #F8F5EC | #161E19 |
 | Surface (hover, selected, title bars) | #E3DDCD | #202A24 |
 | Border | #D0C8B5 | #2D3A32 |
 | Foreground | #1B211D | #EBE8DA |
@@ -110,7 +110,7 @@ The background has three scenes, by the clock in Jambi (`profile.timeZone`), the
 
 - `data-scene` on `<html>` holds the scene, and `--scene-*` in `globals.css` its colors. `preferencesScript` sets it before the first paint. `scene-clock.tsx` checks again every minute and when the tab is opened again.
 - From back to front: `.sky`, the river lines or grid, the sun or moon, then icons and widgets.
-- The sun and the moon are flat circles of 110px without a glow, in the middle of the icon column on the right, where no widget can go. Nothing on the desktop covers them. Below 632px of height there is no room under the icons, so they are hidden. Below 1440px of width a full dock could reach that column, so in the morning they stay above it.
+- The sun and the moon are flat circles of 72px without a glow, in the middle of the icon column on the right, where no widget can go, and 24px from the edge of the screen. Nothing on the desktop covers them. Below 632px of height there is no room under the icons, so they are hidden. Below 1440px of width a full dock could reach that column, so in the morning they stay above it.
 - The visitor can keep one scene, or choose Off for the theme's own background with lines and glints in the theme and accent colors.
 - Text right on the background gets the class `on-scene`: icon labels, the footer below an app page, and the 404 page. It follows the sky instead of the theme, and keeps the visitor's accent in the version that suits that sky. Icon labels are #1B211D on #F8F5EC by day and #EBE8DA on #0E1411 at night. Muted text is #434A40 on the light skies, because the light theme's own muted color falls just short of 4.5:1 there. A test checks every scene, theme, and accent.
 - The sky is left out of print and forced colors.
@@ -207,8 +207,8 @@ Workspace surfaces:
 
 - Panels: panel background, 1px border, 14px radius, no shadow.
 - Desktop widgets: solid panels with a 22px radius and a faint shadow.
-- Menu bar and dock: glass, the only two places with it. The panel color at 76%, `blur(20px) saturate(1.8)`, and a thin light edge. The dock floats with a 24px radius and a soft shadow; on mobile it is a flush bar.
-- Text on glass reaches 4.5:1 over black and over white, so also over everything between. Its muted color is stronger for that (`--glass-muted`), and accent-colored text doesn't belong there. A test checks this. Below 76% it would fail.
+- Menu bar and dock: glass, the only two places with it. The panel color at 84%, `blur(20px) saturate(1.2)`, and a thin light edge. Both follow the sky instead of the theme, menus included: cream glass with dark text in the morning and by day, dark glass at night. Dark glass over a light sky would turn a muddy brown. With the time of day off, they follow the theme. The dock floats with a 24px radius and a soft shadow; on mobile it is a flush bar.
+- Text on glass reaches 4.5:1 over black and over white, so also over everything between. Its muted color is stronger for that (`--glass-muted`), and accent-colored text doesn't belong there. A test checks this.
 - The glass is a solid panel when the visitor asks for less transparency or more contrast, and in browsers without `backdrop-filter`. Chrome and Edge can tell about reduced transparency; where a browser can't, more contrast does the same.
 - Windows: the same solid surface. The front window has a stronger border and a much deeper shadow; the others recede.
 - Paper: no border. Notes have a cut corner, on the desktop with the other three rounded like the widgets, and the photo is slightly rotated.
@@ -240,7 +240,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 - An icon bounces once when its app opens a new window. Focusing, restoring, and reloading don't bounce.
 - Clicking an app opens, focuses, or restores its window, from every page of the site. It never scrolls or changes page on a large screen. Home minimizes everything.
 - Minimized windows sit to the right of the apps, after a divider, as small windows with the app's icon.
-- Mobile: Home, Projects, About, Contact, and More, which opens the palette. The other four apps are a home-screen row on the desk.
+- Mobile: Home, Projects, About, Contact, and More, which opens the palette. The other five apps are a home-screen row on the desk.
 - A phone held sideways gets a lower dock on the bottom edge, so the page keeps the screen.
 - Leave space below the page, so the dock never covers the end of the content.
 

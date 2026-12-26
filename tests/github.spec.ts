@@ -116,9 +116,9 @@ test("the clock shows the weather, and nothing in its place when it can't be loa
 });
 
 for (const state of ["working", "badToken", "empty", "failing"] as const) {
-  test(`the widgets fit every screen while GitHub is ${state}`, async ({ page }) => {
-    await answer(state);
-    for (const { value } of languages) {
+  for (const { value } of languages) {
+    test(`the widgets fit every screen in ${value} while GitHub is ${state}`, async ({ page }) => {
+      await answer(state);
       await page.context().addCookies([{ name: LANGUAGE_COOKIE, value, url: githubSite }]);
       for (const [width, height] of [[1024, 600], [1136, 640], [1440, 780], [1907, 902], [390, 844]]) {
         await page.setViewportSize({ width, height });
@@ -131,6 +131,6 @@ for (const state of ["working", "badToken", "empty", "failing"] as const) {
         }
         expect(await overflowsSideways(page)).toBe(false);
       }
-    }
-  });
+    });
+  }
 }

@@ -147,7 +147,7 @@ export function Dock() {
   }
 
   return (
-    <nav aria-label="Dock" className="dock md:flex">
+    <nav aria-label="Dock" className="dock on-scene md:flex">
       <motion.div aria-hidden="true" className="dock-base" style={magnify ? { left: stretch, right: stretch } : undefined} />
       <ul
         ref={list}

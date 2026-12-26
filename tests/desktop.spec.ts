@@ -69,14 +69,20 @@ test("the summary has a working CV link and every contact that is set", async ({
 
 test("the menu bar names the app in front, and nothing on the empty desk", async ({ page }) => {
   await openDesk(page);
+  const name = page.getByRole("banner").getByRole("paragraph").first();
   // The name comes first. Without one, that is the visitor's clock.
-  const first = page.getByRole("banner").getByRole("paragraph").first();
-  await expect(first).toHaveAttribute("title", "Your local time");
+  await expect(name).toHaveAttribute("title", "Your local time");
+  await expect(page.getByRole("banner").getByText("Rizky OS", { exact: true })).toHaveCount(0);
   await dockItem(page, "projects").click();
-  await expect(first).toHaveText("Projects");
-  await expect(first).toHaveCSS("font-weight", "700");
+  await expect(name).toHaveText("Projects");
+  await expect(name).toHaveCSS("font-weight", "700");
+  // A window in the dock is not in front.
+  await windowOf(page, "projects").getByRole("button", { name: "Minimize Projects" }).click();
+  await expect(name).toHaveAttribute("title", "Your local time");
+  await page.getByRole("button", { name: "Restore Projects" }).click();
+  await expect(name).toHaveText("Projects");
   await windowOf(page, "projects").getByRole("button", { name: "Close Projects" }).click();
-  await expect(first).toHaveAttribute("title", "Your local time");
+  await expect(name).toHaveAttribute("title", "Your local time");
 });
 
 test("theme and settings survive a reload", async ({ page }) => {

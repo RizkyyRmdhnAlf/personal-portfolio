@@ -141,7 +141,7 @@ export function MenuBar() {
   const back = pathname === "/" ? null : pathname.startsWith("/projects/") ? getApp("projects") : getApp("home");
 
   return (
-    <header id="top" tabIndex={-1} className="menu-bar">
+    <header id="top" tabIndex={-1} className="menu-bar on-scene">
       <a
         href="#main"
         className="skip-link"

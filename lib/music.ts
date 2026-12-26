@@ -58,9 +58,13 @@ function shuffled(first?: number) {
 
 function tick() {
   if (!player || !ready || Date.now() < quietUntil) return;
-  progress.set({ time: player.getCurrentTime(), duration: player.getDuration() });
+  const time = player.getCurrentTime();
+  const duration = player.getDuration();
   // It can also be changed in the video itself.
   const volume = player.isMuted() ? 0 : player.getVolume();
+  // Not known yet for this song.
+  if (time === undefined || duration === undefined || volume === undefined) return;
+  progress.set({ time, duration });
   if (volume !== music.get().volume) update({ volume });
 }
 

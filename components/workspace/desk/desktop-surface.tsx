@@ -38,7 +38,7 @@ function ArrangeBar() {
   }, []);
 
   return (
-    <div role="region" aria-label={text.arrange} className="arrange-bar">
+    <div role="region" aria-label={text.arrange} className="arrange-bar on-scene">
       <p className="desk-narrow:sr-only">{text.arranging}</p>
       <button type="button" onClick={tidyWidgets} className="site-link h-6 cursor-pointer px-1 font-medium underline decoration-muted-foreground underline-offset-4">{text.tidy}</button>
       <button type="button" onClick={() => arranging.set(false)} className="h-6 cursor-pointer rounded-md bg-accent px-3 font-medium text-background hover:bg-accent-hover">{done}</button>

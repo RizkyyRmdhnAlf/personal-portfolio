@@ -233,7 +233,8 @@ for (const [width, height] of [[1907, 902], [1440, 780], [1366, 768], [1136, 640
       if (scene === "morning") expect(gap).toBeGreaterThan(39);
       else expect(Math.abs(gap - 40), `${scene}: 40px below the label`).toBeLessThan(1.5);
       if (scene === "morning" && width >= 1440) expect(height - orb.y - orb.height).toBeCloseTo(24, 0);
-      expect(orb.y + orb.height).toBeLessThanOrEqual(height);
+      expect(width - orb.x - orb.width, `${scene}: from the right edge`).toBeGreaterThanOrEqual(24);
+      expect(height - orb.y - orb.height, `${scene}: from the bottom edge`).toBeGreaterThanOrEqual(24);
       const covering = await page.locator("[data-widget], [data-icon], .dock-base").evaluateAll((all, sun) => all.filter((element) => {
         const box = element.getBoundingClientRect();
         return box.right > sun.x && box.left < sun.x + sun.width && box.bottom > sun.y && box.top < sun.y + sun.height;
@@ -368,14 +369,30 @@ for (const [width, height] of [[1440, 780], [390, 844]]) {
   });
 }
 
+test("the glass is light by day and dark at night, whatever the theme", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const cream = { surface: "rgba(248, 245, 236, 0.84)", text: "rgb(27, 33, 29)" };
+  const night = { surface: "rgba(22, 30, 25, 0.84)", text: "rgb(235, 232, 218)" };
+  for (const theme of ["light", "dark"]) {
+    await saveTheme(page, theme);
+    for (const [time, { surface, text }] of [["07:00:00", cream], ["13:00:00", cream], ["21:00:00", night]] as const) {
+      await page.clock.setFixedTime(wib(time));
+      await openDesk(page);
+      await expect(root(page)).toHaveAttribute("data-theme", theme);
+      for (const part of await page.locator(glass).all()) await expect(part, `${time}, ${theme}`).toHaveCSS("background-color", surface);
+      await expect(page.getByRole("banner").getByRole("paragraph").first()).toHaveCSS("color", text);
+    }
+  }
+});
+
 test("the menu bar and the dock are glass, and solid where that is not wanted or not possible", async ({ page, browserName }) => {
-  await saveTheme(page, "light");
+  await page.clock.setFixedTime(wib("13:00:00"));
   await openDesk(page);
   const surfaces = () => page.locator(glass).evaluateAll((all) => all.map((element) => {
     const { backgroundColor, backdropFilter } = getComputedStyle(element);
     return `${backgroundColor} ${backdropFilter}`;
   }));
-  const clear = "rgba(248, 245, 236, 0.76) blur(20px) saturate(1.8)";
+  const clear = "rgba(248, 245, 236, 0.84) blur(20px) saturate(1.2)";
   const solid = "rgb(248, 245, 236) none";
   expect(await surfaces()).toEqual([clear, clear]);
   // Widgets stay solid.

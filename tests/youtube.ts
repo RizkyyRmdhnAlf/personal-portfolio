@@ -2,10 +2,10 @@ import { test as base, type Page } from "@playwright/test";
 
 // Stands in for YouTube in the browser: the script of the player and the page inside the iframe. The
 // thumbnails come from the site's own server, see thumbnails.mjs.
-export type FakeYouTube = { players: number; calls: string[]; time: number; finish: () => void; fail: () => void };
+export type FakeYouTube = { players: number; calls: string[]; time: number; silent: boolean; finish: () => void; fail: () => void };
 
 function install() {
-  const fake: FakeYouTube = { players: 0, calls: [], time: 0, finish: () => {}, fail: () => {} };
+  const fake: FakeYouTube = { players: 0, calls: [], time: 0, silent: false, finish: () => {}, fail: () => {} };
   type Options = {
     host: string;
     videoId: string;
@@ -31,11 +31,11 @@ function install() {
     cueVideoById(id: string) { fake.calls.push(`cue ${id}`); fake.time = 0; this.tell(5); }
     seekTo(time: number) { fake.calls.push(`seek ${time}`); fake.time = time; }
     setVolume(volume: number) { this.volume = volume; }
-    getVolume() { return this.volume; }
-    isMuted() { return false; }
+    getVolume() { return fake.silent ? undefined : this.volume; }
+    isMuted() { return fake.silent ? undefined : false; }
     unMute() {}
-    getCurrentTime() { return fake.time; }
-    getDuration() { return 200; }
+    getCurrentTime() { return fake.silent ? undefined : fake.time; }
+    getDuration() { return fake.silent ? undefined : 200; }
     destroy() { fake.calls.push("destroy"); this.iframe.remove(); }
   }
   Object.assign(window, { YT: { Player }, fakeYouTube: fake });
@@ -65,6 +65,10 @@ export const youtube = (page: Page) =>
 
 export const inYouTube = (page: Page, action: "finish" | "fail") =>
   page.evaluate((name) => (window as unknown as { fakeYouTube: FakeYouTube }).fakeYouTube[name](), action);
+
+// The real player has no answers yet right after a change of song.
+export const setSilent = (page: Page, silent: boolean) =>
+  page.evaluate((value) => { (window as unknown as { fakeYouTube: FakeYouTube }).fakeYouTube.silent = value; }, silent);
 
 export const setTime = (page: Page, time: number) =>
   page.evaluate((value) => { (window as unknown as { fakeYouTube: FakeYouTube }).fakeYouTube.time = value; }, time);

@@ -1,16 +1,18 @@
 // The parts of the YouTube IFrame Player API that this site uses.
 export type YouTubePlayer = {
+  // The answers come from the iframe. Until it has sent them, also after every change of song, the
+  // getters return undefined.
   playVideo(): void;
   pauseVideo(): void;
   loadVideoById(id: string): void;
   cueVideoById(id: string): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   setVolume(volume: number): void;
-  getVolume(): number;
-  isMuted(): boolean;
+  getVolume(): number | undefined;
+  isMuted(): boolean | undefined;
   unMute(): void;
-  getCurrentTime(): number;
-  getDuration(): number;
+  getCurrentTime(): number | undefined;
+  getDuration(): number | undefined;
   destroy(): void;
 };
 
