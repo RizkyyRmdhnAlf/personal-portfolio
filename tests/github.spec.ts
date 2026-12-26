@@ -35,15 +35,15 @@ async function expectNotice(page: Page, message: string) {
   await expect(summary.getByText(message)).toBeVisible();
   await expect(summary.getByRole("link", { name: "View on GitHub" })).toBeVisible();
   await expect(summary.locator(".heatmap")).toHaveCount(0);
-  await expect(page.locator("#now")).toContainText("Rizky OS");
+  await expect(page.locator("#now")).toContainText("This portfolio");
 }
 
 test("the current work comes first, then the latest repositories, and the calendar shows", async ({ page }) => {
   await answer("working");
   await openDesk(page);
   const work = widget(page, "now");
-  await expect(work.getByRole("paragraph").first()).toHaveText("Rizky OS");
-  await expect(work).toContainText("This portfolio, built with Next.js and TypeScript");
+  await expect(work.getByRole("paragraph").first()).toHaveText("This portfolio");
+  await expect(work).toContainText("Built with Next.js and TypeScript");
   await expect(rows(page).getByRole("link")).toHaveText(["sample-one", "sample-two"]);
   await expect(page.getByText("personal-portfolio")).toHaveCount(0);
 
@@ -74,7 +74,7 @@ test("a rejected token is left out, so the public data still shows", async ({ pa
 test("without any activity there is a message instead of a zero", async ({ page }) => {
   await answer("empty");
   await openDesk(page);
-  await expect(widget(page, "now")).toContainText("Rizky OS");
+  await expect(widget(page, "now")).toContainText("This portfolio");
   await expect(rows(page)).toHaveCount(0);
   await expectNotice(page, "No contributions in the last year.");
 });
@@ -82,7 +82,7 @@ test("without any activity there is a message instead of a zero", async ({ page 
 test("when GitHub fails, the current work stays and the activity says so", async ({ page }) => {
   await answer("failing");
   await openDesk(page);
-  await expect(widget(page, "now")).toContainText("Rizky OS");
+  await expect(widget(page, "now")).toContainText("This portfolio");
   await expect(widget(page, "now")).toContainText("The repository list is unavailable right now.");
   await expectNotice(page, "GitHub activity is unavailable right now.");
 });

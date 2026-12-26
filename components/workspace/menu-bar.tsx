@@ -162,7 +162,7 @@ export function MenuBar() {
           <Link href="/" aria-label={text.home} className={cn("site-link size-11 shrink-0 place-items-center max-lg:-ml-3 desk:size-8", back ? "hidden md:grid" : "grid")}>
             <Mark className="size-5 desk:size-4.5" />
           </Link>
-          <p className="truncate font-display text-[0.9375rem] font-bold tracking-[-0.02em] desk:pr-2 desk:text-[0.8125rem]">{label}</p>
+          {label && <p className="truncate font-display text-[0.9375rem] font-bold tracking-[-0.02em] desk:pr-2 desk:text-[0.8125rem]">{label}</p>}
           <Menus />
         </div>
         <div className="flex items-center gap-1">

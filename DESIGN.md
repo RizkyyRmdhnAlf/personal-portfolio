@@ -220,9 +220,9 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 ### 7.1 Menu Bar
 
 - Fixed and solid. 32px on the desktop, 48px on small screens.
-- Left: the R mark, the active app's name in bold ("Rizky OS" on the empty desk), then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
+- Left: the R mark, the active app's name in bold (nothing on the empty desk), then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
 - Right: Summary, search, language, theme, and the visitor's own date and time.
-- Small screens show the mark, the page's name ("Rizky OS" on Home), Summary, language, and theme, and tablets search as well. Phones search from More in the tab bar. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
+- Small screens show the mark, the page's name (none on Home), Summary, language, and theme, and tablets search as well. Phones search from More in the tab bar. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
 - The language button shows both languages, ID / EN, with the current one brighter.
 - The first Tab stop is "Skip to content".
 - Keyboard: arrows move between menus and items, a letter jumps to an item, Escape closes.

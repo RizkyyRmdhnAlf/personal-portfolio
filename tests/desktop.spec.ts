@@ -67,15 +67,16 @@ test("the summary has a working CV link and every contact that is set", async ({
   await expect(main.locator('a[href^="mailto:"]')).toHaveCount(profile.email ? 2 : 0);
 });
 
-test("the menu bar names the app in front", async ({ page }) => {
+test("the menu bar names the app in front, and nothing on the empty desk", async ({ page }) => {
   await openDesk(page);
-  const name = page.getByRole("banner").getByRole("paragraph").first();
-  await expect(name).toHaveText("Rizky OS");
-  await expect(name).toHaveCSS("font-weight", "700");
+  // The name comes first. Without one, that is the visitor's clock.
+  const first = page.getByRole("banner").getByRole("paragraph").first();
+  await expect(first).toHaveAttribute("title", "Your local time");
   await dockItem(page, "projects").click();
-  await expect(name).toHaveText("Projects");
+  await expect(first).toHaveText("Projects");
+  await expect(first).toHaveCSS("font-weight", "700");
   await windowOf(page, "projects").getByRole("button", { name: "Close Projects" }).click();
-  await expect(name).toHaveText("Rizky OS");
+  await expect(first).toHaveAttribute("title", "Your local time");
 });
 
 test("theme and settings survive a reload", async ({ page }) => {

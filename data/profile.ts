@@ -121,10 +121,10 @@ export const bio = content<Bio>({
 
 // What the owner is building now. It comes first in "Currently working on", also when GitHub is down.
 export const currentWork = content<{ title: string; description: string; repository: string }>({
-  title: "Rizky OS",
+  title: { en: "This portfolio", id: "Portofolio ini" },
   description: {
-    en: "This portfolio, built with Next.js and TypeScript",
-    id: "Portofolio ini, dibuat dengan Next.js dan TypeScript",
+    en: "Built with Next.js and TypeScript",
+    id: "Dibuat dengan Next.js dan TypeScript",
   },
   // Its repository on GitHub, left out of the list below it.
   repository: "personal-portfolio",
