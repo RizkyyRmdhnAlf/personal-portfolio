@@ -266,7 +266,7 @@ test("search and the terminal play a song", async ({ page }) => {
   const terminal = windowOf(page, "terminal");
   await terminal.getByRole("textbox").fill("songs");
   await page.keyboard.press("Enter");
-  await expect(terminal.getByRole("log").getByRole("link")).toHaveText(songs.map(({ title, artist }) => `${title}, ${artist}`));
+  await expect(terminal.getByRole("log").getByRole("link")).toHaveText(songs.map(({ title, artist }) => `${title}, ${artist} (opens in a new tab)`));
   await terminal.getByRole("textbox").fill("songs 4");
   await page.keyboard.press("Enter");
   await expect(caption(page)).toHaveText("Hannah Montana");

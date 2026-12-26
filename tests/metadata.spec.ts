@@ -64,6 +64,6 @@ test("the sitemap and robots.txt list the site", async ({ request, baseURL }) =>
 test("the homepage says who it is about, with known facts only", async ({ page, baseURL }) => {
   await page.goto("/");
   const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(person).toMatchObject({ "@type": "Person", name: profile.name, url: `${baseURL}/`, sameAs: [profile.githubUrl, profile.linkedinUrl].filter(Boolean) });
+  expect(person).toMatchObject({ "@type": "Person", name: profile.name, url: `${baseURL}/`, sameAs: [profile.linkedinUrl, profile.githubUrl].filter(Boolean) });
   expect(person.email).toBe(profile.email && `mailto:${profile.email}`);
 });

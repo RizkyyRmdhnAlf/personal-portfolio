@@ -15,11 +15,14 @@ const prompt = (folder: Folder) => `visitor@rizky-os ${folder} %`;
 const shortcuts = ["help", "ls", "projects", "skills", "neofetch"];
 
 function OutputLine({ line: { text, label, href, tone, art } }: { line: Line }) {
+  const { newTab } = useText();
   if (art) return <pre aria-hidden="true" className="mb-2 leading-tight text-accent">{text}</pre>;
   const linkStyle = "site-link inline-flex min-h-6 items-center text-accent underline underline-offset-4";
   const content = !href ? text : href.startsWith("/")
     ? <Link href={href} className={linkStyle}>{text}</Link>
-    : <a href={href} className={linkStyle}>{text}</a>;
+    : href.startsWith("http")
+      ? <a href={href} target="_blank" rel="noopener" className={linkStyle}>{text}<span className="sr-only"> {newTab}</span></a>
+      : <a href={href} className={linkStyle}>{text}</a>;
 
   return (
     <p className={cn(

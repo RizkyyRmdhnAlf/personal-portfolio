@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { profile } from "@/data/profile";
+import { githubLogin, profile } from "@/data/profile";
 
 // Public data for the confirmed account only, fetched and cached on the server.
 // GITHUB_TOKEN is optional and never leaves this module. With it, the contribution calendar
@@ -15,10 +15,6 @@ const RETENTION_DAYS = 90;
 const EVENT_CAP = 300;
 const DAY = 24 * 60 * 60 * 1000;
 export const RECENT_DAYS = 60;
-
-export const githubLogin = profile.githubUrl
-  ? new URL(profile.githubUrl).pathname.replaceAll("/", "")
-  : undefined;
 
 export type Result<T> = { ok: true; data: T } | { ok: false };
 

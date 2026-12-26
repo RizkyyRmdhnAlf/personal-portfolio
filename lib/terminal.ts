@@ -118,7 +118,7 @@ const handlers: Record<Command, Handler> = {
   },
   contact: (_, { language }) => ({
     lines: [
-      ...socialLinks.map(({ label, href }) => ({ label: label.toLowerCase(), text: href.replace(/^(https?:\/\/|mailto:)/, ""), href })),
+      ...socialLinks.map(({ label, name, href }) => ({ label: label.toLowerCase(), text: name, href })),
       ...(profile.location ? [{ label: terminalText[language].location, text: profile.location }] : []),
     ],
   }),

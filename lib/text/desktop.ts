@@ -176,7 +176,9 @@ const source = {
     pages: { en: "Pages", id: "Halaman" },
     settings: { en: "Settings", id: "Pengaturan" },
     switchTheme: { en: "Switch between light and dark", id: "Ganti antara terang dan gelap" },
+    openLinkedIn: { en: "Open my LinkedIn profile", id: "Buka profil LinkedIn saya" },
     openGitHub: { en: "Open my GitHub profile", id: "Buka profil GitHub saya" },
+    openInstagram: { en: "Open my Instagram profile", id: "Buka profil Instagram saya" },
     copyView: { en: "Copy a link to this view", id: "Salin link ke tampilan ini" },
     onePage: { en: "Everything on one page", id: "Semuanya dalam satu halaman" },
     minimizeAll: { en: "Minimize all windows", id: "Minimalkan semua jendela" },
@@ -270,12 +272,14 @@ const source = {
       en: "Your email app should open with this message. Send it from there.",
       id: "Aplikasi email Anda akan terbuka dengan pesan ini. Kirim dari sana.",
     },
-    copy: { en: "Copy email address", id: "Salin alamat email" },
-    copied: { en: "Copied to clipboard.", id: "Alamat email disalin." },
-    copyFailed: {
-      en: (email: string) => `Couldn't copy. The address is ${email}.`,
-      id: (email: string) => `Tidak bisa disalin. Alamatnya ${email}.`,
+    hint: {
+      en: "This opens your own email app with the message filled in. It is only sent once you send it there.",
+      id: "Tombol ini membuka aplikasi email Anda dengan pesan yang sudah terisi. Pesan baru terkirim setelah Anda mengirimnya dari sana.",
     },
+    copy: { en: "Copy email", id: "Salin email" },
+    send: { en: "Send email", id: "Kirim email" },
+    copied: { en: "Email copied", id: "Email disalin" },
+    copyFailed: { en: "Couldn't copy. Select the address above instead.", id: "Tidak bisa disalin. Pilih saja alamat di atas." },
   },
 
   music: {

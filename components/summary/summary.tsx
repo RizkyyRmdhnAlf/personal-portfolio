@@ -109,12 +109,10 @@ export async function Summary() {
             <p className="mt-1 text-muted-foreground">{text.contact.basedIn} {profile.location} ({profile.timeZoneLabel})</p>
           </div>
           <EmailAddress />
+          <ContactLinks />
           <div className="no-print"><ResumeLinks /></div>
         </div>
-        <div className="min-w-0 space-y-8">
-          {profile.email && <div className="no-print"><ContactForm email={profile.email} /></div>}
-          <ContactLinks />
-        </div>
+        {profile.email && <div className="no-print min-w-0"><ContactForm email={profile.email} /></div>}
       </section>
       <Footer />
       </div>

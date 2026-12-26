@@ -1,4 +1,4 @@
-import { bio, profile, socialLinks } from "@/data/profile";
+import { bio, profile, professionalLinks } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
 import { getLanguage } from "@/lib/text/server";
 
@@ -18,7 +18,7 @@ export async function PersonData() {
     homeLocation: location && { "@type": "Place", name: location },
     affiliation: { "@type": "CollegeOrUniversity", name: education.university },
     knowsAbout: [field, ...interests.map(({ label }) => label)],
-    sameAs: socialLinks.map(({ href }) => href).filter((href) => href.startsWith("https:")),
+    sameAs: professionalLinks.map(({ href }) => href).filter((href) => href.startsWith("https:")),
   };
   return (
     <script

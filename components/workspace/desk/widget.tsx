@@ -41,6 +41,6 @@ export function WidgetLink({ href, label, children }: { href: string; label?: st
     </>
   );
   return external
-    ? <a href={href} aria-label={label} rel="me" className={className}>{content}</a>
+    ? <a href={href} aria-label={label} target="_blank" rel="me noopener" className={className}>{content}</a>
     : <Link href={href} aria-label={label} className={className}>{content}</Link>;
 }

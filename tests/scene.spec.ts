@@ -333,8 +333,13 @@ for (const [width, height] of [[1440, 780], [390, 844]]) {
     if (width >= 1024) {
       // The words for arranging widgets lie on the menu bar as well.
       await openDesk(page);
-      await page.mouse.click(1250, 650, { button: "right" });
-      await page.getByRole("menuitem", { name: "Arrange widgets" }).click();
+      // The desk can be ready a moment after the menu bar, and a right-click before that is lost.
+      const arrange = page.getByRole("menuitem", { name: "Arrange widgets" });
+      await expect(async () => {
+        await page.mouse.click(1250, 650, { button: "right" });
+        await expect(arrange).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      await arrange.click();
     }
     // Every color a scene, a window, or a photo can have lies between black and white, and so does
     // the contrast over it.

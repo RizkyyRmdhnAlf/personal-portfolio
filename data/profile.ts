@@ -18,6 +18,7 @@ type Profile = {
   aboutImage: { src: string };
   githubUrl?: string;
   linkedinUrl?: string;
+  instagramUrl?: string;
   email?: string;
   // The PDF in public/. Its links appear once the file is there.
   resume?: string;
@@ -70,6 +71,9 @@ export const profile: Profile = {
   portrait: { src: "/images/profile/portrait.webp", width: 728, height: 1296 },
   aboutImage: { src: "/images/profile/about.webp" },
   githubUrl: "https://github.com/RizkyyRmdhnAlf",
+  linkedinUrl: "https://www.linkedin.com/in/rizky-ramadhan-alfarizi-389894314/",
+  instagramUrl: "https://www.instagram.com/rzkyrmdhnalf/",
+  email: "rizkyramadhanalfarizi8@gmail.com",
   resume: "/cv.pdf",
 };
 
@@ -138,12 +142,24 @@ export const welcomeNote = content<readonly NoteLine[]>([
   { text: { en: "Drag things around. You can't break anything.", id: "Geser saja semuanya. Tidak akan ada yang rusak." }, where: "desk" },
 ]);
 
+const account = (url?: string) => url && new URL(url).pathname.replaceAll("/", "");
+
+export const githubLogin = account(profile.githubUrl);
+const instagram = account(profile.instagramUrl);
+
+// `name` is what visitors see in place of the address.
 const channels = [
-  { label: "GitHub", href: profile.githubUrl },
-  { label: "LinkedIn", href: profile.linkedinUrl },
-  { label: "Email", href: profile.email && `mailto:${profile.email}` },
+  { label: "Email", name: profile.email, href: profile.email && `mailto:${profile.email}` },
+  { label: "LinkedIn", name: profile.name, href: profile.linkedinUrl },
+  { label: "GitHub", name: githubLogin, href: profile.githubUrl },
+  { label: "Instagram", name: instagram && `@${instagram}`, href: profile.instagramUrl },
 ] as const;
 
-export const socialLinks = channels.flatMap(({ label, href }) =>
-  href ? [{ label, href }] : [],
+export type SocialLink = { label: (typeof channels)[number]["label"]; name: string; href: string };
+
+export const socialLinks: SocialLink[] = channels.flatMap(({ label, name, href }) =>
+  name && href ? [{ label, name, href }] : [],
 );
+
+// For the CV, the footer below it, and search engines.
+export const professionalLinks = socialLinks.filter(({ label }) => label !== "Instagram");

@@ -5,9 +5,9 @@ import {
   ActivityNotice, DailyCounts, describeCalendar, FetchedAt, Heatmap, loadCalendar, RepositoryDate, Timeline, Unavailable,
 } from "@/components/workspace/desk/github";
 import { AppBody } from "@/components/workspace/page-frame";
-import { profile } from "@/data/profile";
+import { githubLogin, profile } from "@/data/profile";
 import { formatNumber } from "@/lib/format";
-import { getActivity, getRecentRepositories, githubLogin, RECENT_DAYS } from "@/lib/github";
+import { getActivity, getRecentRepositories, RECENT_DAYS } from "@/lib/github";
 import { getText } from "@/lib/text/server";
 
 function Part({ id, title, level, children }: { id: string; title: string; level: Level; children: ReactNode }) {
@@ -113,8 +113,9 @@ export async function GitHubApp({ level = 1 }: { level?: Level }) {
       <PageHeader id="github-title" title="GitHub" level={level}>
         {text.github.intro}
       </PageHeader>
-      <a href={profile.githubUrl} rel="me" className="site-link mt-3 mb-6 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent">
+      <a href={profile.githubUrl} target="_blank" rel="me noopener" className="site-link mt-3 mb-6 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent">
         {githubLogin} <ArrowUpRight size={16} aria-hidden="true" />
+        <span className="sr-only">{ui.newTab}</span>
       </a>
       <div className="space-y-8">
         <Suspense fallback={loading}><Overview level={level} /></Suspense>

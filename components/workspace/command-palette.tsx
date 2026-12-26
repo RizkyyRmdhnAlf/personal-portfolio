@@ -1,6 +1,6 @@
 "use client";
 
-import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, Languages, LayoutGrid, Minus, MousePointer2, MoonStar, Palette, Search, Sparkles, SunMoon, Wallpaper, X, type LucideIcon } from "lucide-react";
+import { AppWindow, ArrowUpRight, Copy, FileText, Keyboard, Languages, LayoutGrid, Mail, Minus, MousePointer2, MoonStar, Palette, Search, Sparkles, SunMoon, Wallpaper, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { setLanguage, useLanguage, useText } from "@/components/providers/language-provider";
@@ -13,6 +13,7 @@ import { setPreferences, usePreferences } from "@/lib/preferences";
 import { copyText } from "@/lib/notice";
 import { createStore } from "@/lib/store";
 import { desktopText } from "@/lib/text/desktop";
+import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 import { startArranging, tidyWidgets } from "./desk/widget-actions";
 import { useDesk, useLaunch } from "./launch";
@@ -29,6 +30,8 @@ type Item = {
   group: string;
   label: string;
   hint?: string;
+  // Moves below the label where there is no room, instead of being cut off.
+  wholeHint?: boolean;
   // Never shown. They hold words in both languages, so either one finds the item.
   keywords?: string;
   icon: ReactNode;
@@ -69,9 +72,23 @@ function useItems(projects: readonly PaletteProject[]): Item[] {
       icon: <AppIcon id="music" className="size-6" />, run: () => playSong(index),
     })),
     { id: "theme", group: text.actions, label: text.switchTheme, keywords: "theme mode toggle tema", icon: glyph(MoonStar), run: toggle },
+    ...(profile.email ? [
+      { id: "copy-email", group: text.actions, label: ui.contact.copy, hint: profile.email, wholeHint: true, keywords: "contact address kontak surel salin", icon: glyph(Copy),
+        run: () => void copyText(profile.email!, ui.contact.copied) },
+      { id: "send-email", group: text.actions, label: ui.contact.send, hint: profile.email, wholeHint: true, keywords: "contact mail kontak surel kirim", icon: glyph(Mail),
+        run: () => { location.href = `mailto:${profile.email}`; } },
+    ] : []),
+    ...(profile.linkedinUrl ? [{
+      id: "linkedin", group: text.actions, label: text.openLinkedIn, keywords: "contact kontak", icon: glyph(ArrowUpRight),
+      run: () => window.open(profile.linkedinUrl, "_blank", "noopener"),
+    }] : []),
     ...(profile.githubUrl ? [{
       id: "github", group: text.actions, label: text.openGitHub, keywords: "code repositories kode", icon: glyph(ArrowUpRight),
       run: () => window.open(profile.githubUrl, "_blank", "noopener"),
+    }] : []),
+    ...(profile.instagramUrl ? [{
+      id: "instagram", group: text.actions, label: text.openInstagram, keywords: "contact kontak", icon: glyph(ArrowUpRight),
+      run: () => window.open(profile.instagramUrl, "_blank", "noopener"),
     }] : []),
     { id: "copy", group: text.actions, label: text.copyView, keywords: "share url address bagikan alamat", icon: glyph(Copy),
       run: () => void copyText(location.href, ui.linkCopied) },
@@ -209,8 +226,10 @@ function Panel({ projects, close }: { projects: readonly PaletteProject[]; close
                 className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2.5 data-[current=true]:bg-surface"
               >
                 <span className="grid w-6 shrink-0 place-items-center">{item.icon}</span>
-                <span className="shrink-0 text-sm font-medium">{item.label}</span>
-                {item.hint && <span className="ml-auto min-w-0 truncate text-sm text-muted-foreground">{item.hint}</span>}
+                <span className={cn("flex min-w-0 grow items-center gap-x-3 text-sm", item.wholeHint && "flex-wrap py-1")}>
+                  <span className="shrink-0 font-medium">{item.label}</span>
+                  {item.hint && <span className={cn("min-w-0 text-muted-foreground sm:ml-auto", !item.wholeHint && "ml-auto truncate")}>{item.hint}</span>}
+                </span>
               </div>
             ))}
           </div>

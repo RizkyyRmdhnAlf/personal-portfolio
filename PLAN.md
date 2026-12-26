@@ -524,9 +524,9 @@ Acceptance criteria:
 ### Phase 09 — Contact and Footer
 
 - [x] Implement contact section.
-- [ ] Add verified email address.
+- [x] Add verified email address.
 - [x] Add GitHub link.
-- [ ] Add LinkedIn link when available.
+- [x] Add LinkedIn link when available.
 - [ ] Add resume link when available.
 - [x] Implement social interactions.
 - [x] Implement back-to-top functionality.

@@ -8,7 +8,7 @@ export const apps = [
   { id: "terminal", label: { en: "Terminal", id: "Terminal" }, href: "/terminal", summary: { en: "Explore the portfolio by typing", id: "Jelajahi portofolio dengan mengetik" }, mobileDock: false, size: [740, 460], min: [380, 240] },
   { id: "music", label: { en: "Music", id: "Musik" }, href: "/music", summary: { en: "Rizky's playlist, played from YouTube", id: "Playlist Rizky, diputar dari YouTube" }, mobileDock: false, dark: true, size: [960, 620], min: [500, 448] },
   { id: "resume", label: { en: "CV", id: "CV" }, href: "/resume", summary: { en: "A one-page summary you can print", id: "Ringkasan satu halaman yang bisa dicetak" }, mobileDock: false, size: [820, 640], min: [420, 320] },
-  { id: "contact", label: { en: "Contact", id: "Kontak" }, href: "/contact", summary: { en: "Ways to reach me", id: "Cara menghubungi saya" }, mobileDock: true, size: [660, 460], min: [360, 260] },
+  { id: "contact", label: { en: "Contact", id: "Kontak" }, href: "/contact", summary: { en: "Ways to reach me", id: "Cara menghubungi saya" }, mobileDock: true, size: [660, 620], min: [360, 260] },
   { id: "settings", label: { en: "Settings", id: "Pengaturan" }, href: "/settings", summary: { en: "Language, theme, accent, background, and motion", id: "Bahasa, tema, warna, latar, dan animasi" }, mobileDock: false, size: [660, 580], min: [400, 300] },
   // Opened from its widget. In the dock only while it is in use, so it has to stay last.
   { id: "github", label: { en: "GitHub", id: "GitHub" }, href: "/github", summary: { en: "Public activity and recent repositories", id: "Aktivitas publik dan repository terbaru" }, mobileDock: false, dock: false, size: [860, 620], min: [420, 320] },

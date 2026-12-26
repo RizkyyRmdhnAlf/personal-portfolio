@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { learning } from "@/data/learning";
-import { currentWork, profile } from "@/data/profile";
+import { currentWork, githubLogin, profile } from "@/data/profile";
 import {
-  getActivity, getContributionCalendar, getRecentRepositories, githubLogin,
+  getActivity, getContributionCalendar, getRecentRepositories,
   type ActivityDay, type Calendar,
 } from "@/lib/github";
 import { dateFormat, formatNumber, timeFormat } from "@/lib/format";
@@ -142,13 +142,14 @@ export async function Unavailable({ what }: { what: "activity" | "recent" | "rep
 
 // In place of the numbers when there are none to show: they could not be loaded, or there was no activity.
 export async function ActivityNotice({ calendar, className }: { calendar: Calendar | null; className?: string }) {
-  const { language, text: { github: text } } = await getText();
+  const { language, text: { github: text }, ui } = await getText();
   return (
     <div className={cn("flex grow flex-col items-center justify-center gap-3 text-center text-sm", className)}>
       <p>{calendar ? describeCalendar(calendar, language) : text.unavailable.activity}</p>
       {/* Above the link that covers the whole desktop widget. */}
-      <a href={profile.githubUrl} className="row-link relative z-2 inline-flex min-h-11 items-center justify-center border border-border px-4 font-medium desk:min-h-9 desk:pointer-coarse:min-h-11">
+      <a href={profile.githubUrl} target="_blank" rel="me noopener" className="row-link relative z-2 inline-flex min-h-11 items-center justify-center border border-border px-4 font-medium desk:min-h-9 desk:pointer-coarse:min-h-11">
         {text.viewOnGitHub}
+        <span className="sr-only"> {ui.newTab}</span>
       </a>
     </div>
   );
@@ -183,7 +184,7 @@ async function CalendarBody({ className }: { className?: string }) {
       id="github"
       title={contributions ? text.githubContributions : ui.githubActivity}
       className={className}
-      aside={profile.githubUrl && <WidgetLink href={profile.githubUrl} label={text.onGitHub(githubLogin!)}>{githubLogin}</WidgetLink>}
+      aside={profile.githubUrl && <WidgetLink href={profile.githubUrl} label={`${text.onGitHub(githubLogin!)} ${ui.newTab}`}>{githubLogin}</WidgetLink>}
     >
       {!calendar?.total ? <ActivityNotice calendar={calendar} className="min-h-32" /> : (
         <>

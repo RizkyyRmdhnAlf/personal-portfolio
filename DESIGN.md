@@ -282,7 +282,8 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 - Projects: search, category, and technology filters. "Live" and "Open source" appear once a project has such a link. In a window with a preview, a click selects and a double-click or Enter opens; everywhere else items are plain links.
 - GitHub: the heatmap and total, counts by type, recent repositories, and recent activity.
 - CV: built from the site's data. It prints from the window through a hidden frame (`lib/print.ts`).
-- Contact: the form shows only when `profile.email` is set. It validates, then opens the visitor's email app; nothing is sent from the site.
+- Contact: the email address comes first and largest, with Copy email and Send email. It scales with its width and may break after the @, but is never cut off. Below it are LinkedIn, GitHub, and Instagram with their marks and a name instead of the address, then the status and location. Profiles on other sites open in a new tab. Instagram stays out of the CV and the footer.
+- The contact form shows only when `profile.email` is set. It validates, then opens the visitor's email app, and says so next to the button; nothing is sent from the site.
 
 ### 7.8 Music
 

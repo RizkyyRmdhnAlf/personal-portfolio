@@ -1,6 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { cacheLife } from "next/cache";
-import { profile, socialLinks } from "@/data/profile";
+import { SocialLink } from "@/components/contact/social-link";
+import { profile, professionalLinks } from "@/data/profile";
 import { getText } from "@/lib/text/server";
 import { cn } from "@/lib/utils";
 
@@ -15,12 +16,10 @@ export async function Footer({ className }: { className?: string }) {
   return (
     <footer className={cn("flex flex-wrap items-center justify-between gap-x-6 px-(--gutter) py-3 text-sm lg:px-1", className)}>
       <p className="text-meta text-muted-foreground">&copy; {await currentYear()} {profile.name}</p>
-      <ul className="flex items-center gap-x-6">
-        {socialLinks.map(({ label, href }) => (
-          <li key={label}>
-            <a href={href} rel={label === "Email" ? undefined : "me"} className="site-link inline-flex min-h-11 items-center">
-              {label}
-            </a>
+      <ul className="flex flex-wrap items-center gap-x-6">
+        {professionalLinks.map((link) => (
+          <li key={link.label}>
+            <SocialLink link={link} className="site-link inline-flex min-h-11 items-center">{link.label}</SocialLink>
           </li>
         ))}
         <li>

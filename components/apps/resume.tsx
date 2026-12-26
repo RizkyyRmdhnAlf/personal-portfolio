@@ -1,11 +1,12 @@
 import { FileText } from "lucide-react";
 import type { ReactNode } from "react";
 import { ResumePdf } from "@/components/contact/resume-link";
+import { SocialLink } from "@/components/contact/social-link";
 import type { Level } from "@/components/layout/page-header";
 import { AppBody } from "@/components/workspace/page-frame";
 import { PrintButton } from "@/components/ui/print-button";
 import { experiences } from "@/data/experience";
-import { bio, profile, socialLinks } from "@/data/profile";
+import { bio, profile, professionalLinks } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { technologies } from "@/data/technologies";
 import { getText } from "@/lib/text/server";
@@ -58,11 +59,17 @@ export async function ResumeApp({ level = 1 }: { level?: Level }) {
           {text.resume.studentAt(field, education.university)}{location && `, ${location}`}
         </p>
         <ul className="mt-1 flex flex-wrap gap-x-6 text-sm">
-          {socialLinks.map(({ label, href }) => (
-            <li key={label}>
-              <a href={href} rel={label === "Email" ? undefined : "me"} className="site-link inline-flex min-h-8 items-center text-accent pointer-coarse:min-h-11">
-                {href.replace(/^(https?:\/\/|mailto:)/, "")}
-              </a>
+          {professionalLinks.map((link) => (
+            <li key={link.label}>
+              <SocialLink link={link} className="site-link inline-flex min-h-8 items-center text-accent wrap-anywhere pointer-coarse:min-h-11">
+                {link.label === "Email" ? link.name : (
+                  <>
+                    <span className="print:hidden">{link.label}: {link.name}</span>
+                    {/* Paper has no links, so it gets the address. */}
+                    <span className="hidden print:inline">{link.href.replace(/^https:\/\/(www\.)?|\/$/g, "")}</span>
+                  </>
+                )}
+              </SocialLink>
             </li>
           ))}
         </ul>

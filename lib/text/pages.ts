@@ -99,12 +99,11 @@ const source = {
 
   contact: {
     intro: {
-      en: "Have a question, a project in mind, or just want to say hello? Feel free to reach out.",
-      id: "Punya pertanyaan, ide proyek, atau sekadar ingin menyapa? Silakan hubungi saya.",
+      en: "Have an internship, a project, or a question? Email is the best way to reach me.",
+      id: "Ada info magang, proyek, atau pertanyaan? Cara terbaik menghubungi saya adalah lewat email.",
     },
     title: { en: "Contact", id: "Kontak" },
     basedIn: { en: "Based in", id: "Berdomisili di" },
-    timeZone: { en: "Time zone:", id: "Zona waktu:" },
     viewCV: { en: "View my CV", id: "Lihat CV saya" },
     openPdf: { en: "Open PDF", id: "Buka PDF" },
     downloadPdf: { en: "Download PDF", id: "Unduh PDF" },

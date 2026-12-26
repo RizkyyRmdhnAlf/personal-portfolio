@@ -62,11 +62,12 @@ export function ContactForm({ email }: { email: string }) {
           </div>
         );
       })}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button type="submit" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-accent px-5 text-sm font-medium text-background hover:bg-accent-hover motion-safe:transition-colors">
+      <div className="space-y-2">
+        <button type="submit" aria-describedby={`${id}-hint`} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-accent px-5 text-sm font-medium text-background hover:bg-accent-hover motion-safe:transition-colors">
           {text.write} <Send size={15} aria-hidden="true" />
         </button>
-        <p role="status" className="text-sm text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">{text.hint}</p>
+        <p role="status" className="text-sm font-medium text-accent">
           {opened && text.opened}
         </p>
       </div>
