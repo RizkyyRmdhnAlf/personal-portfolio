@@ -118,6 +118,8 @@ test("the clock shows the weather, and nothing in its place when it can't be loa
 for (const state of ["working", "badToken", "empty", "failing"] as const) {
   for (const { value } of languages) {
     test(`the widgets fit every screen in ${value} while GitHub is ${state}`, async ({ page }) => {
+      // Without the caches, the server renders every linked page again at each of these visits.
+      test.slow();
       await answer(state);
       await page.context().addCookies([{ name: LANGUAGE_COOKIE, value, url: githubSite }]);
       for (const [width, height] of [[1024, 600], [1136, 640], [1440, 780], [1907, 902], [390, 844]]) {
