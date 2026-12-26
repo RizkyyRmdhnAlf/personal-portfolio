@@ -31,7 +31,8 @@ async function expectNotice(page: Page, message: string) {
   expect(Math.abs(button.x + button.width / 2 - (card.x + card.width / 2)), "the button is in the middle").toBeLessThan(2);
 
   await page.goto("/ringkasan");
-  const summary = page.locator("#github");
+  // This part is streamed. Until React has moved it into the page, a hidden copy waits outside #main.
+  const summary = page.locator("#main #github");
   await expect(summary.getByText(message)).toBeVisible();
   await expect(summary.getByRole("link", { name: "View on GitHub" })).toBeVisible();
   await expect(summary.locator(".heatmap")).toHaveCount(0);
