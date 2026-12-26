@@ -2,6 +2,7 @@ import { apps, getApp } from "@/data/apps";
 import { experiences } from "@/data/experience";
 import { bio, profile, socialLinks } from "@/data/profile";
 import { projectHref, projects } from "@/data/projects";
+import { songs, youtubeUrl } from "@/data/songs";
 import { technologies, technologyCategories } from "@/data/technologies";
 import type { Language } from "./language";
 import { themes, type ThemeChoice } from "./preference-options";
@@ -20,6 +21,8 @@ export type Output = {
   folder?: Folder;
   // A path on this site to open.
   open?: string;
+  // The place in data/songs.ts of a song to play.
+  song?: number;
 };
 
 export type Command = keyof (typeof terminalText)["en"]["commands"];
@@ -100,6 +103,19 @@ const handlers: Record<Command, Handler> = {
       { text: terminalText[language].githubDetails, href: "/github" },
     ],
   }),
+  songs: (argument, { language }) => {
+    const text = terminalText[language];
+    if (!argument) {
+      return {
+        lines: [
+          ...songs.map((song, index) => ({ label: String(index + 1), text: `${song.title}, ${song.artist}`, href: youtubeUrl(song) })),
+          muted(text.songsHint),
+        ],
+      };
+    }
+    const song = songs.findIndex(({ title }, index) => String(index + 1) === argument || title.toLowerCase() === argument);
+    return song < 0 ? failure(text.noSong(argument)) : { lines: [{ text: text.playing(songs[song].title, songs[song].artist) }], song };
+  },
   contact: (_, { language }) => ({
     lines: [
       ...socialLinks.map(({ label, href }) => ({ label: label.toLowerCase(), text: href.replace(/^(https?:\/\/|mailto:)/, ""), href })),
@@ -189,6 +205,7 @@ function completions(command: string, folder: Folder): string[] {
   switch (command) {
     case "projects": return slugs;
     case "open": return [...slugs, ...apps.map(({ id }) => id)];
+    case "songs": return songs.map(({ title }) => title.toLowerCase());
     case "theme": return [...themes];
     case "cd":
     case "ls": return folder === "~" ? ["projects/"] : ["../"];

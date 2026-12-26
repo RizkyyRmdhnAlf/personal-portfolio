@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useLanguage, useText } from "@/components/providers/language-provider";
 import { useThemeSwitch } from "@/components/workspace/use-theme-switch";
 import { useLaunch } from "@/components/workspace/launch";
+import { usePlaySong } from "@/components/workspace/use-play-song";
 import { complete, run, type Folder, type Line, type Summary } from "@/lib/terminal";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
   const inputId = useId();
   const { theme = "time", change } = useThemeSwitch();
   const launch = useLaunch();
+  const playSong = usePlaySong();
   const language = useLanguage();
   const { terminal: text } = useText();
 
@@ -67,6 +69,7 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
     setValue("");
     setRecall(0);
     if (output.open) launch(output.open);
+    if (output.song !== undefined) playSong(output.song);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {

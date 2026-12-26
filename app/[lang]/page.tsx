@@ -3,6 +3,7 @@ import { AboutApp } from "@/components/apps/about";
 import { ContactApp } from "@/components/apps/contact";
 import { ExperienceApp } from "@/components/apps/experience";
 import { GitHubApp } from "@/components/apps/github";
+import { MusicApp } from "@/components/apps/music/music";
 import { ProjectsWindow } from "@/components/apps/projects";
 import { ResumeApp } from "@/components/apps/resume";
 import { SettingsApp } from "@/components/apps/settings";
@@ -28,6 +29,7 @@ export default function Home() {
           about: <AboutApp level={2} />,
           experience: <ExperienceApp level={2} />,
           terminal: <TerminalApp focus />,
+          music: <MusicApp />,
           resume: <ResumeApp level={2} />,
           contact: <ContactApp level={2} />,
           settings: <SettingsApp level={2} />,

@@ -1,10 +1,11 @@
 import { createServer } from "node:http";
 
-// Stands in for the GitHub API and Open-Meteo in the tests. `node tests/github-server.ts 3211` starts it, and
+// Stands in for the GitHub API, Open-Meteo, and the thumbnails of YouTube in the tests. `node tests/github-server.ts 3211` starts it, and
 // PUT /state/<name> picks how it answers. Everything in it is made up.
 export type State = "working" | "recent" | "badToken" | "empty" | "failing";
 
 let state: State = "failing";
+const pixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY).toISOString();
 const owner = "RizkyyRmdhnAlf";
@@ -37,6 +38,7 @@ createServer((request, response) => {
     response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
   };
   if (path === "/") return answer(200);
+  if (path === "/thumbnail") return response.writeHead(200, { "content-type": "image/png" }).end(pixel);
   if (request.method === "PUT") {
     state = path.split("/").pop() as State;
     return answer(200);

@@ -53,6 +53,17 @@ const icons: Record<AppId, { tile: string; shapes: ReactNode }> = {
       </>
     ),
   },
+  music: {
+    tile: "var(--art-lake)",
+    shapes: (
+      <>
+        <circle cx="24" cy="24" r="16.5" fill="var(--art-ink)" />
+        <path d="M24 24 12.330 12.330a16.500 16.500 0 0 1 11.670-4.830zM24 24 35.670 35.670a16.500 16.500 0 0 1-11.670 4.830z" fill="var(--art-stone)" />
+        <circle cx="24" cy="24" r="7.500" fill="var(--art-ochre)" />
+        <path d="M21.800 19.900v8.200l6.700-4.100z" fill="var(--art-ink)" />
+      </>
+    ),
+  },
   resume: {
     tile: "var(--art-clay)",
     shapes: (

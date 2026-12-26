@@ -1,11 +1,12 @@
 // Every app is a real route first. On the desk, the same links open windows instead.
-// `size` and `min` are a window's first and smallest width and height.
+// `size` and `min` are a window's first and smallest width and height. `dark` apps are dark in every theme.
 export const apps = [
   { id: "home", label: { en: "Home", id: "Beranda" }, href: "/", summary: { en: "The desk", id: "Desktop utama" }, mobileDock: true },
   { id: "projects", label: { en: "Projects", id: "Proyek" }, href: "/projects", summary: { en: "Browse projects and case studies", id: "Jelajahi proyek dan studi kasus" }, mobileDock: true, size: [1080, 640], min: [480, 340] },
   { id: "about", label: { en: "About", id: "Tentang" }, href: "/about", summary: { en: "Who I am and what I study", id: "Siapa saya dan apa yang saya pelajari" }, mobileDock: true, size: [860, 620], min: [400, 300] },
   { id: "experience", label: { en: "Experience", id: "Pengalaman" }, href: "/experience", summary: { en: "Organizations, teamwork, and study", id: "Organisasi, kerja tim, dan kuliah" }, mobileDock: false, size: [820, 600], min: [400, 300] },
   { id: "terminal", label: { en: "Terminal", id: "Terminal" }, href: "/terminal", summary: { en: "Explore the portfolio by typing", id: "Jelajahi portofolio dengan mengetik" }, mobileDock: false, size: [740, 460], min: [380, 240] },
+  { id: "music", label: { en: "Music", id: "Musik" }, href: "/music", summary: { en: "Rizky's playlist, played from YouTube", id: "Playlist Rizky, diputar dari YouTube" }, mobileDock: false, dark: true, size: [960, 620], min: [500, 448] },
   { id: "resume", label: { en: "CV", id: "CV" }, href: "/resume", summary: { en: "A one-page summary you can print", id: "Ringkasan satu halaman yang bisa dicetak" }, mobileDock: false, size: [820, 640], min: [420, 320] },
   { id: "contact", label: { en: "Contact", id: "Kontak" }, href: "/contact", summary: { en: "Ways to reach me", id: "Cara menghubungi saya" }, mobileDock: true, size: [660, 460], min: [360, 260] },
   { id: "settings", label: { en: "Settings", id: "Pengaturan" }, href: "/settings", summary: { en: "Language, theme, accent, background, and motion", id: "Bahasa, tema, warna, latar, dan animasi" }, mobileDock: false, size: [660, 580], min: [400, 300] },

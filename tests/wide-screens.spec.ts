@@ -110,7 +110,7 @@ test("a full arrangement from before the songs widget stays as it was", async ({
   await page.mouse.click(1250, 650, { button: "right" });
   await page.getByRole("menuitem", { name: "Tidy widgets" }).click();
   await expect(widget(page, "songs")).toBeVisible();
-  await expect(widget(page, "songs").getByRole("heading")).toHaveText("Currently learning");
+  await expect(widget(page, "songs").getByRole("heading")).toHaveText("On repeat");
 });
 
 test("every widget can still be moved to every cell it could reach before", () => {

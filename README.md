@@ -44,6 +44,8 @@ BROWSERS=all npm test                       # PowerShell: $env:BROWSERS="all"; n
 
 The weather in the clock widget comes from [Open-Meteo](https://open-meteo.com/), which is free for non-commercial use and needs no key. The place is `coordinates` in `data/profile.ts`.
 
+The Music app plays the songs in `data/songs.ts` through YouTube's own player and needs no key. A video whose owner doesn't allow it on other sites shows a message with a link instead. The tests use a stand-in for YouTube.
+
 ## Checks on GitHub
 
 `.github/workflows/checks.yml` runs lint, the TypeScript check, the build, and the tests in Chrome on every pull request. It needs no secrets. When a test fails, its trace is attached to the run as `test-results`.

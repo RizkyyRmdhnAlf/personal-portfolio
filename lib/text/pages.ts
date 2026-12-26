@@ -38,6 +38,10 @@ const source = {
       en: (name: string) => `Public GitHub activity and recent repositories by ${name}.`,
       id: (name: string) => `Aktivitas GitHub publik dan repository terbaru ${name}.`,
     },
+    music: {
+      en: (name: string) => `${name}'s playlist, played from YouTube.`,
+      id: (name: string) => `Playlist ${name}, diputar dari YouTube.`,
+    },
     projects: {
       en: (name: string) => `Explore projects by ${name} across web development, data visualization, Internet of Things, and cloud computing.`,
       id: (name: string) => `Jelajahi proyek ${name} di bidang web development, visualisasi data, Internet of Things, dan cloud computing.`,
@@ -181,7 +185,7 @@ const source = {
     since: { en: "Since", id: "Sejak" },
   },
 
-  songs: { en: "Songs I listen to", id: "Lagu yang Saya Dengar" },
+  songs: { en: "On repeat", id: "Sering diputar" },
 
   weather: {
     label: { en: "Weather:", id: "Cuaca:" },

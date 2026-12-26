@@ -99,7 +99,7 @@ export function useMenus(): Menu[] {
           label: ui.background(label[language]), checked: wallpaper === value, run: () => setPreferences({ wallpaper: value }),
         })),
         ...(desk ? [[{ label: ui.desk.arrange, run: startArranging }, { label: ui.desk.tidy, run: tidyWidgets }]] : []),
-        [open(ui.githubActivity, "/github"), ...summary],
+        [open(ui.githubActivity, "/github"), open(getApp("music").label[language], "/music"), ...summary],
       ],
     },
     {

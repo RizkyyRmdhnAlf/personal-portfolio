@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 3210;
@@ -9,10 +10,12 @@ export const githubSite = "http://localhost:3212";
 // `npx playwright install firefox webkit`.
 const all = process.env.BROWSERS === "all";
 const desktop = { viewport: { width: 1440, height: 780 } };
+const NODE_OPTIONS = `--import ${pathToFileURL("tests/thumbnails.mjs")}`;
 const smallOnly = /small-screens\.spec\.ts/;
 
 export default defineConfig({
   testDir: "tests",
+  globalTeardown: "./tests/teardown.ts",
   fullyParallel: true,
   workers: 4,
   forbidOnly: !!process.env.CI,
@@ -22,21 +25,21 @@ export default defineConfig({
   // once is slow enough to make tests time out.
   use: { baseURL: url, trace: { mode: "retain-on-failure", screenshots: false } },
   // They start one after the other. The site is the production build, as visitors get it. GitHub Actions
-  // has already built it. The tests never use a real token or call GitHub or Open-Meteo: setting the variables here
+  // has already built it. The tests never use a real token or call GitHub, Open-Meteo, or YouTube: setting the variables here
   // keeps those in .env.local out. The first site gets no data, so the build holds none that is made up.
   webServer: [
     { command: "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/github-server.ts 3211", url: github, reuseExistingServer: !process.env.CI },
     {
       command: `${process.env.CI ? "" : "npm run build && "}npm run start -- --port ${port}`,
       url,
-      env: { NEXT_PUBLIC_SITE_URL: url, GITHUB_API_URL: `${github}/none`, WEATHER_API_URL: `${github}/none`, GITHUB_TOKEN: "" },
+      env: { NODE_OPTIONS, NEXT_PUBLIC_SITE_URL: url, GITHUB_API_URL: `${github}/none`, WEATHER_API_URL: `${github}/none`, GITHUB_TOKEN: "" },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },
     {
       command: "npm run start -- --port 3212",
       url: githubSite,
-      env: { GITHUB_API_URL: github, WEATHER_API_URL: github, GITHUB_TOKEN: "not-a-real-token" },
+      env: { NODE_OPTIONS, GITHUB_API_URL: github, WEATHER_API_URL: github, GITHUB_TOKEN: "not-a-real-token" },
       reuseExistingServer: !process.env.CI,
     },
   ],

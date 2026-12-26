@@ -79,7 +79,8 @@
 }
 
 :root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"]),
-:root[data-scene="night"] .on-scene {
+:root[data-scene="night"] .on-scene,
+.always-dark {
   --background: #0e1411;
   --panel: #161e19;
   --surface: #202a24;
@@ -108,11 +109,20 @@
 :root[data-accent="lake"],
 :root:is([data-scene="morning"], [data-scene="day"])[data-accent="lake"] .on-scene { --accent: #235c62; --accent-hover: #17454a; }
 :root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"])[data-accent="ochre"],
-:root[data-scene="night"][data-accent="ochre"] .on-scene { --accent: #e3b45f; --accent-hover: #f0ca86; }
+:root[data-scene="night"][data-accent="ochre"] .on-scene,
+:root[data-accent="ochre"] .always-dark { --accent: #e3b45f; --accent-hover: #f0ca86; }
 :root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"])[data-accent="clay"],
-:root[data-scene="night"][data-accent="clay"] .on-scene { --accent: #eb9b79; --accent-hover: #f6b89d; }
+:root[data-scene="night"][data-accent="clay"] .on-scene,
+:root[data-accent="clay"] .always-dark { --accent: #eb9b79; --accent-hover: #f6b89d; }
 :root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"])[data-accent="lake"],
-:root[data-scene="night"][data-accent="lake"] .on-scene { --accent: #8ec9cb; --accent-hover: #afdfe0; }
+:root[data-scene="night"][data-accent="lake"] .on-scene,
+:root[data-accent="lake"] .always-dark { --accent: #8ec9cb; --accent-hover: #afdfe0; }
+
+/* A window that is dark in both themes, title bar included. */
+.always-dark {
+  color-scheme: dark;
+  color: var(--foreground);
+}
 
 /* The background per time of day, whatever the theme. Without :root, so the samples in Settings
    can use them too. */
@@ -1075,6 +1085,283 @@
     background: linear-gradient(var(--border) 0.4375rem, var(--surface) 0.4375rem);
   }
 
+  /* ---- Music ---- */
+
+  /* From top to bottom: the video, the controls, and the playlist, which scrolls. On its own page it
+     fills the screen. */
+  .music {
+    container: music / size;
+    height: 100%;
+    min-height: 33rem;
+    background: var(--background);
+  }
+
+  .page-sheet .music { height: calc(100dvh - var(--bar) - var(--dock-space)); }
+
+  @media (min-width: 48rem) {
+    .page-sheet .music { height: calc(100dvh - var(--bar) - var(--dock-space) - 1.25rem - 2.5rem - 2px); }
+  }
+
+  @media (min-width: 48rem) and (pointer: coarse) {
+    .page-sheet .music { height: calc(100dvh - var(--bar) - var(--dock-space) - 1.25rem - 2.75rem - 2px); }
+  }
+
+  .music-layout {
+    display: grid;
+    grid-template: "stage" auto "controls" auto "list" minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0.5rem;
+    height: 100%;
+    padding: 0.5rem;
+    /* Tab follows what is seen, although the playlist comes first in the page. */
+    reading-flow: grid-rows;
+  }
+
+  .music-list {
+    grid-area: list;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0.75rem;
+    background: var(--panel);
+  }
+
+  .music-stage {
+    grid-area: stage;
+    min-width: 0;
+  }
+
+  /* As wide as the height allows, but never less than 480 by 270 where there is room, and never less
+     than 200 pixels high. */
+  .music-video {
+    --rest: 23rem;
+    --least: 480px;
+    display: block;
+    width: min(100%, max(var(--least), (100cqh - var(--rest)) * 16 / 9));
+    min-height: 200px;
+    margin-inline: auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--panel);
+  }
+
+  .music-video[hidden] { display: none; }
+
+  /* A phone held sideways. */
+  @media (max-height: 30rem) {
+    .music-video { --least: 356px; }
+  }
+
+  .music-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  .music-controls {
+    grid-area: controls;
+    display: grid;
+    grid-template: "progress progress" auto "buttons volume" auto / auto minmax(0, 8.5rem);
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.5rem;
+  }
+
+  .music-buttons {
+    grid-area: buttons;
+    display: flex;
+    align-items: center;
+  }
+
+  .music-progress {
+    grid-area: progress;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .music-volume {
+    grid-area: volume;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* Phones set the volume with their own buttons, and iPhones ignore it from a page. */
+  @media (hover: none) and (pointer: coarse) {
+    .music-controls { grid-template: "progress" auto "buttons" auto / minmax(0, 1fr); }
+    .music-buttons { justify-content: center; gap: 0.25rem; }
+    .music-volume { display: none; }
+  }
+
+  /* The playlist on the left, the video on the right, and one row of controls below. */
+  @container (min-width: 54rem) {
+    .music { min-height: 24.5rem; }
+  }
+
+  @container music (min-width: 54rem) {
+    .music-layout {
+      grid-template: "list stage" minmax(0, 1fr) "controls controls" auto / 22rem minmax(0, 1fr);
+      reading-flow: normal;
+    }
+
+    .music-stage { overflow-y: auto; }
+    .music-video { --rest: 9.5rem; }
+
+    .music-controls {
+      grid-template: "buttons progress volume" auto / auto minmax(0, 1fr) 9.5rem;
+      gap: 1.25rem;
+    }
+  }
+
+  .music-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--muted-foreground);
+  }
+
+  .music-button:is(:hover, :focus-visible) { color: var(--foreground); }
+  .music-button.text-accent { color: var(--accent); }
+
+  .music-play {
+    display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    background: var(--accent);
+    color: var(--background);
+  }
+
+  .music-play:hover { background: var(--accent-hover); }
+
+  .song-row {
+    display: flex;
+    align-items: center;
+    padding-right: 0.25rem;
+    border-radius: 0.5rem;
+  }
+
+  .song-row:is(:hover, :focus-within) { background: var(--surface); }
+
+  .song-button {
+    display: flex;
+    min-width: 0;
+    flex-grow: 1;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.5rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .song-button:focus-visible { outline-offset: -2px; }
+
+  .song-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.25rem;
+  }
+
+  .song-number > * { grid-area: 1 / 1; }
+  .song-number > svg { visibility: hidden; color: var(--foreground); }
+
+  .song-button:focus-visible .song-number > svg { visibility: visible; }
+  .song-button:focus-visible .song-number > span { visibility: hidden; }
+
+  @media (hover: hover) {
+    .song-row:hover .song-number > svg { visibility: visible; }
+    .song-row:hover .song-number > span { visibility: hidden; }
+  }
+
+  /* Three bars where the number of the current song was. They only move while it plays. */
+  .equalizer {
+    display: flex;
+    align-items: end;
+    gap: 2px;
+    height: 0.875rem;
+  }
+
+  .equalizer i {
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--accent);
+    transform-origin: bottom;
+    transform: scaleY(0.45);
+  }
+
+  .equalizer i:nth-child(2) { transform: scaleY(0.85); }
+  .equalizer i:nth-child(3) { transform: scaleY(0.6); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduce"]) .equalizer[data-moving="true"] i { animation: equalizer 900ms ease-in-out infinite alternate; }
+    .equalizer[data-moving="true"] i:nth-child(2) { animation-delay: -500ms; }
+    .equalizer[data-moving="true"] i:nth-child(3) { animation-delay: -1150ms; }
+  }
+
+  /* The line gets thicker and shows its handle under the pointer, with focus, and on touch screens. */
+  .slider {
+    --track: 4px;
+    --handle: 0;
+    height: 1.5rem;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .slider:is(:hover, :focus-visible, :active):not(:disabled) { --track: 6px; --handle: 1; }
+  .slider:disabled { cursor: default; }
+
+  @media (hover: none) {
+    .slider:not(:disabled) { --track: 6px; --handle: 1; }
+  }
+
+  @media (pointer: coarse) {
+    .slider { height: 2.75rem; }
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: var(--track);
+    border-radius: 3px;
+    background: linear-gradient(var(--accent) 0 0) 0 / var(--filled) 100% no-repeat var(--border);
+  }
+
+  .slider::-moz-range-track {
+    height: var(--track);
+    border-radius: 3px;
+    background: linear-gradient(var(--accent) 0 0) 0 / var(--filled) 100% no-repeat var(--border);
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: calc((var(--track) - 14px) / 2);
+    border-radius: 50%;
+    background: var(--foreground);
+    opacity: var(--handle);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--foreground);
+    opacity: var(--handle);
+  }
+
+  /* While a window is moved or resized, the video lets the pointer through. */
+  :root[data-gesture] iframe { pointer-events: none; }
+
   /* ---- Heatmap ---- */
 
   .heatmap {
@@ -1168,6 +1455,11 @@
 
 @keyframes palette-in {
   from { opacity: 0; translate: 0 -0.75rem; scale: 0.985; }
+}
+
+@keyframes equalizer {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
 }
 
 @keyframes page-fade-in-only {

@@ -14,6 +14,7 @@ const source = {
     education: { en: "Where and what I study", id: "Tempat dan bidang kuliah saya" },
     experience: { en: "Organizations and teamwork", id: "Organisasi dan kerja tim" },
     github: { en: "Recent public activity", id: "Aktivitas publik terbaru" },
+    songs: { en: "List the songs, or play one: songs 2", id: "Daftar lagu, atau putar satu lagu: songs 2" },
     contact: { en: "Ways to reach me", id: "Cara menghubungi saya" },
     ls: { en: "List files and folders", id: "Daftar file dan folder" },
     cd: { en: "Change folder: cd projects, cd ..", id: "Pindah folder: cd projects, cd .." },
@@ -39,6 +40,18 @@ const source = {
   projectsHint: {
     en: "Type projects followed by a name for details, or open and a name to open it.",
     id: "Ketik projects lalu namanya untuk melihat detail, atau open lalu namanya untuk membukanya.",
+  },
+  songsHint: {
+    en: "Type songs followed by a number or a title to play it. The links open YouTube.",
+    id: "Ketik songs lalu nomor atau judulnya untuk memutar lagu. Link di atas membuka YouTube.",
+  },
+  noSong: {
+    en: (name: string) => `No song called "${name}". Type songs to list them.`,
+    id: (name: string) => `Tidak ada lagu "${name}". Ketik songs untuk melihat daftarnya.`,
+  },
+  playing: {
+    en: (title: string, artist: string) => `Playing ${title} by ${artist}.`,
+    id: (title: string, artist: string) => `Memutar ${title} dari ${artist}.`,
   },
   openUsage: {
     en: "Usage: open followed by a project or an app, such as open educonnect",

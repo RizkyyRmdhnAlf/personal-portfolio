@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, type KeyboardEv
 import { ease, easing, useMotionAllowed } from "@/components/motion/settings";
 import { useLanguage, useText } from "@/components/providers/language-provider";
 import type { WindowApp } from "@/data/apps";
+import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 import { currentRect, freeRect, keepReachable, resizeRect, snapAt, snapRect, type Area, type Edge } from "./window-geometry";
 import {
@@ -20,6 +21,10 @@ const THRESHOLD = 4;
 const edges: readonly Edge[] = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
 type Gesture = { edge?: Edge; startX: number; startY: number; from: Rect; moved: boolean; snap: SnapMode | null };
+
+// Set while a window is moved or resized. An iframe under the pointer would swallow its moves, so
+// globals.css turns those off for the time being.
+const holdFrames = (hold: boolean) => document.documentElement.toggleAttribute("data-gesture", hold);
 
 export function Window({ state, app, order, active, area, spot, children }: {
   state: WindowState;
@@ -162,6 +167,9 @@ export function Window({ state, app, order, active, area, spot, children }: {
     if (lost && focusedWindow(getWindows())?.id === id) section.current?.focus({ preventScroll: true });
   }, [detail, id]);
 
+  // The window can close in the middle of a drag.
+  useEffect(() => () => { if (gesture.current) holdFrames(false); }, []);
+
   // After closing or minimizing the last window, focus returns to its dock item.
   function leave(action: (id: WindowState["id"]) => void) {
     action(id);
@@ -172,6 +180,7 @@ export function Window({ state, app, order, active, area, spot, children }: {
     if (event.button !== 0 || (!edge && (event.target as Element).closest("[data-controls]"))) return;
     gesture.current = { edge, startX: event.clientX, startY: event.clientY, from: read(), moved: false, snap: null };
     event.currentTarget.setPointerCapture(event.pointerId);
+    holdFrames(true);
   }
 
   function move(event: PointerEvent<HTMLElement>) {
@@ -201,6 +210,7 @@ export function Window({ state, app, order, active, area, spot, children }: {
   function end() {
     const current = gesture.current;
     gesture.current = null;
+    holdFrames(false);
     if (snapPreview.get()) snapPreview.set(null);
     if (!current?.moved) return;
     if (current.snap) {
@@ -213,6 +223,7 @@ export function Window({ state, app, order, active, area, spot, children }: {
 
   function cancel() {
     gesture.current = null;
+    holdFrames(false);
     if (snapPreview.get()) snapPreview.set(null);
     settle(target, allowed);
   }
@@ -245,7 +256,7 @@ export function Window({ state, app, order, active, area, spot, children }: {
       onPointerDownCapture={() => focusWindow(id)}
       onKeyDown={(event) => {
         // Escape never throws away something half typed.
-        const typing = (event.target as Element).matches("textarea, input:not([type=radio], [type=checkbox])") &&
+        const typing = (event.target as Element).matches("textarea, input:not([type=radio], [type=checkbox], [type=range])") &&
           !!(event.target as HTMLInputElement).value;
         if (event.key === "Escape" && !event.defaultPrevented && !typing) leave(closeWindow);
       }}
@@ -253,7 +264,7 @@ export function Window({ state, app, order, active, area, spot, children }: {
       style={{ x, y, width, height, zIndex: order }}
     >
       <div ref={frame} className="size-full origin-center" style={minimized ? { pointerEvents: "none" } : undefined}>
-        <div ref={panel} className="window" data-active={active}>
+        <div ref={panel} className={cn("window", "dark" in app && "always-dark")} data-active={active}>
           <div
             className="window-bar touch-none select-none"
             onPointerDown={start}

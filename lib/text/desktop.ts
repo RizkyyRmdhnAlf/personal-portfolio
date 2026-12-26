@@ -130,7 +130,7 @@ const source = {
   shortcuts: [
     {
       keys: { en: "Ctrl K or ⌘ K", id: "Ctrl K atau ⌘ K" },
-      action: { en: "Search apps, projects, and actions", id: "Mencari aplikasi, proyek, dan tindakan" },
+      action: { en: "Search apps, projects, songs, and actions", id: "Mencari aplikasi, proyek, lagu, dan tindakan" },
     },
     {
       keys: "F3",
@@ -160,7 +160,7 @@ const source = {
 
   palette: {
     title: { en: "Command palette", id: "Panel perintah" },
-    label: { en: "Search apps, projects, actions, and settings", id: "Cari aplikasi, proyek, tindakan, dan pengaturan" },
+    label: { en: "Search apps, projects, songs, actions, and settings", id: "Cari aplikasi, proyek, lagu, tindakan, dan pengaturan" },
     placeholder: { en: "Search or run a command", id: "Cari atau jalankan perintah" },
     toClose: { en: "to close", id: "untuk menutup" },
     results: { en: "Results", id: "Hasil" },
@@ -171,6 +171,7 @@ const source = {
     nothing: { en: (query: string) => `Nothing matches “${query}”.`, id: (query: string) => `Tidak ada yang cocok dengan “${query}”.` },
     applications: { en: "Applications", id: "Aplikasi" },
     projects: { en: "Projects", id: "Proyek" },
+    songs: { en: "Songs", id: "Lagu" },
     actions: { en: "Actions", id: "Tindakan" },
     pages: { en: "Pages", id: "Halaman" },
     settings: { en: "Settings", id: "Pengaturan" },
@@ -275,6 +276,34 @@ const source = {
       en: (email: string) => `Couldn't copy. The address is ${email}.`,
       id: (email: string) => `Tidak bisa disalin. Alamatnya ${email}.`,
     },
+  },
+
+  music: {
+    playlist: { en: (name: string) => `${name}'s playlist`, id: (name: string) => `Playlist ${name}` },
+    count: { en: (count: number) => `${count} ${count === 1 ? "song" : "songs"}`, id: (count: number) => `${count} lagu` },
+    playAll: { en: "Play all", id: "Putar semua" },
+    play: { en: (title: string, artist: string) => `Play ${title} by ${artist}`, id: (title: string, artist: string) => `Putar ${title} dari ${artist}` },
+    pauseSong: { en: (title: string, artist: string) => `Pause ${title} by ${artist}`, id: (title: string, artist: string) => `Jeda ${title} dari ${artist}` },
+    nowPlaying: { en: (title: string, artist: string) => `Now playing ${title} by ${artist}`, id: (title: string, artist: string) => `Sedang memutar ${title} dari ${artist}` },
+    openOnYouTube: { en: "Open on YouTube", id: "Buka di YouTube" },
+    openSong: { en: (title: string) => `Open ${title} on YouTube`, id: (title: string) => `Buka ${title} di YouTube` },
+    video: { en: "Video", id: "Video" },
+    failed: { en: "This video can't be played here.", id: "Video ini tidak bisa diputar di sini." },
+    controls: { en: "Player controls", id: "Kontrol pemutar" },
+    shuffle: { en: "Shuffle", id: "Acak" },
+    previous: { en: "Previous song", id: "Lagu sebelumnya" },
+    pause: { en: "Pause", id: "Jeda" },
+    next: { en: "Next song", id: "Lagu berikutnya" },
+    repeat: {
+      off: { en: "Repeat: off", id: "Ulang: mati" },
+      all: { en: "Repeat: all songs", id: "Ulang: semua lagu" },
+      one: { en: "Repeat: this song", id: "Ulang: lagu ini" },
+    },
+    position: { en: "Position in the song", id: "Posisi lagu" },
+    positionOf: { en: (at: string, total: string) => `${at} of ${total}`, id: (at: string, total: string) => `${at} dari ${total}` },
+    volume: { en: "Volume", id: "Volume" },
+    mute: { en: "Mute", id: "Bisukan" },
+    unmute: { en: "Unmute", id: "Bunyikan" },
   },
 
   printPdf: { en: "Print or save as PDF", id: "Cetak atau simpan sebagai PDF" },

@@ -4,6 +4,14 @@ import { useEffect, useRef } from "react";
 import { usePreferences } from "@/lib/preferences";
 import { usePointerMotion } from "./settings";
 
+// The page doesn't hear when the pointer moves onto a video. So the ring already goes away next to
+// one, a little further than its own size, and never stays behind on it.
+const NEAR = 32;
+const nearVideo = (x: number, y: number) => [...document.querySelectorAll("iframe")].some((frame) => {
+  const { left, top, right, bottom, width } = frame.getBoundingClientRect();
+  return width > 0 && x > left - NEAR && x < right + NEAR && y > top - NEAR && y < bottom + NEAR;
+});
+
 // A soft lens behind the content and a small ring that trails the native cursor.
 export function CursorEffects() {
   const { cursor } = usePreferences();
@@ -42,7 +50,8 @@ export function CursorEffects() {
     function move(event: PointerEvent) {
       const target = event.target;
       if (event.pointerType !== "mouse" || !(target instanceof Element) ||
-          target.closest("input, textarea, select, [contenteditable], iframe")) {
+          target.closest("input, textarea, select, [contenteditable]") ||
+          nearVideo(event.clientX, event.clientY)) {
         hide();
         return;
       }

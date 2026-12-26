@@ -278,10 +278,23 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 ### 7.7 Other Apps
 
 - About: the first screen holds the name (two lines at most), the introduction, a small photo, and four facts, and the next heading already shows below them, also on a phone and in a window on a small laptop. Then the story, what I'm learning now, one timeline of study and experience, interests with a small picture of each project, photos of activities, and technologies linked to the projects that used them. The status, the learning list, and the photos are left out while their data or files are missing. No skill percentages.
+- Music: the owner's playlist with the YouTube video of each song, see 7.8.
 - Projects: search, category, and technology filters. "Live" and "Open source" appear once a project has such a link. In a window with a preview, a click selects and a double-click or Enter opens; everywhere else items are plain links.
 - GitHub: the heatmap and total, counts by type, recent repositories, and recent activity.
 - CV: built from the site's data. It prints from the window through a hidden frame (`lib/print.ts`).
 - Contact: the form shows only when `profile.email` is set. It validates, then opens the visitor's email app; nothing is sent from the site.
+
+### 7.8 Music
+
+- The playlist on the left on a slightly lighter, rounded surface, the video with its title on the right, and one row of controls below. In windows narrower than 54rem and on phones: the video, the controls, the playlist, in one screen. Play is the only filled button.
+- The window is dark in both themes, title bar included (`dark` in `data/apps.ts`, `.always-dark` in `globals.css`). The accent follows the settings.
+- One player for the whole site (`lib/music.ts`), through the YouTube IFrame Player API with `youtube-nocookie.com`. Nothing loads from YouTube until play is pressed, and nothing plays by itself when a page opens. Thumbnails pass through the site's own image route, so they don't contact YouTube from the visitor's browser either.
+- The widget, the search, and the `songs` command control the same player. Playing opens the window.
+- Closing the window, or leaving its page, stops the song and removes the player. In the dock the song waits and goes on from the same second. The iframe never moves in the page, because it would load again.
+- Nothing lies on top of the video: no buttons, no text, no cursor effects. It is at least 480 × 270 in a window and never less than 200 pixels high. Thumbnails to click are at least 120 × 70.
+- A video that can't be played makes way for a short message, a link to YouTube, and the next song.
+- On touch screens the volume is left to the device.
+- No logo, name, or icon of a music service.
 
 ## 8. Homepage: The Desktop
 
@@ -294,7 +307,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 | Clock: time, date, Jambi (WIB), and the weather there | 2 × 1 | 3,1 | The visitor's device clock, Open-Meteo |
 | Quick notes: a note from the owner, and the visitor's own | 2 × 2 | 3,2 | `welcomeNote` in `data/profile.ts`, and the visitor's text, saved in their browser |
 | GitHub activity: total and heatmap of the last 17 weeks, and the total of the year when it is higher | 3 × 1 | 5,1 | GitHub API |
-| Songs I listen to, or Currently learning while there are no songs. Not on six columns, which are full | 3 × 1 | 5,2 | `data/songs.ts`, `data/learning.ts` |
+| On repeat: the current song of the Music app, with previous, play, and next. Not on six columns, which are full; there, Music is in the dock and the View menu | 3 × 1 | 5,2 | `data/songs.ts` |
 | Pinned projects: three or four, as a list | 3 × 1 | 5,3 | `data/projects.ts` |
 
 These are the first places. Widgets can be moved:

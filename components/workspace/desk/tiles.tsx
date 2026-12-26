@@ -4,14 +4,13 @@ import { Suspense, type ReactNode } from "react";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { currentRole } from "@/data/experience";
 import { bio, currentWork, profile } from "@/data/profile";
-import { learning } from "@/data/learning";
 import { getPinnedProjects, projectHref, projects } from "@/data/projects";
-import { songs } from "@/data/songs";
 import { formatNumber } from "@/lib/format";
 import { githubLogin } from "@/lib/github";
 import { getText } from "@/lib/text/server";
 import { cn } from "@/lib/utils";
 import { ActivityNotice, describeCalendar, formatDay, getOtherRepositories, Heatmap, lastWeeks, loadCalendar, RepositoryDate } from "./github";
+import { OnRepeat } from "./on-repeat";
 import { Polaroid } from "./polaroid";
 
 // Small widgets for the desktop grid. Their full versions are on /ringkasan.
@@ -142,39 +141,9 @@ export async function GitHubTile({ className }: { className?: string }) {
   );
 }
 
-// Songs, or what the owner is learning while there are none in data/songs.ts.
 export async function SongsTile({ className }: { className?: string }) {
-  const { language, text } = await getText();
-  const items = songs.length
-    ? songs.map(({ title, artist, url, note }) => ({ key: url, title, note, href: url, aside: artist }))
-    : learning.map(({ date, title, href }) => ({
-        key: date + title.en, title: title[language], note: undefined, href, aside: <time dateTime={date}>{formatDay(date, language)}</time>,
-      }));
-  if (!items.length) return null;
-  return (
-    <Tile id="desk-songs" title={songs.length ? text.songs : text.about.learning} className={className}>
-      <ul className="my-auto text-(length:--tile-text) leading-[1.43]">
-        {items.slice(0, 3).map(({ key, title, note, href, aside }, index) => (
-          <li
-            key={key}
-            className={cn(
-              "relative flex items-baseline justify-between gap-3 border-t border-border py-3 first:border-t-0 desk:py-0.5",
-              items.length < 3 ? "desk:[@container_widget_(min-height:168px)]:py-[calc(var(--cell)*0.05)]" : "desk:[@container_widget_(min-height:168px)]:py-1",
-              // Rows to tap are higher, so two fit.
-              href && "desk:pointer-coarse:py-2",
-              index > 1 && "desk:pointer-coarse:hidden",
-            )}
-          >
-            <p className="min-w-0 font-medium">
-              {href ? <a href={href} className="site-link after:absolute after:inset-0 pointer-coarse:after:-inset-y-0.5">{title}</a> : title}
-              {note && <span className="font-normal text-muted-foreground"> {note}</span>}
-            </p>
-            <span className="shrink-0 text-(length:--tile-small) text-muted-foreground">{aside}</span>
-          </li>
-        ))}
-      </ul>
-    </Tile>
-  );
+  const { text } = await getText();
+  return <Tile id="desk-songs" title={text.songs} className={className}><OnRepeat /></Tile>;
 }
 
 export async function PinnedTile({ className }: { className?: string }) {

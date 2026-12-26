@@ -1,10 +1,10 @@
-import { songs } from "@/data/songs";
 import { WIDGETS_KEY } from "@/lib/preference-options";
 import { createStore } from "@/lib/store";
 import { MENU_BAR, type Area } from "../window-geometry";
 
 // Sizes in cells and first positions (column, row), for the seven and six column grids. The six column
 // grid is full without the songs, so they have no place there, and .desk-widget hides them.
+// The Music app is still in the dock and in the View menu.
 export const widgets = {
   profile: { label: { en: "Profile", id: "Profil" }, size: [2, 2], wide: [1, 1], narrow: [1, 1] },
   clock: { label: { en: "Clock", id: "Jam" }, size: [2, 1], wide: [3, 1], narrow: [3, 1] },
@@ -12,11 +12,7 @@ export const widgets = {
   notes: { label: { en: "Quick notes", id: "Catatan cepat" }, size: [2, 2], wide: [3, 2], narrow: [5, 1] },
   github: { label: { en: "GitHub activity", id: "Aktivitas GitHub" }, size: [3, 1], wide: [5, 1], narrow: [4, 3] },
   pinned: { label: { en: "Pinned projects", id: "Proyek pilihan" }, size: [3, 1], wide: [5, 3], narrow: [1, 3] },
-  // What the owner is learning, until there are songs. See SongsTile.
-  songs: {
-    label: songs.length ? { en: "Songs I listen to", id: "Lagu yang Saya Dengar" } : { en: "Currently learning", id: "Sedang dipelajari" },
-    size: [3, 1], wide: [5, 2], narrow: null,
-  },
+  songs: { label: { en: "On repeat", id: "Sering diputar" }, size: [3, 1], wide: [5, 2], narrow: null },
 } as const;
 
 export type WidgetId = keyof typeof widgets;

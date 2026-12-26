@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { setLanguage, useLanguage, useText } from "@/components/providers/language-provider";
 import { apps } from "@/data/apps";
 import { profile } from "@/data/profile";
+import { songs } from "@/data/songs";
 import { languages, type Pair } from "@/lib/language";
 import { accents, themes, timesOfDay, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
@@ -16,6 +17,7 @@ import { AppIcon } from "./app-icon";
 import { startArranging, tidyWidgets } from "./desk/widget-actions";
 import { useDesk, useLaunch } from "./launch";
 import { openShortcuts } from "./shortcuts-dialog";
+import { usePlaySong } from "./use-play-song";
 import { useThemeSwitch } from "./use-theme-switch";
 import { closeAll, focusedWindow, minimizeAll, toggleOverview, useWindows } from "./window-store";
 
@@ -46,6 +48,7 @@ function useItems(projects: readonly PaletteProject[]): Item[] {
   const ui = useText();
   const text = ui.palette;
   const launch = useLaunch();
+  const playSong = usePlaySong();
   const router = useRouter();
   const desk = useDesk();
   const windows = useWindows();
@@ -60,6 +63,10 @@ function useItems(projects: readonly PaletteProject[]): Item[] {
     ...projects.map(({ slug, title, category, keywords }): Item => ({
       id: `project-${slug}`, group: text.projects, label: title, hint: category, keywords: `${keywords} case study studi kasus`,
       icon: <AppIcon id="projects" className="size-6" />, run: () => launch(`/projects/${slug}`),
+    })),
+    ...songs.map(({ title, artist, youtubeId }, index): Item => ({
+      id: `song-${youtubeId}`, group: text.songs, label: title, hint: artist, keywords: "music song play youtube musik lagu putar",
+      icon: <AppIcon id="music" className="size-6" />, run: () => playSong(index),
     })),
     { id: "theme", group: text.actions, label: text.switchTheme, keywords: "theme mode toggle tema", icon: glyph(MoonStar), run: toggle },
     ...(profile.githubUrl ? [{
