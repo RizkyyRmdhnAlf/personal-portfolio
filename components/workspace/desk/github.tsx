@@ -15,6 +15,7 @@ import { Widget, WidgetLink } from "./widget";
 const { timeZone } = profile;
 const day = { day: "numeric", month: "short" } as const;
 
+const DAY = 24 * 60 * 60 * 1000;
 const parse = (date: string) => new Date(`${date}T00:00:00Z`);
 export const formatDay = (date: string, language: Language) =>
   dateFormat(language, { ...day, timeZone: "UTC" }).format(parse(date));
@@ -36,11 +37,22 @@ export async function loadCalendar(): Promise<Calendar | null> {
   return activity.ok ? activity.data.events : null;
 }
 
-export function describeCalendar(calendar: Calendar, language: Language) {
+// Only the last weeks of a calendar, counted again. Weeks from before it starts have no counts.
+export function lastWeeks(calendar: Calendar, count: number): Calendar {
+  const weeks = calendar.weeks.slice(-count);
+  while (weeks.length < count) {
+    const monday = parse(weeks[0][0].date).getTime();
+    weeks.unshift(Array.from({ length: 7 }, (_, index) => ({ date: new Date(monday + (index - 7) * DAY).toISOString().slice(0, 10), count: null })));
+  }
+  const counts = weeks.flat().map((day) => day.count ?? 0);
+  return { ...calendar, weeks, total: counts.reduce((sum, value) => sum + value, 0), activeDays: counts.filter(Boolean).length };
+}
+
+export function describeCalendar(calendar: Calendar, language: Language, during?: string) {
   const { total, activeDays, from, source } = calendar;
   const text = pageText[language].github;
   const contributions = source === "contributions";
-  const period = contributions ? text.lastYear : text.since(formatDay(from, language));
+  const period = during ?? (contributions ? text.lastYear : text.since(formatDay(from, language)));
   return total
     ? `${countOf(total, calendar, language)} ${text.onDays(formatNumber(activeDays, language), activeDays === 1)} ${period}.`
     : `${text.none(contributions)} ${period}.`;

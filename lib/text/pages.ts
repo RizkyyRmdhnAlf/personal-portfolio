@@ -181,6 +181,22 @@ const source = {
     since: { en: "Since", id: "Sejak" },
   },
 
+  songs: { en: "Songs I listen to", id: "Lagu yang Saya Dengar" },
+
+  weather: {
+    label: { en: "Weather:", id: "Cuaca:" },
+    source: { en: "Weather data by Open-Meteo", id: "Data cuaca dari Open-Meteo" },
+    kinds: {
+      clear: { en: "Clear", id: "Cerah" },
+      partly: { en: "Partly cloudy", id: "Cerah berawan" },
+      cloudy: { en: "Cloudy", id: "Berawan" },
+      fog: { en: "Foggy", id: "Berkabut" },
+      drizzle: { en: "Drizzle", id: "Gerimis" },
+      rain: { en: "Rain", id: "Hujan" },
+      storm: { en: "Thunderstorm", id: "Hujan petir" },
+    },
+  },
+
   github: {
     intro: {
       en: "What I've been pushing, straight from the GitHub API.",
@@ -189,7 +205,12 @@ const source = {
     workingOn: { en: "Currently working on", id: "Sedang dikerjakan" },
     contributions: { en: "Contributions", id: "Kontribusi" },
     githubContributions: { en: "GitHub contributions", id: "Kontribusi GitHub" },
-    contributionsInYear: { en: "contributions in the last year", id: "kontribusi dalam setahun terakhir" },
+    contributionsInWeeks: {
+      en: (one: boolean, weeks: number) => `${one ? "contribution" : "contributions"} in the last ${weeks} weeks`,
+      id: (_one: boolean, weeks: number) => `kontribusi dalam ${weeks} minggu terakhir`,
+    },
+    inLastYear: { en: (count: string) => `${count} in the last year`, id: (count: string) => `${count} dalam setahun terakhir` },
+    lastWeeks: { en: (weeks: number) => `in the last ${weeks} weeks`, id: (weeks: number) => `dalam ${weeks} minggu terakhir` },
     publicActivity: { en: "Public activity", id: "Aktivitas publik" },
     publicActivity90: { en: "Public activity, last 90 days", id: "Aktivitas publik, 90 hari terakhir" },
     publicEvents: { en: "public events", id: "aktivitas publik" },

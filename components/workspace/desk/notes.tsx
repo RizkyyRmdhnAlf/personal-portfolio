@@ -45,8 +45,8 @@ function Scratchpad({ labelledBy, onUse }: { labelledBy: string; onUse?: () => v
 
 const tabs = ["welcome", "yours"] as const;
 
-// With `welcome`, the paper has two tabs: a note from the owner, and the visitor's own notes.
-export function Notes({ welcome, className }: { welcome?: readonly NoteLine[]; className?: string }) {
+// With `welcome`, the paper has two tabs: a signed note from the owner, and the visitor's own notes.
+export function Notes({ welcome, signature, className }: { welcome?: readonly NoteLine[]; signature?: string; className?: string }) {
   const { notes: text } = useText();
   const saved = notes.useValue().trim() !== "";
   const [chosen, choose] = useState<(typeof tabs)[number]>();
@@ -92,8 +92,9 @@ export function Notes({ welcome, className }: { welcome?: readonly NoteLine[]; c
             ))}
           </div>
           <div className="note-panels flex min-h-0 grow flex-col">
-            <div {...panel("welcome")} className="note-lines mt-1 min-h-0 grow font-mono desk:overflow-y-auto text-[0.8125rem] pointer-coarse:text-[0.875rem]">
+            <div {...panel("welcome")} className={cn("note-lines mt-1 flex-col font-mono", active === "welcome" && "flex")}>
               {welcome.map((line) => <Line key={line.text} {...line} />)}
+              <p className="mt-auto self-end">{signature}</p>
             </div>
             <div {...panel("yours")} className={cn("min-h-0 grow flex-col", active === "yours" && "flex")}>
               {/* Once in use, clearing the text does not switch tabs. */}

@@ -56,7 +56,7 @@ lib/store.ts      small external store, optionally saved to localStorage
 | Widget positions | `localStorage`, `rizky-os-widgets` | `desk/widget-grid.ts` has the rules. Empty means the first arrangement. Hidden until placed on load, so nothing jumps. |
 | Mission Control, arranging | Memory | End when a window opens or the desk is left. |
 | Language | Cookie, `rizky-os-language` | Read by `proxy.ts`. English when absent. A change reloads the page; windows and notes stay. |
-| Theme | `next-themes` | Light, dark, or system. |
+| Theme | `next-themes` | Time of day (default), light, dark, or system. |
 | Accent, background, time of day, dock size, cursor, motion | `localStorage`, `rizky-os` | Mirrored to data attributes on `<html>`. |
 | Notes, explorer view | `localStorage`, `rizky-os-notes`, `rizky-os-explorer` | Never sent anywhere. |
 | Project category | Address, `/projects?category=web` | On the page only. In a window it is local state. |
@@ -116,20 +116,20 @@ lib/store.ts      small external store, optionally saved to localStorage
 - [x] 2. Window manager: resize from 8 sides, snap, saved position, new title bar, dock opens windows from anywhere
 - [x] 3. App contents: GitHub window, large name in About, project search and filters, terminal files, dock size, contact form (waiting for an email address)
 - [x] 4. Dock bounce, Mission Control, draggable widgets with "Tidy widgets", right-click menu
-- [ ] 4b. Music widget, postponed by the owner. Its cells stay empty.
+- [ ] 4b. Music widget, see B2.
 - [x] 5. Small screens, accessibility, and tests (`npm test`)
 
 ### Before publishing (stages, each reviewed by the owner)
 - [ ] A. Content. The code is ready: email, form, copy button, and CV links in Contact, Summary, and on phones, code and demo buttons in the project preview, real covers in place of the illustrations. Waiting for the data in section 9.
 - [x] B1. Larger cells on wide screens, up to 200px, with a fourth pinned project and contents that scale
-- [ ] B2. Music widget. Waiting for the song list and the text of section 6.1.
+- [ ] B2. Music widget. The widget is there: it shows the songs of `data/songs.ts`, and "Currently learning" while that file is empty. Waiting for the song list and the text of section 6.1 for the rest: the player window, the `songs` command, and the View menu entry on six columns.
 - [x] C. English and Indonesian, with the translations checked by the owner, and the flowing river wallpaper
 - [x] D. Metadata, sitemap, structured data, pictures for shared links, checks on GitHub, and deployment steps in `README.md`
 
 ## 9. Needed from the owner
 
 - The address of the site, as `NEXT_PUBLIC_SITE_URL` in the hosting environment.
-- The text of section 6.1 (music widget) from the earlier prompt, before the music widget is built.
+- The text of section 6.1 (music widget) from the earlier prompt, before the player window is built, and the songs.
 - `GITHUB_TOKEN` in the hosting environment, for the contribution calendar.
 - Real project covers and screenshots, an About photo, and HMIF photos.
 - `public/cv.pdf`, and the public email address and LinkedIn URL in `data/profile.ts`.

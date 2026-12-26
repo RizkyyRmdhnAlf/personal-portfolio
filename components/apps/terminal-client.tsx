@@ -44,7 +44,7 @@ export function TerminalClient({ github, focus }: { github: Summary; focus: bool
   const count = useRef(0);
   const field = useRef<HTMLInputElement>(null);
   const inputId = useId();
-  const { theme = "system", change } = useThemeSwitch();
+  const { theme = "time", change } = useThemeSwitch();
   const launch = useLaunch();
   const language = useLanguage();
   const { terminal: text } = useText();

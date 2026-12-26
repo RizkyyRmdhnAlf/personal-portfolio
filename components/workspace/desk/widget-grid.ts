@@ -1,8 +1,10 @@
+import { songs } from "@/data/songs";
 import { WIDGETS_KEY } from "@/lib/preference-options";
 import { createStore } from "@/lib/store";
 import { MENU_BAR, type Area } from "../window-geometry";
 
-// Sizes in cells and first positions (column, row), for the seven and six column grids.
+// Sizes in cells and first positions (column, row), for the seven and six column grids. The six column
+// grid is full without the songs, so they have no place there, and .desk-widget hides them.
 export const widgets = {
   profile: { label: { en: "Profile", id: "Profil" }, size: [2, 2], wide: [1, 1], narrow: [1, 1] },
   clock: { label: { en: "Clock", id: "Jam" }, size: [2, 1], wide: [3, 1], narrow: [3, 1] },
@@ -10,14 +12,21 @@ export const widgets = {
   notes: { label: { en: "Quick notes", id: "Catatan cepat" }, size: [2, 2], wide: [3, 2], narrow: [5, 1] },
   github: { label: { en: "GitHub activity", id: "Aktivitas GitHub" }, size: [3, 1], wide: [5, 1], narrow: [4, 3] },
   pinned: { label: { en: "Pinned projects", id: "Proyek pilihan" }, size: [3, 1], wide: [5, 3], narrow: [1, 3] },
+  // What the owner is learning, until there are songs. See SongsTile.
+  songs: {
+    label: songs.length ? { en: "Songs I listen to", id: "Lagu yang Saya Dengar" } : { en: "Currently learning", id: "Sedang dipelajari" },
+    size: [3, 1], wide: [5, 2], narrow: null,
+  },
 } as const;
 
 export type WidgetId = keyof typeof widgets;
 export type Cell = { col: number; row: number };
-export type Layout = Record<WidgetId, Cell>;
+// The songs are left out where there is no room for them.
+export type Layout = Record<Exclude<WidgetId, "songs">, Cell> & { songs?: Cell };
 export type Grid = { cols: number; rows: number; narrow: boolean };
 
 export const widgetIds = Object.keys(widgets) as WidgetId[];
+const always = widgetIds.filter((id) => id !== "songs") as Exclude<WidgetId, "songs">[];
 export const GAP = 16;
 const MARGIN = 24;
 const ICONS = 120;
@@ -54,9 +63,9 @@ export function gridFor({ width, height, bottom }: Area): Grid & { cell: number 
 }
 
 export function defaultLayout({ narrow }: Grid): Layout {
-  return Object.fromEntries(widgetIds.map((id) => {
-    const [col, row] = widgets[id][narrow ? "narrow" : "wide"];
-    return [id, { col, row }];
+  return Object.fromEntries(widgetIds.flatMap((id) => {
+    const cell = widgets[id][narrow ? "narrow" : "wide"];
+    return cell ? [[id, { col: cell[0], row: cell[1] }]] : [];
   })) as Layout;
 }
 
@@ -131,38 +140,47 @@ function rearrange(placed: Partial<Layout>, waiting: { id: WidgetId; near: Cell 
 
 const area = (id: WidgetId) => widgets[id].size[0] * widgets[id].size[1];
 
-// The saved arrangement, adapted to this screen. Falls back to the first one when it can't fit.
+// The saved arrangement, adapted to this screen. Falls back to the first one when it can't fit. The
+// songs take what the others leave, so an arrangement from before they existed stays as it was.
 export function resolveLayout(saved: Partial<Layout> | null, grid: Grid): Layout {
   const first = defaultLayout(grid);
   if (!saved) return first;
   const placed: Partial<Layout> = {};
   const waiting: { id: WidgetId; near: Cell }[] = [];
-  for (const id of widgetIds) {
+  for (const id of always) {
     const wanted = saved[id] ?? first[id];
     const cell = clampCell(id, wanted, grid);
     if (cell.col === wanted.col && cell.row === wanted.row && isFree(id, cell, placed)) placed[id] = cell;
     else waiting.push({ id, near: cell });
   }
   const bySize = (list: typeof waiting) => list.sort((a, b) => area(b.id) - area(a.id));
-  return settle(placed, bySize(waiting), grid)
-    ?? rearrange({}, bySize(widgetIds.map((id) => ({ id, near: clampCell(id, saved[id] ?? first[id], grid) }))), grid)
-    ?? first;
+  const layout = settle(placed, bySize(waiting), grid)
+    ?? rearrange({}, bySize(always.map((id) => ({ id, near: clampCell(id, saved[id] ?? first[id], grid) }))), grid);
+  if (!layout) return first;
+  if (!first.songs) return layout;
+  return settle(layout, [{ id: "songs", near: clampCell("songs", saved.songs ?? first.songs, grid) }], grid) ?? layout;
 }
 
 // Moves one widget. The ones in its way go to the nearest free spot or trade places with it. If
-// that isn't enough, the others shift too. Null when nothing fits.
+// that isn't enough, the others shift too, and then the songs give up their place. Null when nothing fits.
 export function moveWidget(layout: Layout, id: WidgetId, to: Cell, grid: Grid): Layout | null {
+  const moved = shift(layout, id, to, grid);
+  if (moved || !layout.songs || id === "songs") return moved;
+  return shift({ ...layout, songs: undefined }, id, to, grid);
+}
+
+function shift(layout: Layout, id: WidgetId, to: Cell, grid: Grid): Layout | null {
   const cell = clampCell(id, to, grid);
   const placed: Partial<Layout> = { [id]: cell };
   const displaced: WidgetId[] = [];
-  for (const other of widgetIds) {
-    if (other === id) continue;
-    if (overlaps(id, cell, other, layout[other])) displaced.push(other);
+  const others = widgetIds.filter((other) => other !== id && layout[other]);
+  for (const other of others) {
+    if (overlaps(id, cell, other, layout[other]!)) displaced.push(other);
     else placed[other] = layout[other];
   }
   displaced.sort((a, b) => area(b) - area(a));
-  return settle(placed, displaced.map((other) => ({ id: other, near: layout[other] })), grid)
-    ?? settle(placed, displaced.map((other) => ({ id: other, near: layout[id] })), grid)
-    ?? rearrange({ [id]: cell }, widgetIds.filter((other) => other !== id)
-      .sort((a, b) => area(b) - area(a)).map((other) => ({ id: other, near: layout[other] })), grid);
+  return settle(placed, displaced.map((other) => ({ id: other, near: layout[other]! })), grid)
+    ?? settle(placed, displaced.map((other) => ({ id: other, near: layout[id]! })), grid)
+    ?? rearrange({ [id]: cell }, others
+      .sort((a, b) => area(b) - area(a)).map((other) => ({ id: other, near: layout[other]! })), grid);
 }

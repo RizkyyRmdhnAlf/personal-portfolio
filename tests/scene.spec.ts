@@ -217,3 +217,106 @@ test("the sky is left out of print, and the sun of small screens", async ({ page
   await expect(page.locator(".sky")).toBeHidden();
   await expect(page.locator(".sky-orb")).toBeHidden();
 });
+
+for (const [width, height] of [[1907, 902], [1440, 780], [1366, 768], [1136, 640], [1024, 768]]) {
+  test(`the sun and the moon stay clear of everything at ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    for (const [time, scene] of [["07:00:00", "morning"], ["13:00:00", "day"], ["21:00:00", "night"]]) {
+      await page.clock.setFixedTime(wib(time));
+      await openDesk(page);
+      const orb = (await page.locator(".sky-orb").boundingBox())!;
+      const icon = (await page.locator("[data-icon=contact]").boundingBox())!;
+      const label = (await page.locator("[data-icon=contact] span").boundingBox())!;
+      expect(Math.abs(orb.x + orb.width / 2 - icon.x - icon.width / 2), "in the middle of the icons").toBeLessThan(1);
+      const gap = orb.y - label.y - label.height;
+      if (scene === "morning") expect(gap).toBeGreaterThan(39);
+      else expect(Math.abs(gap - 40), `${scene}: 40px below the label`).toBeLessThan(1.5);
+      if (scene === "morning" && width >= 1440) expect(height - orb.y - orb.height).toBeCloseTo(24, 0);
+      expect(orb.y + orb.height).toBeLessThanOrEqual(height);
+      const covering = await page.locator("[data-widget], [data-icon], .dock-base").evaluateAll((all, sun) => all.filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.right > sun.x && box.left < sun.x + sun.width && box.bottom > sun.y && box.top < sun.y + sun.height;
+      }).length, orb);
+      expect(covering, scene).toBe(0);
+    }
+  });
+}
+
+test("without room below the icons there is no sun", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await openDesk(page);
+  await expect(page.locator(".sky")).toBeVisible();
+  await expect(page.locator(".sky-orb")).toBeHidden();
+});
+
+const light = "rgb(235, 230, 217)";
+const dark = "rgb(14, 20, 17)";
+const body = (page: Page) => page.locator("body");
+const saveTheme = (page: Page, theme: string) => page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`new visitors get the theme of the hour from the first frame, with a ${colorScheme} system`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    // The background in the first frames.
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      (function look() {
+        if (document.body) seen.push(getComputedStyle(document.body).backgroundColor);
+        if (seen.length < 15) requestAnimationFrame(look);
+      })();
+    });
+    for (const [time, color] of [["07:00:00", light], ["13:00:00", light], ["21:00:00", dark]]) {
+      await page.clock.setFixedTime(wib(time));
+      await page.goto("/");
+      const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+      await expect.poll(async () => (await seen()).length).toBeGreaterThanOrEqual(15);
+      expect([...new Set(await seen())], time).toEqual([color]);
+    }
+    await expect(root(page)).toHaveCSS("color-scheme", "dark");
+    // Nothing is saved for them until they choose.
+    expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
+  });
+}
+
+for (const [theme, colorScheme, color] of [["light", "dark", light], ["dark", "light", dark], ["system", "light", light], ["system", "dark", dark]] as const) {
+  test(`a saved ${theme} theme is kept at every hour, with a ${colorScheme} system`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await saveTheme(page, theme);
+    for (const time of ["13:00:00", "21:00:00"]) {
+      await page.clock.setFixedTime(wib(time));
+      await openDesk(page, "/?open=settings");
+      await expect(body(page)).toHaveCSS("background-color", color);
+      await expect(windowOf(page, "settings").getByRole("radio", { name: { light: "Light", dark: "Dark", system: "System" }[theme], exact: true })).toBeChecked();
+      expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(theme);
+    }
+  });
+}
+
+test("the theme turns dark at 18:00 without a reload, also without a scene", async ({ page }) => {
+  for (const timeOfDay of ["auto", "off"]) {
+    await page.clock.setFixedTime(wib("17:59:00"));
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [PREFERENCES_KEY, JSON.stringify({ timeOfDay })]);
+    await openDesk(page);
+    await expect(body(page)).toHaveCSS("background-color", light);
+    await page.clock.setFixedTime(wib("18:00:00"));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(body(page)).toHaveCSS("background-color", dark);
+  }
+});
+
+test("the theme by time of day can be chosen again, and the button in the bar switches from it", async ({ page }) => {
+  await page.clock.setFixedTime(wib("21:00:00"));
+  await openDesk(page, "/?open=settings");
+  const themes = windowOf(page, "settings").getByRole("radiogroup", { name: "Theme" });
+  await expect(themes.getByRole("radio", { name: "Time of day" })).toBeChecked();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(body(page)).toHaveCSS("background-color", light);
+  await expect(themes.getByRole("radio", { name: "Light" })).toBeChecked();
+  await themes.getByText("Time of day", { exact: true }).click();
+  await expect(body(page)).toHaveCSS("background-color", dark);
+  await page.reload();
+  await expect(themes.getByRole("radio", { name: "Time of day" })).toBeChecked();
+  await expect(body(page)).toHaveCSS("background-color", dark);
+});

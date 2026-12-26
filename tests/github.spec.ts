@@ -49,8 +49,12 @@ test("the current work comes first, then the latest repositories, and the calend
 
   const activity = widget(page, "github");
   await expect(activity.locator("strong")).toHaveText("12");
-  await expect(activity).toContainText("contributions in the last year");
-  await expect(activity.locator(".heatmap")).toBeVisible();
+  await expect(activity).toContainText("contributions in the last 17 weeks");
+  await expect(activity).toContainText("60 in the last year");
+  // Seventeen columns of days, with the names of the months above them.
+  const columns = await activity.locator(".heat-cell").evaluateAll((cells) => new Set(cells.map((cell) => (cell as HTMLElement).style.gridColumnStart)).size);
+  expect(columns).toBe(17);
+  await expect(activity.locator(".heatmap .text-meta").first()).toHaveText(/^[A-Z][a-z]{2}$/);
   // The token stays on the server.
   expect(await page.content()).not.toContain("not-a-real-token");
 });
@@ -60,7 +64,11 @@ test("a rejected token is left out, so the public data still shows", async ({ pa
   await openDesk(page);
   await expect(rows(page).getByRole("link")).toHaveText(["sample-one", "sample-two"]);
   await expect(widget(page, "github").locator("strong")).toHaveText("3");
-  await expect(widget(page, "github")).toContainText("public events");
+  const activity = widget(page, "github");
+  await expect(activity).toContainText("public events");
+  // Only 90 days are known. The weeks before are empty, not zero, and there is no total for the year.
+  await expect(activity.locator('.heat-cell[data-level="none"]').first()).toBeVisible();
+  await expect(activity).not.toContainText("in the last year");
 });
 
 test("without any activity there is a message instead of a zero", async ({ page }) => {
@@ -79,16 +87,35 @@ test("when GitHub fails, the current work stays and the activity says so", async
   await expectNotice(page, "GitHub activity is unavailable right now.");
 });
 
+test("the clock shows the weather, and nothing in its place when it can't be loaded", async ({ page }) => {
+  await answer("working");
+  await openDesk(page);
+  const clock = widget(page, "clock");
+  await expect(clock).toContainText("28°C");
+  await expect(clock).toContainText("Partly cloudy");
+  await expect(clock.locator("[data-weather]")).toHaveAttribute("data-weather", "partly");
+  await expect(clock.getByRole("link")).toHaveAttribute("href", "https://open-meteo.com/");
+  await page.context().addCookies([{ name: LANGUAGE_COOKIE, value: "id", url: githubSite }]);
+  await openDesk(page);
+  await expect(clock).toContainText("Cerah berawan");
+
+  await answer("failing");
+  await openDesk(page);
+  await expect(clock.locator("time")).toHaveText(/^\d\d:\d\d$/);
+  await expect(clock.locator("svg, a")).toHaveCount(0);
+  await expect(clock).not.toContainText("°");
+});
+
 for (const state of ["working", "badToken", "empty", "failing"] as const) {
-  test(`both widgets fit every screen while GitHub is ${state}`, async ({ page }) => {
+  test(`the widgets fit every screen while GitHub is ${state}`, async ({ page }) => {
     await answer(state);
     for (const { value } of languages) {
       await page.context().addCookies([{ name: LANGUAGE_COOKIE, value, url: githubSite }]);
-      for (const [width, height] of [[1024, 600], [1440, 780], [1907, 902], [390, 844]]) {
+      for (const [width, height] of [[1024, 600], [1136, 640], [1440, 780], [1907, 902], [390, 844]]) {
         await page.setViewportSize({ width, height });
         // Phones have no clock in the menu bar to wait for.
         await (width < 1024 ? page.goto("/") : openDesk(page));
-        for (const id of ["now", "github"]) {
+        for (const id of ["clock", "now", "github"]) {
           const fits = await widget(page, id).locator(".tile").evaluate((tile) =>
             tile.scrollHeight <= tile.clientHeight + 1 && tile.scrollWidth <= tile.clientWidth + 1);
           expect(fits, `${id} at ${width}px in ${value}`).toBe(true);

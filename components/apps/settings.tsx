@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, LayoutPanelTop, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
+import { Clock, LayoutPanelTop, Monitor, Moon, RotateCcw, Sun, SunMoon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { PageHeader, type Level } from "@/components/layout/page-header";
 import { setLanguage, useLanguage, useText } from "@/components/providers/language-provider";
@@ -11,15 +11,11 @@ import { getApp } from "@/data/apps";
 import { profile } from "@/data/profile";
 import { languages } from "@/lib/language";
 import { notify } from "@/lib/notice";
-import { accents, defaultPreferences, dockSizes, timesOfDay, wallpapers } from "@/lib/preference-options";
+import { accents, defaultPreferences, dockSizes, themes, timesOfDay, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { useHydrated } from "@/lib/store";
 
-const themes = [
-  { value: "light", icon: Sun },
-  { value: "dark", icon: Moon },
-  { value: "system", icon: Monitor },
-] as const;
+const themeIcons = { time: SunMoon, light: Sun, dark: Moon, system: Monitor };
 
 function Group({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   const id = useId();
@@ -90,12 +86,15 @@ export function SettingsApp({ level = 1 }: { level?: Level }) {
             </Choice>
           ))}
         </Group>
-        <Group label={text.settings.theme}>
-          {themes.map(({ value, icon: Icon }) => (
-            <Choice key={value} name={`${scope}-theme`} value={value} label={text.themes[value]} checked={hydrated && theme === value} onSelect={() => change(value)}>
-              <Icon size={16} aria-hidden="true" />
-            </Choice>
-          ))}
+        <Group label={text.settings.theme} note={text.settings.themeNote}>
+          {themes.map((value) => {
+            const Icon = themeIcons[value];
+            return (
+              <Choice key={value} name={`${scope}-theme`} value={value} label={text.themes[value]} checked={hydrated && theme === value} onSelect={() => change(value)}>
+                <Icon size={16} aria-hidden="true" />
+              </Choice>
+            );
+          })}
         </Group>
         <Group label={text.settings.accent}>
           {accents.map(({ value, label }) => (
@@ -151,7 +150,7 @@ export function SettingsApp({ level = 1 }: { level?: Level }) {
           </button>
           <button
             type="button"
-            onClick={() => { setPreferences(defaultPreferences); change("system"); }}
+            onClick={() => { setPreferences(defaultPreferences); change("time"); }}
             className="site-link inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-accent"
           >
             <RotateCcw size={15} aria-hidden="true" />
@@ -169,7 +168,7 @@ function SceneSample({ value }: { value: (typeof timesOfDay)[number]["value"] })
     <span data-scene={value} aria-hidden="true" className="relative h-[1.125rem] w-7 overflow-hidden rounded-sm border border-border bg-background">
       {value !== "off" && (
         <span className="absolute inset-0 bg-linear-to-b from-(--scene-top) to-(--scene-bottom)">
-          <span className="absolute top-(--scene-orb-top) right-1 size-1.5 rounded-full bg-(--scene-orb)" />
+          <span className="absolute top-[calc(62%-48%*var(--scene-orb-rise))] right-1 size-1.5 rounded-full bg-(--scene-orb)" />
         </span>
       )}
     </span>

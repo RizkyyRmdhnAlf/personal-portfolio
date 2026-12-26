@@ -206,7 +206,7 @@ function startRiver(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
     readColors();
     if (changes.some(({ attributeName }) => attributeName === "data-scene")) fadingUntil = performance.now() + SCENE_FADE;
   });
-  colors.observe(root, { attributeFilter: ["data-theme", "data-accent", "data-scene", "class"] });
+  colors.observe(root, { attributeFilter: ["data-theme", "data-time-theme", "data-accent", "data-scene", "class"] });
   window.addEventListener("resize", resize);
   frame = requestAnimationFrame((now) => {
     last = now;

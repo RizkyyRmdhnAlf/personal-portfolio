@@ -42,6 +42,8 @@ BROWSERS=all npm test                       # PowerShell: $env:BROWSERS="all"; n
 
 `NEXT_PUBLIC_SITE_URL` is built into the pages, so a change needs a new build. For local use, copy `.env.example` to `.env.local`, which Git ignores, and fill in the values there.
 
+The weather in the clock widget comes from [Open-Meteo](https://open-meteo.com/), which is free for non-commercial use and needs no key. The place is `coordinates` in `data/profile.ts`.
+
 ## Checks on GitHub
 
 `.github/workflows/checks.yml` runs lint, the TypeScript check, the build, and the tests in Chrome on every pull request. It needs no secrets. When a test fails, its trace is attached to the run as `test-results`.
@@ -72,7 +74,7 @@ From then on, a push to `main` updates the site, and every pull request gets its
 | `next`, `react`, `react-dom` | Framework, server rendering, routing |
 | `tailwindcss` | Styles, with the design tokens in `app/globals.css` |
 | `motion` | Dock springs and window animations |
-| `next-themes` | Light, dark, and system theme without a flash |
+| `next-themes` | Theme by time of day, light, dark, or system, without a flash |
 | `lucide-react` | Small interface icons. App icons are drawn for this project. |
 | `clsx`, `tailwind-merge` | Combining class names |
 | `@playwright/test` (development) | End-to-end tests |

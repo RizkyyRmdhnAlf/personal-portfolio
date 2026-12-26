@@ -42,7 +42,7 @@ test("the pictures exist in both languages", async ({ request }) => {
 });
 
 test("the pictures use the colors of the dark theme", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/");
   const colors = await page.evaluate((names) => {
     const style = getComputedStyle(document.documentElement);

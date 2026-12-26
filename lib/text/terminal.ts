@@ -21,8 +21,8 @@ const source = {
     whoami: { en: "Show who this workspace belongs to", id: "Tampilkan pemilik ruang kerja ini" },
     neofetch: { en: "A summary of this system", id: "Ringkasan sistem ini" },
     theme: {
-      en: "Change the theme: theme light, dark, or system",
-      id: "Ganti tema: theme light, dark, atau system",
+      en: "Change the theme: theme time, light, dark, or system",
+      id: "Ganti tema: theme time, light, dark, atau system",
     },
     clear: { en: "Clear the screen", id: "Bersihkan layar" },
   },
@@ -70,8 +70,8 @@ const source = {
   screen: { en: "screen", id: "layar" },
   themeSet: { en: (theme: string) => `Theme set to ${theme}.`, id: (theme: string) => `Tema diganti ke ${theme}.` },
   themeUsage: {
-    en: "Usage: theme light, theme dark, or theme system",
-    id: "Cara pakai: theme light, theme dark, atau theme system",
+    en: "Usage: theme time, theme light, theme dark, or theme system",
+    id: "Cara pakai: theme time, theme light, theme dark, atau theme system",
   },
   notFound: {
     en: (name: string) => `${name}: command not found. Type help to see what's available.`,

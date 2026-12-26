@@ -7,7 +7,7 @@ import { setLanguage, useLanguage, useText } from "@/components/providers/langua
 import { apps } from "@/data/apps";
 import { profile } from "@/data/profile";
 import { languages, type Pair } from "@/lib/language";
-import { accents, timesOfDay, wallpapers } from "@/lib/preference-options";
+import { accents, themes, timesOfDay, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { copyText } from "@/lib/notice";
 import { createStore } from "@/lib/store";
@@ -82,7 +82,7 @@ function useItems(projects: readonly PaletteProject[]): Item[] {
       { id: "show-desk", group: text.actions, label: text.minimizeAll, keywords: "show desk hide sembunyikan", icon: glyph(Minus), run: minimizeAll },
       { id: "close-all", group: text.actions, label: text.closeAll, keywords: "quit exit keluar", icon: glyph(X), run: closeAll },
     ] : []),
-    ...(["light", "dark", "system"] as const).map((theme): Item => ({
+    ...themes.map((theme): Item => ({
       id: `theme-${theme}`, group: text.settings, label: text.theme(ui.themes[theme].toLowerCase()), keywords: `appearance mode tema ${theme}`, searchOnly: true,
       icon: glyph(MoonStar), run: () => change(theme),
     })),

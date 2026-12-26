@@ -4,6 +4,7 @@ import { bio, profile, socialLinks } from "@/data/profile";
 import { projectHref, projects } from "@/data/projects";
 import { technologies, technologyCategories } from "@/data/technologies";
 import type { Language } from "./language";
+import { themes, type ThemeChoice } from "./preference-options";
 import { terminalText } from "./text/terminal";
 
 // A simulated shell over the portfolio data. It only looks things up; nothing is executed.
@@ -15,7 +16,7 @@ export type Context = { language: Language; github: Summary; folder: Folder; the
 export type Output = {
   lines: Line[];
   clear?: boolean;
-  theme?: "light" | "dark" | "system";
+  theme?: ThemeChoice;
   folder?: Folder;
   // A path on this site to open.
   open?: string;
@@ -25,7 +26,6 @@ export type Command = keyof (typeof terminalText)["en"]["commands"];
 const commands = Object.keys(terminalText.en.commands) as Command[];
 
 type Handler = (argument: string, context: Context) => Output;
-const themes = ["light", "dark", "system"] as const;
 const muted = (text: string): Line => ({ text, tone: "muted" });
 const failure = (text: string): Output => ({ lines: [{ text, tone: "error" }] });
 

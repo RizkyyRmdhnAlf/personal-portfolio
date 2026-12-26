@@ -11,6 +11,7 @@ const source = {
   loading: { en: "Loading", id: "Memuat" },
   newTab: { en: "(opens in a new tab)", id: "(terbuka di tab baru)" },
   themes: {
+    time: { en: "Time of day", id: "Suasana waktu" },
     light: { en: "Light", id: "Terang" },
     dark: { en: "Dark", id: "Gelap" },
     system: { en: "System", id: "Sistem" },
@@ -52,6 +53,7 @@ const source = {
     notesCopied: { en: "Quick notes copied", id: "Catatan cepat disalin" },
     projectsAsGrid: { en: "Projects as grid", id: "Proyek sebagai grid" },
     projectsAsList: { en: "Projects as list", id: "Proyek sebagai daftar" },
+    timeTheme: { en: "Theme by time of day", id: "Tema ikut suasana waktu" },
     lightTheme: { en: "Light theme", id: "Tema terang" },
     darkTheme: { en: "Dark theme", id: "Tema gelap" },
     systemTheme: { en: "Match system theme", id: "Ikuti tema sistem" },
@@ -95,6 +97,10 @@ const source = {
     tidy: { en: "Tidy widgets", id: "Rapikan widget" },
     tidied: { en: "Widgets are back in place", id: "Widget sudah kembali ke tempatnya" },
     alreadyTidy: { en: "Widgets are already in place", id: "Widget sudah rapi" },
+    hidden: {
+      en: (name: string) => `No room left for ${name}. Tidy widgets brings it back.`,
+      id: (name: string) => `Tidak ada ruang lagi untuk ${name}. Rapikan widget menampilkannya lagi.`,
+    },
     howToArrange: { en: "Drag a widget, or use Tab and the arrow keys", id: "Seret widget, atau pakai Tab dan tombol panah" },
     noRoom: { en: "There is no room for it there", id: "Tidak ada ruang di sana" },
     noRoomThatWay: { en: "There is no room in that direction", id: "Tidak ada ruang ke arah itu" },
@@ -190,6 +196,10 @@ const source = {
     },
     language: { en: "Language", id: "Bahasa" },
     theme: { en: "Theme", id: "Tema" },
+    themeNote: {
+      en: "By time of day, it is light in the morning and during the day, and dark at night.",
+      id: "Menurut suasana waktu, tema terang saat pagi dan siang, dan gelap saat malam.",
+    },
     accent: { en: "Accent color", id: "Warna aksen" },
     background: { en: "Background", id: "Latar" },
     timeOfDay: { en: "Time of day", id: "Suasana waktu" },

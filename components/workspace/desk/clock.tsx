@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { useLanguage, useText } from "@/components/providers/language-provider";
 import { dateFormat, timeFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -11,13 +11,15 @@ function subscribe(update: () => void) {
 }
 
 // The owner's local time, wherever the visitor is. Empty on the server, so nothing goes stale.
-export function Clock({ timeZone, label, place, compact, className }: {
+export function Clock({ timeZone, label, place, compact, className, children }: {
   timeZone: string;
   label: string;
   place: string;
   // The desktop widget: hours and minutes with the date and place below.
   compact?: boolean;
   className?: string;
+  // To the right of the time in the desktop widget.
+  children?: ReactNode;
 }) {
   const language = useLanguage();
   const { clock: text } = useText();
@@ -32,13 +34,16 @@ export function Clock({ timeZone, label, place, compact, className }: {
   if (compact) {
     const [city] = place.split(",");
     return (
-      <section aria-label={text.label(city)} className={cn("panel tile flex flex-col justify-between", className)}>
-        <time dateTime={date ? time.slice(0, 5) : undefined} className="block font-display text-[calc(var(--cell)*0.378)] leading-[0.9] font-medium tracking-[-0.05em]">
-          {time.slice(0, 5)}
-        </time>
-        <p className="mt-3 min-h-10 text-(length:--tile-text) leading-[1.43] desk:mt-0">
-          {date && <>{date} <span className="block text-muted-foreground">{city} ({label})</span></>}
-        </p>
+      <section aria-label={text.label(city)} className={cn("panel tile flex justify-between gap-3", className)}>
+        <div className="flex flex-col justify-between">
+          <time dateTime={date ? time.slice(0, 5) : undefined} className="block font-display text-[calc(var(--cell)*0.378)] leading-[0.9] font-medium tracking-[-0.05em]">
+            {time.slice(0, 5)}
+          </time>
+          <p className="mt-3 min-h-10 text-(length:--tile-text) leading-[1.43] desk:mt-0">
+            {date && <>{date} <span className="block text-muted-foreground">{city} ({label})</span></>}
+          </p>
+        </div>
+        {children}
       </section>
     );
   }

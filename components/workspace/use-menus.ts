@@ -7,7 +7,7 @@ import { profile } from "@/data/profile";
 import { viewStore } from "@/lib/explorer-view";
 import { copyText } from "@/lib/notice";
 import { notes } from "@/lib/notes";
-import { wallpapers } from "@/lib/preference-options";
+import { themes, wallpapers } from "@/lib/preference-options";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { printPage } from "@/lib/print";
 import { openPalette } from "./command-palette";
@@ -25,8 +25,8 @@ export type Menu = { name: string; groups: MenuItem[][] };
 
 const SUMMARY = "/ringkasan";
 
-// The app in front: the focused window on the desktop, otherwise the page itself. The empty
-// desk has no label.
+// The app in front: the focused window on the desktop, otherwise the page itself. On the empty
+// desk that is the workspace.
 export function useActiveApp() {
   const pathname = usePath();
   const language = useLanguage();
@@ -34,7 +34,7 @@ export function useActiveApp() {
   const top = focusedWindow(useWindows());
   const desk = useDesk();
   const shown = desk ? top : resolveApp(pathname);
-  const label = pathname === SUMMARY ? summary : shown ? getApp(shown.id).label[language] : undefined;
+  const label = pathname === SUMMARY ? summary : shown ? getApp(shown.id).label[language] : "Rizky OS";
   return { label, shown, window: desk ? top : undefined, desk, pathname };
 }
 
@@ -90,8 +90,8 @@ export function useMenus(): Menu[] {
           { label: text.projectsAsGrid, checked: view === "grid", run: () => viewStore.set("grid") },
           { label: text.projectsAsList, checked: view === "list", run: () => viewStore.set("list") },
         ]] : []),
-        (["light", "dark", "system"] as const).map((value) => ({
-          label: { light: text.lightTheme, dark: text.darkTheme, system: text.systemTheme }[value],
+        themes.map((value) => ({
+          label: { time: text.timeTheme, light: text.lightTheme, dark: text.darkTheme, system: text.systemTheme }[value],
           checked: theme === value,
           run: () => change(value),
         })),

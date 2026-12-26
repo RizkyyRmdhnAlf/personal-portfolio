@@ -15,10 +15,14 @@ const THRESHOLD = 6;
 function placement(id: WidgetId, at?: Cell) {
   const { size: [w, h], wide, narrow } = widgets[id];
   return {
-    "--w": w, "--h": h, "--col": wide[0], "--row": wide[1], "--narrow-col": narrow[0], "--narrow-row": narrow[1],
+    "--w": w, "--h": h, "--col": wide[0], "--row": wide[1],
+    ...(narrow && { "--narrow-col": narrow[0], "--narrow-row": narrow[1] }),
     ...(at && { "--at-col": at.col, "--at-row": at.row }),
   } as CSSProperties;
 }
+
+// Whether the songs had a place before a move and lost it.
+const leavesOut = (before: Layout) => !!before.songs && !currentLayout().layout.songs;
 
 // Swallows the click that follows a drag, before any link sees it.
 function ignoreNextClick() {
@@ -29,14 +33,16 @@ function ignoreNextClick() {
 
 export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode }) {
   const { desk: text } = useText();
-  const label = widgets[id].label[useLanguage()];
+  const language = useLanguage();
+  const label = widgets[id].label[language];
   const desk = useDesk();
   const area = useArea();
   const saved = layoutStore.useValue();
   const editing = arranging.useValue() && desk;
   const element = useRef<HTMLDivElement>(null);
   const press = useRef<{ x: number; y: number; moved: boolean; release: AbortController } | null>(null);
-  const at = useMemo(() => (area.width && saved ? resolveLayout(saved, gridFor(area))[id] : undefined), [area, id, saved]);
+  const layout = useMemo(() => (area.width && saved ? resolveLayout(saved, gridFor(area)) : undefined), [area, saved]);
+  const at = layout?.[id];
 
   // The desk can go away in the middle of a drag.
   useEffect(() => () => {
@@ -72,7 +78,7 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
 
     const { grid, layout } = currentLayout();
     const pitch = gridFor(area).cell + GAP;
-    const from = layout[id];
+    const from = layout[id]!;
     const cell = clampCell(id, { col: from.col + Math.round(dx / pitch), row: from.row + Math.round(dy / pitch) }, grid);
     const target = dropTarget.get();
     if (target?.cell.col !== cell.col || target.cell.row !== cell.row) {
@@ -90,10 +96,12 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
     delete element.current?.dataset.dragging;
     ignoreNextClick();
     const { layout } = currentLayout();
-    const stays = !target || (target.cell.col === layout[id].col && target.cell.row === layout[id].row);
+    const from = layout[id]!;
+    const stays = !target || (target.cell.col === from.col && target.cell.row === from.row);
     const next = drop && !stays ? planMove(id, target.cell) : undefined;
     commitLayout(next ?? undefined);
     if (drop && !stays && !next) notify(text.noRoom);
+    if (next && leavesOut(layout)) notify(text.hidden(widgets.songs.label[language]));
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -102,7 +110,7 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
     event.preventDefault();
     const { grid, layout } = currentLayout();
     // The next place in that direction where the others still fit around it.
-    let to = layout[id];
+    let to = layout[id]!;
     let next: Layout | null = null;
     while (!next) {
       const further = clampCell(id, { col: to.col + step[0], row: to.row + step[1] }, grid);
@@ -111,7 +119,8 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
       next = planMove(id, to);
     }
     if (next) commitLayout(next);
-    notify(next ? text.movedTo(label, to.col, to.row) : text.noRoomThatWay);
+    if (next && leavesOut(layout)) notify(text.hidden(widgets.songs.label[language]));
+    else notify(next ? text.movedTo(label, to.col, to.row) : text.noRoomThatWay);
   }
 
   return (
@@ -119,6 +128,7 @@ export function DeskWidget({ id, children }: { id: WidgetId; children: ReactNode
       ref={element}
       data-widget={id}
       className="desk-widget"
+      hidden={desk && !!layout && !at}
       style={placement(id, at)}
       onPointerDown={onPointerDown}
       onDragStart={(event) => { if (desk) event.preventDefault(); }}

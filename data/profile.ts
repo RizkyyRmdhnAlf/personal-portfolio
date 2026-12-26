@@ -9,6 +9,8 @@ type Profile = {
   // IANA time zone and its local abbreviation, used for the local time display.
   timeZone: string;
   timeZoneLabel: string;
+  // Where the weather on the desk is from. The city, not an address.
+  coordinates: { latitude: number; longitude: number };
   education: { university: string; startYear: number };
   // Each interest links to archive projects in the same filter group.
   interests: { label: string; projectCategory: ProjectFilterCategory }[];
@@ -57,6 +59,7 @@ export const profile: Profile = {
   location: `Jambi, ${country}`,
   timeZone: "Asia/Jakarta",
   timeZoneLabel: "WIB",
+  coordinates: { latitude: -1.61, longitude: 103.61 },
   education: { university, startYear },
   interests: [
     { label: "Software Development", projectCategory: "web" },

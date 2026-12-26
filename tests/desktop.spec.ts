@@ -67,6 +67,17 @@ test("the summary has a working CV link and every contact that is set", async ({
   await expect(main.locator('a[href^="mailto:"]')).toHaveCount(profile.email ? 2 : 0);
 });
 
+test("the menu bar names the app in front", async ({ page }) => {
+  await openDesk(page);
+  const name = page.getByRole("banner").getByRole("paragraph").first();
+  await expect(name).toHaveText("Rizky OS");
+  await expect(name).toHaveCSS("font-weight", "700");
+  await dockItem(page, "projects").click();
+  await expect(name).toHaveText("Projects");
+  await windowOf(page, "projects").getByRole("button", { name: "Close Projects" }).click();
+  await expect(name).toHaveText("Rizky OS");
+});
+
 test("theme and settings survive a reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await openDesk(page, "/?open=settings");
@@ -123,6 +134,7 @@ test("the note from Rizky links to the summary, a project, and the search", asyn
     "Curious? Start with EduConnect.",
     "Love shortcuts? Press Ctrl+K.",
     "Drag things around. You can't break anything.",
+    "- Rizky",
   ]);
   // Only these words can be clicked, and they look like links.
   await expect(note.locator("a, button")).toHaveText(["Summary", "EduConnect", "Ctrl+K"]);

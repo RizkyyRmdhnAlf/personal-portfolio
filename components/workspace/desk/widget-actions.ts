@@ -28,7 +28,8 @@ export function commitLayout(next: Layout | null | undefined) {
   const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-widget]"));
   const before = elements.map((element) => element.getBoundingClientRect());
   elements.forEach((element) => { element.style.translate = ""; });
-  if (next !== undefined) flushSync(() => layoutStore.set(next));
+  // What the new layout has no room for keeps the place it was saved with.
+  if (next !== undefined) flushSync(() => layoutStore.set(next && { ...layoutStore.get(), ...next }));
   if (!motionAllowed()) return;
   elements.forEach((element, index) => {
     const now = element.getBoundingClientRect();

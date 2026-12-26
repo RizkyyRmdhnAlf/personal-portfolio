@@ -100,17 +100,17 @@ Ink #17201B, forest #2F5F42, pine #1F4330, moss #9BBF95, bone #EFE8D6, ochre #DB
 
 ### 3.4 Time of day
 
-The background has three scenes, by the clock in Jambi (`profile.timeZone`), the same as the clock widget. Only the background changes. Widgets, windows, and the theme stay as the visitor set them.
+The background has three scenes, by the clock in Jambi (`profile.timeZone`), the same as the clock widget. The background changes, and so does the theme for visitors who keep it on "Time of day" (section 18).
 
-| Scene | Hours | Sky, top | Sky, bottom | Lines | Glints | Sun or moon | Its top edge |
+| Scene | Hours | Sky, top | Sky, bottom | Lines | Glints | Sun or moon | Its place |
 |---|---|---|---|---|---|---|---|
-| Morning | 5:00 to 9:59 | #F4D3B0 | #EFE6D3 | #CFB594 | #B4532F | #E8A04C | 62% |
-| Day | 10:00 to 17:59 | #BFDDD8 | #E9EBDD | #A3BFB4 | #2E5C3C | #F0C35A | 14% |
-| Night | 18:00 to 4:59 | #0B1226 | #111C1C | #26353A | #9FCF9F | #EFE8D6 | 16% |
+| Morning | 5:00 to 9:59 | #F4D3B0 | #EFE6D3 | #CFB594 | #B4532F | #E8A04C | 24px above the bottom of the screen |
+| Day | 10:00 to 17:59 | #BFDDD8 | #E9EBDD | #A3BFB4 | #2E5C3C | #F0C35A | 40px below the Contact label |
+| Night | 18:00 to 4:59 | #0B1226 | #111C1C | #26353A | #9FCF9F | #EFE8D6 | 40px below the Contact label |
 
 - `data-scene` on `<html>` holds the scene, and `--scene-*` in `globals.css` its colors. `preferencesScript` sets it before the first paint. `scene-clock.tsx` checks again every minute and when the tab is opened again.
 - From back to front: `.sky`, the river lines or grid, the sun or moon, then icons and widgets.
-- The sun and the moon are flat circles of 110px with their left edge at 86.5%, without a glow, and only on screens with room for the desktop. Widgets and icons may cover them.
+- The sun and the moon are flat circles of 110px without a glow, in the middle of the icon column on the right, where no widget can go. Nothing on the desktop covers them. Below 632px of height there is no room under the icons, so they are hidden. Below 1440px of width a full dock could reach that column, so in the morning they stay above it.
 - The visitor can keep one scene, or choose Off for the theme's own background with lines and glints in the theme and accent colors.
 - Text right on the background gets the class `on-scene`: icon labels, the footer below an app page, and the 404 page. It follows the sky instead of the theme, and keeps the visitor's accent in the version that suits that sky. Icon labels are #1B211D on #F8F5EC by day and #EBE8DA on #0E1411 at night. Muted text is #434A40 on the light skies, because the light theme's own muted color falls just short of 4.5:1 there. A test checks every scene, theme, and accent.
 - The sky is left out of print and forced colors.
@@ -220,9 +220,9 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 ### 7.1 Menu Bar
 
 - Fixed and solid. 32px on the desktop, 48px on small screens.
-- Left: the R mark, the active app's name in bold (nothing on the empty desk), then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
+- Left: the R mark, the active app's name in bold ("Rizky OS" on the empty desk), then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
 - Right: Summary, search, language, theme, and the visitor's own date and time.
-- Small screens show the mark, the page's name (none on Home), Summary, language, and theme, and tablets search as well. Phones search from More in the tab bar. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
+- Small screens show the mark, the page's name ("Rizky OS" on Home), Summary, language, and theme, and tablets search as well. Phones search from More in the tab bar. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
 - The language button shows both languages, ID / EN, with the current one brighter.
 - The first Tab stop is "Skip to content".
 - Keyboard: arrows move between menus and items, a letter jumps to an item, Escape closes.
@@ -269,7 +269,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 ### 7.6 Settings
 
-- Theme, accent color, background (flowing river, river, grid, plain), time of day (automatic, morning, day, night, off), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
+- Theme (time of day, light, dark, system), accent color, background (flowing river, river, grid, plain), time of day (automatic, morning, day, night, off), dock size, cursor effects, reduced motion, a reset of windows and widgets, and a reset of the settings.
 - Stored in the browser only. Applied before the first paint, so nothing flashes.
 
 ### 7.7 Other Apps
@@ -288,22 +288,22 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 |---|---|---|---|
 | Profile: portrait, name (`h1`), study, role, status, About me, CV | 2 × 2 | 1,1 | `data/profile.ts`, `data/experience.ts` |
 | Currently working on: the current work, then up to two repositories | 2 × 1 | 1,3 | `currentWork` in `data/profile.ts`, GitHub |
-| Clock: time, date, Jambi (WIB) | 2 × 1 | 3,1 | The visitor's device clock |
+| Clock: time, date, Jambi (WIB), and the weather there | 2 × 1 | 3,1 | The visitor's device clock, Open-Meteo |
 | Quick notes: a note from the owner, and the visitor's own | 2 × 2 | 3,2 | `welcomeNote` in `data/profile.ts`, and the visitor's text, saved in their browser |
-| GitHub activity: total and heatmap | 3 × 1 | 5,1 | GitHub API |
-| Reserved for the music widget, empty until it is built | 3 × 1 | 5,2 | |
+| GitHub activity: total and heatmap of the last 17 weeks, and the total of the year | 3 × 1 | 5,1 | GitHub API |
+| Songs I listen to, or Currently learning while there are no songs. Not on six columns, which are full | 3 × 1 | 5,2 | `data/songs.ts`, `data/learning.ts` |
 | Pinned projects: three or four, as a list | 3 × 1 | 5,3 | `data/projects.ts` |
 
 These are the first places. Widgets can be moved:
 
 - Drag a widget by any part except the notes' writing area. A dashed outline shows where it will land: green when it fits, clay when it doesn't. A click without a drag still opens its link.
-- Widgets snap to the cells and never overlap. The ones in the way move to the nearest free cells, or trade places. If nothing fits, the widget glides back.
+- Widgets snap to the cells and never overlap. The ones in the way move to the nearest free cells, or trade places. When there is no other way, the songs widget gives up its place, and a message says so. It comes back when there is room, or with "Tidy widgets". If nothing fits, the widget glides back.
 - The arrangement is saved in the browser. A smaller screen adapts it and a larger one brings it back. Screens with room for more cells offer them.
 - "Arrange widgets" gives every widget a handle for the arrow keys. It minimizes the windows, and ends with Done, Escape, or when a window opens.
 - "Tidy widgets" returns everything to the first places.
 - Right-click the empty desktop for a menu: Tidy widgets, Arrange widgets, the four backgrounds, the time of day, Summary, and Settings. The time of day is also in Settings and the palette, and the rest in the View menu, so nothing depends on a right-click.
 
-The note paper has two tabs. "From Rizky" comes first and points to Summary, a project, and the search. "Your notes" is the visitor's own and comes first once something is saved in it. Lines about the keyboard and about moving widgets show only where they are true. On Summary the paper is only for the visitor, without tabs.
+The note paper has two tabs. "From Rizky" comes first and points to Summary, a project, and the search. "Your notes" is the visitor's own and comes first once something is saved in it. Lines about the keyboard and about moving widgets show only where they are true. On Summary the paper is only for the visitor, without tabs. On the desktop the size of the letters and the distance between the lines follow the paper, so the note always fills it without scrolling. It has room for eight lines of about 29 characters and the signature.
 
 Desktop icons on the right: Projects, CV, About Me, Contact. A click selects; a double-click, Enter, or a tap opens.
 
@@ -319,12 +319,14 @@ Every item shows real information or does something useful. Anything without ver
 
 - A `<section>` labelled by a short `h2`, in sentence case.
 - An optional link at the top right.
+- The weather is small and optional: temperature, condition, and an icon of our own. It is hidden when it can't be loaded, and links to Open-Meteo, as its license asks.
 - Loading: a skeleton. Failure: say plainly that the data is unavailable and point to GitHub.
 
 ### 8.3 GitHub Data
 
 - Only the confirmed account (`RizkyyRmdhnAlf`).
 - With a server-side `GITHUB_TOKEN`, the official contribution calendar for the last year. Without one, public events from the last 90 days, labelled "public events" and never "contributions".
+- The desktop widget shows 17 weeks, and its number counts only those. Weeks the source doesn't cover are dashed outlines, not zeros.
 - Never fabricate, pad, or estimate counts. When there is nothing to show, because loading failed or there was no activity, the widget has a short message and a "View on GitHub" button in the middle, without a number or a chart.
 - The current work stays when GitHub is down.
 - The server log names only the endpoint and the status of a failed request.
@@ -528,8 +530,9 @@ Support:
 - Light theme
 - Dark theme
 - System preference
+- Time of day: light in the morning and during the day, dark at night, by the scene of section 3.4. The default for visitors who never chose a theme. Choices made before it existed stay.
 
-Use next-themes.
+Use next-themes. It writes the choice to `data-theme`; for the time of day, `data-time-theme` says which of the two it is, set together with the scene.
 
 Theme requirements:
 
@@ -625,7 +628,7 @@ Before approving a design, verify:
 - No unnecessary glassmorphism.
 - No repetitive rounded cards.
 - No unnecessary bento grid. Every widget earns its place with real data.
-- No filler widgets (weather, music, quotes) without a reason to exist.
+- No filler widgets (quotes, stocks) without a reason to exist. The weather is part of the clock, because it tells about Jambi, and the songs are the owner's own.
 - No Apple assets: no logo, app icons, wallpaper, SF Pro, or system blue and purple.
 - No fake achievements.
 - No fake project metrics.

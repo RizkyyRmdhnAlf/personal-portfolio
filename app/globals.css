@@ -14,7 +14,8 @@
   @media (min-width: 64rem) and (max-width: 70.99rem) and (min-height: 35.5rem) { @slot; }
 }
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* The dark theme, chosen by the visitor or because it is night. data-time-theme is set by showScene(). */
+@custom-variant dark (&:where(:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"]), :is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"]) *));
 
 /* Registered as colors, so they can fade when the time of day changes. */
 @property --scene-top { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -24,7 +25,7 @@
 @property --scene-orb { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --scene-label { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --scene-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --scene-orb-top { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --scene-orb-rise { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 /* The colors of the light theme, and of what stands right on a light sky (.on-scene). */
 :root,
@@ -73,7 +74,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root[data-theme="dark"],
+:root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"]),
 :root[data-scene="night"] .on-scene {
   --background: #0e1411;
   --panel: #161e19;
@@ -88,7 +89,7 @@
   --shadow: 0 0 0;
 }
 
-:root[data-theme="dark"] {
+:root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"]) {
   --paper: #efe8d6;
   --photo: #efe8d6;
 }
@@ -99,11 +100,11 @@
 :root:is([data-scene="morning"], [data-scene="day"])[data-accent="clay"] .on-scene { --accent: #97401f; --accent-hover: #752f14; }
 :root[data-accent="lake"],
 :root:is([data-scene="morning"], [data-scene="day"])[data-accent="lake"] .on-scene { --accent: #235c62; --accent-hover: #17454a; }
-:root[data-theme="dark"][data-accent="ochre"],
+:root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"])[data-accent="ochre"],
 :root[data-scene="night"][data-accent="ochre"] .on-scene { --accent: #e3b45f; --accent-hover: #f0ca86; }
-:root[data-theme="dark"][data-accent="clay"],
+:root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"])[data-accent="clay"],
 :root[data-scene="night"][data-accent="clay"] .on-scene { --accent: #eb9b79; --accent-hover: #f6b89d; }
-:root[data-theme="dark"][data-accent="lake"],
+:root:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"])[data-accent="lake"],
 :root[data-scene="night"][data-accent="lake"] .on-scene { --accent: #8ec9cb; --accent-hover: #afdfe0; }
 
 /* The background per time of day, whatever the theme. Without :root, so the samples in Settings
@@ -114,7 +115,7 @@
   --scene-line: #cfb594;
   --scene-glint: #b4532f;
   --scene-orb: #e8a04c;
-  --scene-orb-top: 62%;
+  --scene-orb-rise: 0;
 }
 
 [data-scene="day"] {
@@ -123,7 +124,7 @@
   --scene-line: #a3bfb4;
   --scene-glint: #2e5c3c;
   --scene-orb: #f0c35a;
-  --scene-orb-top: 14%;
+  --scene-orb-rise: 1;
 }
 
 [data-scene="night"] {
@@ -132,7 +133,7 @@
   --scene-line: #26353a;
   --scene-glint: #9fcf9f;
   --scene-orb: #efe8d6;
-  --scene-orb-top: 16%;
+  --scene-orb-rise: 1;
 }
 
 :root:is([data-scene="morning"], [data-scene="day"]) { --scene-label: #f8f5ec; --scene-ink: #1b211d; }
@@ -152,7 +153,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :root[data-scene-fade]:not([data-motion="reduce"], [data-scene="off"]) {
     transition: 2s ease;
-    transition-property: --scene-top, --scene-bottom, --scene-line, --scene-glint, --scene-orb, --scene-orb-top, --scene-label, --scene-ink;
+    transition-property: --scene-top, --scene-bottom, --scene-line, --scene-glint, --scene-orb, --scene-orb-rise, --scene-label, --scene-ink;
   }
 }
 
@@ -220,7 +221,7 @@
     scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
   }
 
-  html[data-theme="dark"] {
+  html:is([data-theme="dark"], [data-theme="time"][data-time-theme="dark"]) {
     color-scheme: dark;
   }
 
@@ -317,12 +318,17 @@
     background: var(--scene-line);
   }
 
-  /* The sun or the moon, in front of the river because it comes later in the page. */
+  /* The sun or the moon, in front of the river because it comes later in the page. It has the column
+     of the desktop icons to itself, where no widget can go: from the bottom of the screen in the
+     morning (rise 0) up to 40px below the label of the last icon (rise 1). */
   .sky-orb {
+    /* The bar, the space above the icons, four icons, the gaps between them, and those 40px. */
+    --high: calc(var(--bar) + 1.5rem + 4 * (3.25rem + 2.675rem + 2px) + 3 * 0.5rem - 0.5rem - 1px + 40px);
+    --low: calc(100dvh - 110px - 1.5rem);
     display: none;
     position: fixed;
-    top: var(--scene-orb-top);
-    left: 86.5%;
+    top: calc(var(--low) + (var(--high) - var(--low)) * var(--scene-orb-rise));
+    right: 5px;
     z-index: -2;
     width: 110px;
     height: 110px;
@@ -331,8 +337,14 @@
     background: var(--scene-orb);
   }
 
-  @media (min-width: 64rem) and (min-height: 35.5rem) {
+  /* Shorter screens have no room for it below the icons. */
+  @media (min-width: 64rem) and (min-height: 39.5rem) {
     .sky-orb { display: block; }
+  }
+
+  /* With many minimized windows, the dock reaches this column here. */
+  @media (max-width: 89.99rem) {
+    .sky-orb { --low: max(var(--high), 100dvh - var(--dock-space) - 110px); }
   }
 
   :root:is([data-scene="off"], :not([data-scene])) :is(.sky, .sky-orb) { display: none; }
@@ -436,6 +448,24 @@
     .note-link { padding-block: 0.8125rem; }
   }
 
+  /* On the desk, nine lines fill the paper, and the letters are as large as lets about 29 of them fit
+     on a line. The note takes at most eight lines, then comes the signature. */
+  @media (min-width: 64rem) and (min-height: 35.5rem) {
+    .note-lines {
+      --note-line: round(down, (100cqh - 3.5rem) / 9, 1px);
+      height: calc(var(--note-line) * 9);
+      font-size: calc((100cqw - 2.5rem) / 17.7);
+    }
+
+    /* Taller tabs, and without the line about the keyboard. */
+    @media (pointer: coarse) {
+      .note-lines {
+        --note-line: round(down, (100cqh - 4.5rem) / 8, 1px);
+        height: calc(var(--note-line) * 8);
+      }
+    }
+  }
+
   :root[data-notes="pending"] .note-panels { visibility: hidden; }
 
   .row-link {
@@ -481,9 +511,14 @@
     }
 
     .desk-widget textarea { user-select: text; }
+
+    /* Six columns have no place for this one. */
+    .desk-widget[data-widget="songs"] { display: none; }
   }
 
   @media (min-width: 71rem) and (min-height: 35.5rem) {
+    .desk-widget[data-widget="songs"]:not([hidden]) { display: grid; }
+
     .desk-grid {
       --cell: clamp(128px, min((100vw - 240px) / 7, var(--fit)), 200px);
       grid-template-columns: repeat(7, var(--cell));
@@ -578,11 +613,6 @@
     .now-current { line-height: 1.35; padding-bottom: 0.25rem; }
     .now-current p { display: inline; }
     .now-current p:first-child { margin-right: 0.375rem; }
-  }
-
-  /* The smallest cells leave the note less height. */
-  @container widget (max-height: 320px) {
-    .note-lines { --note-line: 1.5rem; }
   }
 
   /* Room for a fourth project. Touch screens keep three taller rows. */

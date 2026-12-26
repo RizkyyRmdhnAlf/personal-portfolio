@@ -31,6 +31,10 @@ export const dockSizes = [
   { value: "large", label: { en: "Large", id: "Besar" } },
 ] as const;
 
+// Kept by next-themes under "theme". "time" is light in the morning and during the day, and dark at night.
+export const themes = ["time", "light", "dark", "system"] as const;
+export type ThemeChoice = (typeof themes)[number];
+
 export type Preferences = {
   accent: (typeof accents)[number]["value"];
   wallpaper: (typeof wallpapers)[number]["value"];
@@ -65,6 +69,14 @@ export function sceneFor(choice: string | undefined, timeZone: string, now: numb
   return hour >= 10 && hour < 18 ? "day" : "night";
 }
 
+// Sets the scene, and the theme that goes with it for visitors whose theme follows the time of day.
+// Without a scene, that theme still follows the clock. Also sent as text.
+export function showScene(choice: string | undefined, timeZone: string, now: number, scene: typeof sceneFor) {
+  const { dataset } = document.documentElement;
+  dataset.scene = scene(choice, timeZone, now);
+  dataset.timeTheme = scene(choice === "off" ? "auto" : choice, timeZone, now) === "night" ? "dark" : "light";
+}
+
 // Runs before first paint so saved settings never flash. Unknown values match no CSS rule. When
 // widgets were moved, they stay hidden until React has put them in their place. The same goes for the
 // note paper when there are saved notes, because it then opens on another tab.
@@ -74,21 +86,21 @@ export function sceneFor(choice: string | undefined, timeZone: string, now: numb
 // at once. Remove this when tests/small-screens.spec.ts passes without it.
 //
 // It is sent as text, so it can only use its own arguments.
-function prepare(defaults: Preferences, preferencesKey: string, widgetsKey: string, notesKey: string, timeZone: string, scene: typeof sceneFor) {
+function prepare(defaults: Preferences, preferencesKey: string, widgetsKey: string, notesKey: string, timeZone: string, show: typeof showScene, scene: typeof sceneFor) {
   const { dataset } = document.documentElement;
   try {
     Object.assign(dataset, defaults, JSON.parse(localStorage.getItem(preferencesKey) || "{}"));
     if ((localStorage.getItem(widgetsKey) || "null") !== "null") dataset.widgets = "pending";
     if (JSON.parse(localStorage.getItem(notesKey) || '""').trim()) dataset.notes = "pending";
   } catch {}
-  dataset.scene = scene(dataset.timeOfDay, timeZone, Date.now());
+  show(dataset.timeOfDay, timeZone, Date.now(), scene);
   if ("GestureEvent" in window) delete (Document.prototype as Partial<Document>).startViewTransition;
 }
 
 const settings = [defaultPreferences, PREFERENCES_KEY, WIDGETS_KEY, NOTES_KEY, profile.timeZone] as const;
-export const preferencesScript = `(${prepare})(${settings.map((value) => JSON.stringify(value))},${sceneFor})`;
+export const preferencesScript = `(${prepare})(${settings.map((value) => JSON.stringify(value))},${showScene},${sceneFor})`;
 
 // An unknown address arrives as an empty page that React fills in, and a script never runs there.
 export function prepareLate() {
-  if (!document.documentElement.dataset.accent) prepare(...settings, sceneFor);
+  if (!document.documentElement.dataset.accent) prepare(...settings, showScene, sceneFor);
 }

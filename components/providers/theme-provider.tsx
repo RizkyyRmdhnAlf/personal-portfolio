@@ -8,7 +8,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(prepareLate, []);
 
   return (
-    <NextThemesProvider attribute="data-theme" defaultTheme="system" enableSystem>
+    <NextThemesProvider attribute="data-theme" defaultTheme="time" enableSystem>
       {children}
     </NextThemesProvider>
   );

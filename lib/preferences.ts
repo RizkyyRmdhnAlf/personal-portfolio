@@ -1,5 +1,5 @@
 import { profile } from "@/data/profile";
-import { accents, defaultPreferences, dockSizes, PREFERENCES_KEY, sceneFor, timesOfDay, wallpapers, type Preferences } from "./preference-options";
+import { accents, defaultPreferences, dockSizes, PREFERENCES_KEY, sceneFor, showScene, timesOfDay, wallpapers, type Preferences } from "./preference-options";
 import { createStore } from "./store";
 
 // Settings are kept in localStorage. Each one is mirrored to a data attribute on <html>, so CSS
@@ -28,10 +28,13 @@ const store = createStore(defaultPreferences, { key: PREFERENCES_KEY, parse });
 // never while the page is loading.
 export function refreshScene() {
   const { dataset } = document.documentElement;
-  const scene = sceneFor(store.get().timeOfDay, profile.timeZone, Date.now());
-  if (dataset.scene === scene) return;
-  dataset.sceneFade = "on";
-  dataset.scene = scene;
+  const { timeOfDay } = store.get();
+  const now = Date.now();
+  const scene = sceneFor(timeOfDay, profile.timeZone, now);
+  if (dataset.scene !== scene) dataset.sceneFade = "on";
+  // Without a scene, the theme can still change with the hour.
+  else if (scene !== "off") return;
+  showScene(timeOfDay, profile.timeZone, now, sceneFor);
 }
 
 function apply(preferences: Preferences) {

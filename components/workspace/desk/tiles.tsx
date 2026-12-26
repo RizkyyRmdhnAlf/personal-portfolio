@@ -4,12 +4,14 @@ import { Suspense, type ReactNode } from "react";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { currentRole } from "@/data/experience";
 import { bio, currentWork, profile } from "@/data/profile";
+import { learning } from "@/data/learning";
 import { getPinnedProjects, projectHref, projects } from "@/data/projects";
+import { songs } from "@/data/songs";
 import { formatNumber } from "@/lib/format";
 import { githubLogin } from "@/lib/github";
 import { getText } from "@/lib/text/server";
 import { cn } from "@/lib/utils";
-import { ActivityNotice, describeCalendar, formatDay, getOtherRepositories, Heatmap, loadCalendar, RepositoryDate } from "./github";
+import { ActivityNotice, describeCalendar, formatDay, getOtherRepositories, Heatmap, lastWeeks, loadCalendar, RepositoryDate } from "./github";
 import { Polaroid } from "./polaroid";
 
 // Small widgets for the desktop grid. Their full versions are on /ringkasan.
@@ -32,17 +34,17 @@ export async function ProfileTile({ className }: { className?: string }) {
     <section aria-labelledby="desk-name" className={cn("panel tile flex flex-col justify-between gap-4", className)}>
       <div className="flex grow justify-between gap-3">
         <div className="flex min-w-0 flex-col">
-          <h1 id="desk-name" className="text-[1.4375rem] leading-[1.12] font-bold tracking-[-0.045em]">{name}</h1>
-          <p className="mt-2.5 text-[calc(var(--tile-small)+0.0625rem)] leading-snug text-muted-foreground">
+          <h1 id="desk-name" className="text-[1.4375rem] leading-[1.12] font-bold tracking-[-0.045em] desk:text-[calc(var(--cell)*0.15)]">{name}</h1>
+          <p className="mt-[calc(var(--cell)*0.06)] text-[calc(var(--tile-small)+0.0625rem)] leading-snug text-muted-foreground">
             {field}, <span className="block">{education.university}</span>
           </p>
           {lines.length > 0 && (
-            <p className="mt-auto pt-2 text-[calc(var(--tile-small)+0.0625rem)] leading-snug">
+            <p className="mt-[calc(var(--cell)*0.06)] text-[calc(var(--tile-small)+0.0625rem)] leading-snug">
               {lines.map((line) => <span key={line} className="block">{line}</span>)}
             </p>
           )}
         </div>
-        <Polaroid sizes="150px" className="mt-0.5 mr-1 w-[calc(var(--cell)*0.8)] shrink-0 self-start p-1.5 pb-1" />
+        <Polaroid tall sizes="200px" className="mt-0.5 mr-1 w-[min(var(--cell)*0.95,var(--cell)*1.784-7.875rem)] shrink-0 p-1.5 pb-1" />
       </div>
       <div className="grid grid-cols-2 gap-2 text-sm font-medium">
         <Link href="/about" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent text-background hover:bg-accent-hover motion-safe:transition-colors desk:min-h-9 desk:pointer-coarse:min-h-11">
@@ -55,6 +57,8 @@ export async function ProfileTile({ className }: { className?: string }) {
     </section>
   );
 }
+
+const WEEKS = 17;
 
 async function Loading() {
   const { ui } = await getText();
@@ -98,24 +102,25 @@ export async function NowTile({ className }: { className?: string }) {
   );
 }
 
+// The last weeks, with the whole year below when the source goes back that far.
 async function Activity() {
   const calendar = await loadCalendar();
   if (!calendar?.total) return <ActivityNotice calendar={calendar} />;
   const { language, text: { github: text } } = await getText();
   const contributions = calendar.source === "contributions";
-  const total = formatNumber(calendar.total, language);
+  const recent = lastWeeks(calendar, WEEKS);
   return (
-    <div className={cn("flex min-h-0 grow justify-between", contributions ? "flex-col" : "gap-5")}>
-      <p className={cn("text-(length:--tile-small) leading-[1.35] text-muted-foreground", contributions && "flex items-baseline gap-2")}>
-        <strong className="block font-display text-[calc(var(--cell)*0.216)] leading-none font-semibold tracking-[-0.04em] text-foreground">{total}</strong>
-        <span className="mt-1.5 block">
-          {contributions ? text.contributionsInYear : <>{text.publicEvents}<br />{text.since(formatDay(calendar.from, language))}</>}
-        </span>
-        <span className="sr-only">{describeCalendar(calendar, language)}</span>
-      </p>
-      <div className={cn("shrink-0", contributions ? "w-full" : "-mt-5 w-[calc(var(--cell)*1.42)]")}>
-        <Heatmap calendar={calendar} months={false} />
+    <div className="flex grow flex-col justify-between gap-4 desk:min-h-0 desk:flex-row">
+      <div className="min-w-0 text-(length:--tile-small) leading-[1.35] text-muted-foreground">
+        <p>
+          <strong className="mb-1.5 block font-display text-[calc(var(--cell)*0.216)] leading-none font-semibold tracking-[-0.04em] text-foreground">{formatNumber(recent.total, language)}</strong>
+          {contributions ? text.contributionsInWeeks(recent.total === 1, WEEKS) : <>{text.publicEvents}<br />{text.since(formatDay(calendar.from, language))}</>}
+          <span className="sr-only">. {describeCalendar(recent, language, contributions ? text.lastWeeks(WEEKS) : undefined)}</span>
+        </p>
+        {contributions && <p className="mt-1 text-xs">{text.inLastYear(formatNumber(calendar.total, language))}</p>}
       </div>
+      {/* On the desk, seven days and the months fill the height next to the title, and the width follows from that. */}
+      <Heatmap calendar={recent} className="max-w-none shrink-0 desk:-mt-5.5 desk:w-[calc((var(--cell)*0.784-2.625rem)/7*17+3rem)]" />
     </div>
   );
 }
@@ -133,6 +138,41 @@ export async function GitHubTile({ className }: { className?: string }) {
       </h2>
       <Suspense fallback={<Loading />}><Activity /></Suspense>
     </section>
+  );
+}
+
+// Songs, or what the owner is learning while there are none in data/songs.ts.
+export async function SongsTile({ className }: { className?: string }) {
+  const { language, text } = await getText();
+  const items = songs.length
+    ? songs.map(({ title, artist, url, note }) => ({ key: url, title, note, href: url, aside: artist }))
+    : learning.map(({ date, title, href }) => ({
+        key: date + title.en, title: title[language], note: undefined, href, aside: <time dateTime={date}>{formatDay(date, language)}</time>,
+      }));
+  if (!items.length) return null;
+  return (
+    <Tile id="desk-songs" title={songs.length ? text.songs : text.about.learning} className={className}>
+      <ul className="my-auto text-(length:--tile-text) leading-[1.43]">
+        {items.slice(0, 3).map(({ key, title, note, href, aside }, index) => (
+          <li
+            key={key}
+            className={cn(
+              "relative flex items-baseline justify-between gap-3 border-t border-border py-3 first:border-t-0 desk:py-0.5",
+              items.length < 3 ? "desk:[@container_widget_(min-height:168px)]:py-[calc(var(--cell)*0.05)]" : "desk:[@container_widget_(min-height:168px)]:py-1",
+              // Rows to tap are higher, so two fit.
+              href && "desk:pointer-coarse:py-2",
+              index > 1 && "desk:pointer-coarse:hidden",
+            )}
+          >
+            <p className="min-w-0 font-medium">
+              {href ? <a href={href} className="site-link after:absolute after:inset-0 pointer-coarse:after:-inset-y-0.5">{title}</a> : title}
+              {note && <span className="font-normal text-muted-foreground"> {note}</span>}
+            </p>
+            <span className="shrink-0 text-(length:--tile-small) text-muted-foreground">{aside}</span>
+          </li>
+        ))}
+      </ul>
+    </Tile>
   );
 }
 
