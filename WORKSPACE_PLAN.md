@@ -65,7 +65,7 @@ lib/store.ts      small external store, optionally saved to localStorage
 ## 5. GitHub data
 
 - Requests run on the server and are cached for hours, or minutes after a failure. Failures return `{ ok: false }` and show an "unavailable" message.
-- `GITHUB_TOKEN` is optional and read only on the server. With it, the desk shows the official contribution calendar (GraphQL). Without it, public events from the last 90 days, labelled as such.
+- `GITHUB_TOKEN` is optional and read only on the server. With it, the desk shows the official contribution calendar (GraphQL). Without it, or when GitHub answers 401, public events from the last 90 days, labelled as such.
 - The cache key includes the environment variables a cached function reads, so adding or changing the token fetches fresh data.
 
 ## 6. Two languages
@@ -107,7 +107,7 @@ lib/store.ts      small external store, optionally saved to localStorage
 - [x] No horizontal overflow from 320 to 1920px
 - [x] Automated accessibility checks (axe, WCAG 2.2 AA rules) on every route type
 - [x] GitHub calendar and failure states tested with a simulated API
-- [ ] Contribution calendar with a real `GITHUB_TOKEN`
+- [x] Contribution calendar with a real `GITHUB_TOKEN`
 - [x] Automated tests in Chrome, Firefox, and WebKit, Safari's engine
 - [ ] Manual screen reader test, and tests on a real iPhone, iPad, and Android phone
 

@@ -1,0 +1,100 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { profile } from "../data/profile";
+import { LANGUAGE_COOKIE, languages } from "../lib/language";
+import { github, githubSite } from "../playwright.config";
+import type { State } from "./github-server";
+import { openDesk, overflowsSideways, widget } from "./helpers";
+
+// One stand-in server answers for all of these, so they take turns.
+test.describe.configure({ mode: "serial" });
+test.use({ baseURL: githubSite });
+
+// Pages and GitHub data are cached for hours. Next.js skips both caches in draft mode, which is
+// this cookie with the id of the build, so every visit asks the stand-in server again.
+test.beforeEach(async ({ context }) => {
+  const { preview } = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"));
+  await context.addCookies([{ name: "__prerender_bypass", value: preview.previewModeId, url: githubSite }]);
+});
+
+const answer = (state: State) => fetch(`${github}/state/${state}`, { method: "PUT" });
+const rows = (page: Page) => widget(page, "now").getByRole("listitem");
+
+async function expectNotice(page: Page, message: string) {
+  const activity = widget(page, "github");
+  await expect(activity.getByText(message)).toBeVisible();
+  await expect(activity.getByRole("link", { name: "View on GitHub" })).toHaveAttribute("href", profile.githubUrl!);
+  // No number and no chart.
+  await expect(activity.locator("strong, .heatmap")).toHaveCount(0);
+  const card = (await activity.boundingBox())!;
+  const button = (await activity.getByRole("link", { name: "View on GitHub" }).boundingBox())!;
+  expect(Math.abs(button.x + button.width / 2 - (card.x + card.width / 2)), "the button is in the middle").toBeLessThan(2);
+
+  await page.goto("/ringkasan");
+  const summary = page.locator("#github");
+  await expect(summary.getByText(message)).toBeVisible();
+  await expect(summary.getByRole("link", { name: "View on GitHub" })).toBeVisible();
+  await expect(summary.locator(".heatmap")).toHaveCount(0);
+  await expect(page.locator("#now")).toContainText("Rizky OS");
+}
+
+test("the current work comes first, then the latest repositories, and the calendar shows", async ({ page }) => {
+  await answer("working");
+  await openDesk(page);
+  const work = widget(page, "now");
+  await expect(work.getByRole("paragraph").first()).toHaveText("Rizky OS");
+  await expect(work).toContainText("This portfolio, built with Next.js and TypeScript");
+  await expect(rows(page).getByRole("link")).toHaveText(["sample-one", "sample-two"]);
+  await expect(page.getByText("personal-portfolio")).toHaveCount(0);
+
+  const activity = widget(page, "github");
+  await expect(activity.locator("strong")).toHaveText("12");
+  await expect(activity).toContainText("contributions in the last year");
+  await expect(activity.locator(".heatmap")).toBeVisible();
+  // The token stays on the server.
+  expect(await page.content()).not.toContain("not-a-real-token");
+});
+
+test("a rejected token is left out, so the public data still shows", async ({ page }) => {
+  await answer("badToken");
+  await openDesk(page);
+  await expect(rows(page).getByRole("link")).toHaveText(["sample-one", "sample-two"]);
+  await expect(widget(page, "github").locator("strong")).toHaveText("3");
+  await expect(widget(page, "github")).toContainText("public events");
+});
+
+test("without any activity there is a message instead of a zero", async ({ page }) => {
+  await answer("empty");
+  await openDesk(page);
+  await expect(widget(page, "now")).toContainText("Rizky OS");
+  await expect(rows(page)).toHaveCount(0);
+  await expectNotice(page, "No contributions in the last year.");
+});
+
+test("when GitHub fails, the current work stays and the activity says so", async ({ page }) => {
+  await answer("failing");
+  await openDesk(page);
+  await expect(widget(page, "now")).toContainText("Rizky OS");
+  await expect(widget(page, "now")).toContainText("The repository list is unavailable right now.");
+  await expectNotice(page, "GitHub activity is unavailable right now.");
+});
+
+for (const state of ["working", "badToken", "empty", "failing"] as const) {
+  test(`both widgets fit every screen while GitHub is ${state}`, async ({ page }) => {
+    await answer(state);
+    for (const { value } of languages) {
+      await page.context().addCookies([{ name: LANGUAGE_COOKIE, value, url: githubSite }]);
+      for (const [width, height] of [[1024, 600], [1440, 780], [1907, 902], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        // Phones have no clock in the menu bar to wait for.
+        await (width < 1024 ? page.goto("/") : openDesk(page));
+        for (const id of ["now", "github"]) {
+          const fits = await widget(page, id).locator(".tile").evaluate((tile) =>
+            tile.scrollHeight <= tile.clientHeight + 1 && tile.scrollWidth <= tile.clientWidth + 1);
+          expect(fits, `${id} at ${width}px in ${value}`).toBe(true);
+        }
+        expect(await overflowsSideways(page)).toBe(false);
+      }
+    }
+  });
+}

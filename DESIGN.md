@@ -287,7 +287,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 | Widget | Cells | Place (7 columns) | Source |
 |---|---|---|---|
 | Profile: portrait, name (`h1`), study, role, status, About me, CV | 2 × 2 | 1,1 | `data/profile.ts`, `data/experience.ts` |
-| Currently working on: two repositories | 2 × 1 | 1,3 | GitHub |
+| Currently working on: the current work, then up to two repositories | 2 × 1 | 1,3 | `currentWork` in `data/profile.ts`, GitHub |
 | Clock: time, date, Jambi (WIB) | 2 × 1 | 3,1 | The visitor's device clock |
 | Quick notes: a note from the owner, and the visitor's own | 2 × 2 | 3,2 | `welcomeNote` in `data/profile.ts`, and the visitor's text, saved in their browser |
 | GitHub activity: total and heatmap | 3 × 1 | 5,1 | GitHub API |
@@ -325,7 +325,9 @@ Every item shows real information or does something useful. Anything without ver
 
 - Only the confirmed account (`RizkyyRmdhnAlf`).
 - With a server-side `GITHUB_TOKEN`, the official contribution calendar for the last year. Without one, public events from the last 90 days, labelled "public events" and never "contributions".
-- Never fabricate, pad, or estimate counts.
+- Never fabricate, pad, or estimate counts. When there is nothing to show, because loading failed or there was no activity, the widget has a short message and a "View on GitHub" button in the middle, without a number or a chart.
+- The current work stays when GitHub is down.
+- The server log names only the endpoint and the status of a failed request.
 - Fetch and cache on the server. The token never reaches the client.
 
 ### 8.4 Project Covers

@@ -37,10 +37,10 @@ BROWSERS=all npm test                       # PowerShell: $env:BROWSERS="all"; n
 
 | Variable | Needed | Use |
 |---|---|---|
-| `GITHUB_TOKEN` | No | Read only on the server, for the official contribution calendar. Without it, the site shows recent public events. |
+| `GITHUB_TOKEN` | No | Read only on the server, for the official contribution calendar and a higher request limit. Without it, or when GitHub rejects it, the site shows recent public events. |
 | `NEXT_PUBLIC_SITE_URL` | For the public site | The full address, with `https://`. Used for canonical addresses, the sitemap, structured data, and the pictures of shared links. Without it, the sitemap is empty and shared links have no picture. |
 
-`NEXT_PUBLIC_SITE_URL` is built into the pages, so a change needs a new build. For local use, both can go in `.env.local`, which Git ignores.
+`NEXT_PUBLIC_SITE_URL` is built into the pages, so a change needs a new build. For local use, copy `.env.example` to `.env.local`, which Git ignores, and fill in the values there.
 
 ## Checks on GitHub
 

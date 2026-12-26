@@ -3,13 +3,13 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { currentRole } from "@/data/experience";
-import { bio, profile } from "@/data/profile";
+import { bio, currentWork, profile } from "@/data/profile";
 import { getPinnedProjects, projectHref, projects } from "@/data/projects";
 import { formatNumber } from "@/lib/format";
-import { getRecentRepositories, githubLogin } from "@/lib/github";
+import { githubLogin } from "@/lib/github";
 import { getText } from "@/lib/text/server";
 import { cn } from "@/lib/utils";
-import { describeCalendar, formatDay, Heatmap, loadCalendar, RepositoryDate, Unavailable } from "./github";
+import { ActivityNotice, describeCalendar, formatDay, getOtherRepositories, Heatmap, loadCalendar, RepositoryDate } from "./github";
 import { Polaroid } from "./polaroid";
 
 // Small widgets for the desktop grid. Their full versions are on /ringkasan.
@@ -62,15 +62,17 @@ async function Loading() {
 }
 
 async function Repositories() {
-  const result = await getRecentRepositories();
-  if (!result.ok) return <Unavailable what="repositories" />;
-  if (!result.data.length) return <p className="text-sm">{(await getText()).text.github.noRecentRepositories}</p>;
+  const result = await getOtherRepositories();
+  if (!result.ok) {
+    return <p className="border-t border-border pt-1.5 text-(length:--tile-small) text-muted-foreground">{(await getText()).text.github.unavailable.repositories}</p>;
+  }
   return (
-    <ul className="my-auto text-(length:--tile-text) leading-[1.43]">
-      {result.data.slice(0, 2).map(({ name, url, language, pushedAt }) => (
-        <li key={name} className="relative flex items-baseline justify-between gap-3 border-t border-border first:border-t-0 desk:py-1.5 desk:pointer-coarse:py-2">
+    <ul className="text-(length:--tile-text) leading-[1.43]">
+      {result.data.map(({ name, url, language, pushedAt }, index) => (
+        <li key={name} className={cn("relative flex items-baseline justify-between gap-3 border-t border-border desk:py-1 desk:pointer-coarse:py-2", index > 0 && "[@container_widget_(max-height:167px)]:hidden")}>
+          {/* Smaller cells have room for one repository. */}
           {/* The whole row is the target. */}
-          <a href={url} className="site-link min-w-0 truncate py-3 font-medium after:absolute after:inset-0 desk:py-0.5 pointer-coarse:after:-inset-y-0.5">{name}</a>
+          <a href={url} className="site-link min-w-0 truncate py-3 font-medium after:absolute after:inset-0 desk:py-0 pointer-coarse:after:-inset-y-0.5">{name}</a>
           <span className="shrink-0 text-(length:--tile-small) text-muted-foreground">
             {language && `${language}, `}<RepositoryDate date={pushedAt} />
           </span>
@@ -81,18 +83,24 @@ async function Repositories() {
 }
 
 export async function NowTile({ className }: { className?: string }) {
-  if (!githubLogin) return null;
-  const { text } = await getText();
+  const { language, text } = await getText();
+  const { title, description } = currentWork[language];
   return (
     <Tile id="desk-now" title={text.github.workingOn} className={className}>
-      <Suspense fallback={<Loading />}><Repositories /></Suspense>
+      <div className="my-auto">
+        <div className="now-current">
+          <p className="text-(length:--tile-text) leading-[1.43] font-medium">{title}</p>
+          <p className="text-(length:--tile-small) leading-[1.35] text-muted-foreground">{description}</p>
+        </div>
+        {githubLogin && <Suspense fallback={<Loading />}><Repositories /></Suspense>}
+      </div>
     </Tile>
   );
 }
 
 async function Activity() {
   const calendar = await loadCalendar();
-  if (!calendar) return <Unavailable what="activity" />;
+  if (!calendar?.total) return <ActivityNotice calendar={calendar} />;
   const { language, text: { github: text } } = await getText();
   const contributions = calendar.source === "contributions";
   const total = formatNumber(calendar.total, language);

@@ -7,7 +7,9 @@ import { profile } from "@/data/profile";
 // comes from the GraphQL API. Without it, the REST API still returns public events from the
 // last 90 days (300 at most), which the interface labels as events, not contributions.
 
-const API = "https://api.github.com";
+// The tests put a stand-in server here.
+const API = process.env.GITHUB_API_URL || "https://api.github.com";
+const GRAPHQL = "/graphql";
 const WEEKS = 13;
 const RETENTION_DAYS = 90;
 const EVENT_CAP = 300;
@@ -108,17 +110,26 @@ const eventTypes: Record<string, ActivityType> = {
   CreateEvent: "branches",
 };
 
-async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
+async function send(path: string, init: RequestInit | undefined, token: string | undefined): Promise<Response | null> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "portfolio-site",
     "X-GitHub-Api-Version": "2022-11-28",
   };
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`${API}${path}`, { ...init, headers, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  // Only the endpoint and the status. Headers and error objects could give the token away.
+  if (!response?.ok) console.warn(`GitHub API ${path.split("?")[0]}: ${response?.status ?? "no response"}`);
+  return response;
+}
 
+async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
+  const token = process.env.GITHUB_TOKEN;
+  let response = await send(path, init, token);
+  // An expired or mistyped token. Public data needs none, except through GraphQL.
+  if (response?.status === 401 && token && path !== GRAPHQL) response = await send(path, init, undefined);
   try {
-    const response = await fetch(`${API}${path}`, { ...init, headers, signal: AbortSignal.timeout(8000) });
-    return response.ok ? ((await response.json()) as T) : null;
+    return response?.ok ? ((await response.json()) as T) : null;
   } catch {
     return null;
   }
@@ -234,7 +245,7 @@ export async function getContributionCalendar(): Promise<Result<Calendar>> {
 async function fetchContributionCalendar(): Promise<Result<Calendar>> {
   "use cache";
 
-  const response = await request<CalendarResponse>("/graphql", {
+  const response = await request<CalendarResponse>(GRAPHQL, {
     method: "POST",
     body: JSON.stringify({
       query: `query ($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {

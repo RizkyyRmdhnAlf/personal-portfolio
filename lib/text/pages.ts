@@ -203,7 +203,6 @@ const source = {
       en: (days: number) => `No public repositories pushed in the last ${days} days.`,
       id: (days: number) => `Tidak ada push ke repository publik dalam ${days} hari terakhir.`,
     },
-    noRecentRepositories: { en: "No recent public repositories.", id: "Belum ada repository publik terbaru." },
     noActivity: {
       en: "No public activity in the last 90 days.",
       id: "Tidak ada aktivitas publik dalam 90 hari terakhir.",
@@ -221,6 +220,7 @@ const source = {
       recent: { en: "Recent activity is unavailable right now.", id: "Aktivitas terbaru sedang tidak tersedia." },
       repositories: { en: "The repository list is unavailable right now.", id: "Daftar repository sedang tidak tersedia." },
     },
+    viewOnGitHub: { en: "View on GitHub", id: "Lihat di GitHub" },
     stillOnGitHub: { en: "It can still be viewed on GitHub.", id: "Anda tetap bisa melihatnya di GitHub." },
     // Counts are already formatted. `one` is whether there is exactly one.
     dayCount: {

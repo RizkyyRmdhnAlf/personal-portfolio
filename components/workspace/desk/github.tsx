@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { learning } from "@/data/learning";
-import { profile } from "@/data/profile";
+import { currentWork, profile } from "@/data/profile";
 import {
-  getActivity, getContributionCalendar, getRecentRepositories, githubLogin, RECENT_DAYS,
+  getActivity, getContributionCalendar, getRecentRepositories, githubLogin,
   type ActivityDay, type Calendar,
 } from "@/lib/github";
 import { dateFormat, formatNumber, timeFormat } from "@/lib/format";
@@ -128,6 +128,27 @@ export async function Unavailable({ what }: { what: "activity" | "recent" | "rep
   );
 }
 
+// In place of the numbers when there are none to show: they could not be loaded, or there was no activity.
+export async function ActivityNotice({ calendar, className }: { calendar: Calendar | null; className?: string }) {
+  const { language, text: { github: text } } = await getText();
+  return (
+    <div className={cn("flex grow flex-col items-center justify-center gap-3 text-center text-sm", className)}>
+      <p>{calendar ? describeCalendar(calendar, language) : text.unavailable.activity}</p>
+      {/* Above the link that covers the whole desktop widget. */}
+      <a href={profile.githubUrl} className="row-link relative z-2 inline-flex min-h-11 items-center justify-center border border-border px-4 font-medium desk:min-h-9 desk:pointer-coarse:min-h-11">
+        {text.viewOnGitHub}
+      </a>
+    </div>
+  );
+}
+
+// The latest repositories below the current work, without its own.
+export async function getOtherRepositories() {
+  const result = await getRecentRepositories();
+  const { repository } = currentWork[await getLanguage()];
+  return result.ok ? { ...result, data: result.data.filter(({ name }) => name !== repository).slice(0, 2) } : result;
+}
+
 async function Skeleton({ id, title, rows, className }: { id: string; title: string; rows: number; className?: string }) {
   return (
     <Widget id={id} title={title} busy className={className}>
@@ -152,7 +173,7 @@ async function CalendarBody({ className }: { className?: string }) {
       className={className}
       aside={profile.githubUrl && <WidgetLink href={profile.githubUrl} label={text.onGitHub(githubLogin!)}>{githubLogin}</WidgetLink>}
     >
-      {!calendar ? <Unavailable what="activity" /> : (
+      {!calendar?.total ? <ActivityNotice calendar={calendar} className="min-h-32" /> : (
         <>
           <div className={cn("grid gap-x-6 gap-y-4", byType.length && !contributions && "min-[26rem]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]")}>
             <Heatmap calendar={calendar} />
@@ -243,9 +264,8 @@ export async function RecentWidget({ className }: { className?: string }) {
 
 async function Repositories() {
   const { text: { github: text } } = await getText();
-  const repositories = await getRecentRepositories();
-  if (!repositories.ok) return <Unavailable what="repositories" />;
-  if (!repositories.data.length) return <p className="text-sm">{text.noRepositories(RECENT_DAYS)}</p>;
+  const repositories = await getOtherRepositories();
+  if (!repositories.ok) return <div className="mt-2"><Unavailable what="repositories" /></div>;
   return (
     <ul className="text-sm">
       {repositories.data.map(({ name, url, language, pushedAt }) => (
@@ -260,13 +280,19 @@ async function Repositories() {
   );
 }
 
-// Based on what was pushed most recently, so it stays true without upkeep.
+// The current work from data/profile.ts, then what was pushed most recently.
 export async function CurrentWork() {
-  if (!githubLogin) return null;
-  const { ui } = await getText();
+  const { language, ui } = await getText();
+  const { title, description } = currentWork[language];
   return (
-    <Suspense fallback={<p className="min-h-14 text-sm text-muted-foreground">{ui.loading}</p>}>
-      <Repositories />
-    </Suspense>
+    <>
+      <p className="font-medium">{title}</p>
+      <p className="mb-1 text-sm text-muted-foreground">{description}</p>
+      {githubLogin && (
+        <Suspense fallback={<p className="min-h-14 text-sm text-muted-foreground">{ui.loading}</p>}>
+          <Repositories />
+        </Suspense>
+      )}
+    </>
   );
 }

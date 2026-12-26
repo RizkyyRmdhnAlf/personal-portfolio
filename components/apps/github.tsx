@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { PageHeader, type Level } from "@/components/layout/page-header";
 import {
-  DailyCounts, describeCalendar, FetchedAt, Heatmap, loadCalendar, RepositoryDate, Timeline, Unavailable,
+  ActivityNotice, DailyCounts, describeCalendar, FetchedAt, Heatmap, loadCalendar, RepositoryDate, Timeline, Unavailable,
 } from "@/components/workspace/desk/github";
 import { AppBody } from "@/components/workspace/page-frame";
 import { profile } from "@/data/profile";
@@ -28,7 +28,7 @@ async function Overview({ level }: { level: Level }) {
 
   return (
     <Part id="github-overview" title={contributions ? text.contributions : text.publicActivity} level={level}>
-      {!calendar ? <Unavailable what="activity" /> : (
+      {!calendar?.total ? <ActivityNotice calendar={calendar} className="min-h-32" /> : (
         <>
           <div className={contributions ? "space-y-5" : "grid gap-x-10 gap-y-5 @xl:grid-cols-2"}>
             <div className="min-w-0">

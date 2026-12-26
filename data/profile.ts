@@ -116,6 +116,17 @@ export const bio = content<Bio>({
   aboutImageAlt: { en: `Portrait of ${name}`, id: `Foto ${name}` },
 });
 
+// What the owner is building now. It comes first in "Currently working on", also when GitHub is down.
+export const currentWork = content<{ title: string; description: string; repository: string }>({
+  title: "Rizky OS",
+  description: {
+    en: "This portfolio, built with Next.js and TypeScript",
+    id: "Portofolio ini, dibuat dengan Next.js dan TypeScript",
+  },
+  // Its repository on GitHub, left out of the list below it.
+  repository: "personal-portfolio",
+});
+
 export const welcomeNote = content<readonly NoteLine[]>([
   { text: { en: `Hi, I'm ${shortName}. Welcome!`, id: `Hai, saya ${shortName}. Selamat datang!` } },
   { text: { en: "In a hurry? Open Summary.", id: "Buru-buru? Buka Ringkasan." }, word: { en: "Summary", id: "Ringkasan" }, href: "/ringkasan" },
