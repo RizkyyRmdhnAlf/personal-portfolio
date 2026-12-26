@@ -199,8 +199,9 @@ export async function Timeline({ items }: { items: { key: string; date: string; 
   return (
     <ol className="text-sm">
       {items.map(({ key, date, title, note, href }) => (
-        <li key={key} className="grid grid-cols-[3.25rem_1fr] gap-x-3 border-t border-border py-1.5 first:border-t-0 first:pt-0 pointer-coarse:py-0.5">
-          <time dateTime={date} className="text-meta pt-0.5 text-muted-foreground pointer-coarse:pt-3">{formatDay(date, language)}</time>
+        <li key={key} className={cn("grid grid-cols-[3.25rem_1fr] gap-x-3 border-t border-border py-1.5 first:border-t-0 first:pt-0", href && "pointer-coarse:py-0.5")}>
+          {/* On touch screens a link is 44px tall, so its date moves down with it. */}
+          <time dateTime={date} className={cn("text-meta pt-0.5 text-muted-foreground", href && "pointer-coarse:pt-3")}>{formatDay(date, language)}</time>
           <p className="min-w-0">
             {href ? <a href={href} className="site-link inline-flex min-h-6 items-center hover:underline pointer-coarse:min-h-11 hover:underline-offset-4">{title}</a> : title}
             {note && <span className="block truncate text-muted-foreground">{note}</span>}

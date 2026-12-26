@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { ProjectCover } from "@/components/projects/project-cover";
+import { currentRole } from "@/data/experience";
 import { bio, profile } from "@/data/profile";
 import { getPinnedProjects, projectHref, projects } from "@/data/projects";
 import { formatNumber } from "@/lib/format";
@@ -24,14 +25,22 @@ function Tile({ id, title, className, children }: { id: string; title: string; c
 export async function ProfileTile({ className }: { className?: string }) {
   const { language, text } = await getText();
   const { name, education } = profile;
+  const { field, status } = bio[language];
+  const role = currentRole(language);
+  const lines = [role?.short && `${role.short.title}, ${role.short.organization}`, status].filter(Boolean);
   return (
     <section aria-labelledby="desk-name" className={cn("panel tile flex flex-col justify-between gap-4", className)}>
-      <div className="flex justify-between gap-3">
-        <div>
+      <div className="flex grow justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
           <h1 id="desk-name" className="text-[1.4375rem] leading-[1.12] font-bold tracking-[-0.045em]">{name}</h1>
           <p className="mt-2.5 text-[calc(var(--tile-small)+0.0625rem)] leading-snug text-muted-foreground">
-            {bio[language].field}, <span className="block">{education.university}</span>
+            {field}, <span className="block">{education.university}</span>
           </p>
+          {lines.length > 0 && (
+            <p className="mt-auto pt-2 text-[calc(var(--tile-small)+0.0625rem)] leading-snug">
+              {lines.map((line) => <span key={line} className="block">{line}</span>)}
+            </p>
+          )}
         </div>
         <Polaroid sizes="150px" className="mt-0.5 mr-1 w-[calc(var(--cell)*0.8)] shrink-0 self-start p-1.5 pb-1" />
       </div>

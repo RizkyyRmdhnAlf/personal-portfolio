@@ -10,7 +10,7 @@ Status legend: `[x]` done and verified, `[ ]` open.
 
 | Area | Kept | Changed |
 |---|---|---|
-| Data | `data/profile.ts`, `projects.ts`, `experience.ts`, `technologies.ts` | `data/navigation.ts` became `data/apps.ts`. `data/learning.ts` is new and empty. |
+| Data | `data/profile.ts`, `projects.ts`, `experience.ts`, `technologies.ts` | `data/navigation.ts` became `data/apps.ts`. `data/learning.ts` is new. |
 | Routes | `/`, `/projects`, `/projects/[slug]`, `/about`, `/experience`, `/contact`, 404, `proxy.ts` | New: `/terminal`, `/resume`, `/settings`, `/ringkasan`, `/github`. |
 | Projects | Case study content, gallery, pagination | The archive became a file-manager style explorer. |
 | Motion | Reveal, magnetic, parallax, page transition | The cursor light reveals the wallpaper, and settings can turn effects off. |
@@ -131,7 +131,6 @@ lib/store.ts      small external store, optionally saved to localStorage
 - The address of the site, as `NEXT_PUBLIC_SITE_URL` in the hosting environment.
 - The text of section 6.1 (music widget) from the earlier prompt, before the music widget is built.
 - `GITHUB_TOKEN` in the hosting environment, for the contribution calendar.
-- Entries for `data/learning.ts`. Until then the desk shows recent public GitHub activity.
 - Real project covers and screenshots, an About photo, and HMIF photos.
 - `public/cv.pdf`, and the public email address and LinkedIn URL in `data/profile.ts`.
 - For each project in `data/projects.ts`: year, role, contribution, problem, outcome, lessons learned, repository, and demo.

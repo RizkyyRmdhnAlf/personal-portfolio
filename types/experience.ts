@@ -5,6 +5,8 @@ export type Experience = {
   id: string;
   title: string;
   organization: string;
+  // Short names for tight places, such as the profile widget.
+  short?: { title: string; organization: string };
   category: ExperienceCategory;
   startDate: number;
   endDate?: number | "Present";

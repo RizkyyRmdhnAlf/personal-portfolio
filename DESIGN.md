@@ -274,7 +274,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 ### 7.7 Other Apps
 
-- About: the large name and introduction first, then the story, one timeline of study and experience, interests, and technologies linked to the projects that used them. No skill percentages.
+- About: the first screen holds the name (two lines at most), the introduction, a small photo, and four facts, and the next heading already shows below them, also on a phone and in a window on a small laptop. Then the story, what I'm learning now, one timeline of study and experience, interests with a small picture of each project, photos of activities, and technologies linked to the projects that used them. The status, the learning list, and the photos are left out while their data or files are missing. No skill percentages.
 - Projects: search, category, and technology filters. "Live" and "Open source" appear once a project has such a link. In a window with a preview, a click selects and a double-click or Enter opens; everywhere else items are plain links.
 - GitHub: the heatmap and total, counts by type, recent repositories, and recent activity.
 - CV: built from the site's data. It prints from the window through a hidden frame (`lib/print.ts`).
@@ -286,7 +286,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 
 | Widget | Cells | Place (7 columns) | Source |
 |---|---|---|---|
-| Profile: portrait, name (`h1`), study, About me, CV | 2 × 2 | 1,1 | `data/profile.ts` |
+| Profile: portrait, name (`h1`), study, role, status, About me, CV | 2 × 2 | 1,1 | `data/profile.ts`, `data/experience.ts` |
 | Currently working on: two repositories | 2 × 1 | 1,3 | GitHub |
 | Clock: time, date, Jambi (WIB) | 2 × 1 | 3,1 | The visitor's device clock |
 | Quick notes | 2 × 2 | 3,2 | The visitor's own text, saved in their browser |

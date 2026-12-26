@@ -79,11 +79,16 @@ const source = {
   },
 
   about: {
+    since: { en: (year: number) => `since ${year}`, id: (year: number) => `sejak ${year}` },
+    role: { en: "Role", id: "Peran" },
+    status: { en: "Status", id: "Status" },
     more: { en: "A bit more", id: "Sedikit lagi" },
+    learning: { en: "Currently learning", id: "Sedang dipelajari" },
+    photos: { en: "Activity photos", id: "Foto kegiatan" },
     timeline: { en: "Study and experience", id: "Kuliah dan pengalaman" },
     allDetails: { en: "All the details in Experience", id: "Selengkapnya di Pengalaman" },
     interests: { en: "What I'm interested in", id: "Yang saya minati" },
-    related: { en: "Related projects:", id: "Proyek terkait:" },
+    related: { en: "Related projects", id: "Proyek terkait" },
     tools: { en: "Tools and technologies", id: "Tools dan teknologi" },
     usedIn: { en: "used in", id: "dipakai di" },
   },

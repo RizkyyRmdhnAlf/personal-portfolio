@@ -4,18 +4,12 @@ import { FadeIn } from "@/components/motion/reveal";
 import { TextLink } from "@/components/ui/text-link";
 import { experienceCategories } from "@/data/experience";
 import { getProject, projectHref } from "@/data/projects";
-import { publicAssetExists } from "@/lib/assets";
+import { getExperiencePhotos } from "@/lib/experience-photos";
 import { getText } from "@/lib/text/server";
 import type { Experience } from "@/types/experience";
 
 function ExperienceImages({ entry }: { entry: Experience }) {
-  const photos = [
-    ...(entry.image && entry.imageAlt
-      ? [{ image: entry.image, imageAlt: entry.imageAlt }]
-      : []),
-    ...(entry.documentation ?? []),
-  ].filter(({ image }) => publicAssetExists(image));
-
+  const photos = getExperiencePhotos(entry);
   if (!photos.length) return null;
 
   return (

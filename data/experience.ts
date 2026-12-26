@@ -1,5 +1,5 @@
 import { bio, profile } from "@/data/profile";
-import { content, type Pair } from "@/lib/language";
+import { content, type Language, type Pair } from "@/lib/language";
 import type { Experience, ExperienceCategory } from "@/types/experience";
 
 const { university, startYear } = profile.education;
@@ -16,6 +16,7 @@ export const experiences = content<readonly Experience[]>([
     id: "hmif-psda",
     title: { en: "Head of PSDA Division", id: "Kepala Divisi PSDA" },
     organization: `HMIF \u2014 ${university}`,
+    short: { title: { en: "Head of PSDA", id: "Kepala PSDA" }, organization: "HMIF" },
     category: "Organization",
     startDate: 2026,
     featured: true,
@@ -82,3 +83,8 @@ export const experiences = content<readonly Experience[]>([
     },
   },
 ]);
+
+// The current role in an organization, for the facts in About and the profile widget.
+export const currentRole = (language: Language) =>
+  experiences[language].find(({ category, endDate }) =>
+    category === "Organization" && (endDate === undefined || endDate === "Present"));

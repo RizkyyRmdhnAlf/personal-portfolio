@@ -25,6 +25,8 @@ type Profile = {
 type Bio = {
   field: string;
   introduction: string;
+  // What the owner is open to right now. Left out everywhere while it is empty.
+  status?: string;
   biography: string[];
   about: string[];
   // Longer first-person introduction for the About page.
@@ -61,14 +63,15 @@ export const profile: Profile = {
 export const bio = content<Bio>({
   field: { en: "Informatics", id: "Informatika" },
   introduction: { en: `Informatics student / ${country}`, id: `Mahasiswa Informatika / ${country}` },
+  status: { en: "Open to internships", id: "Terbuka untuk magang" },
   biography: [
     {
-      en: `I'm an Informatics student at ${university} with an interest in software development, data, and technology.`,
-      id: `Saya mahasiswa Informatika di ${university} yang tertarik pada pengembangan perangkat lunak, data, dan teknologi.`,
+      en: `I'm an Informatics student at ${university}. I build web apps with Laravel, and my course projects have also taken me into an RFID door lock, a data dashboard, and OCR on AWS.`,
+      id: `Saya mahasiswa Informatika di ${university}. Saya membuat aplikasi web dengan Laravel, dan proyek kuliah juga membawa saya ke kunci pintu RFID, dashboard data, dan OCR di AWS.`,
     },
     {
-      en: "I use this space to share my projects, experiences, and what I'm currently learning.",
-      id: "Di sini saya membagikan proyek, pengalaman, dan hal-hal yang sedang saya pelajari.",
+      en: "Outside class, I head the PSDA division at HMIF, the Informatics student association, where I help run student development programs.",
+      id: "Di luar kelas, saya memimpin divisi PSDA di HMIF, himpunan mahasiswa Informatika, dan membantu menjalankan program pengembangan mahasiswa.",
     },
   ],
   about: [
@@ -87,16 +90,16 @@ export const bio = content<Bio>({
   ],
   story: [
     {
-      en: `I study Informatics at ${university}. I started in ${startYear}, and a lot of my learning happens through course projects.`,
-      id: `Saya kuliah Informatika di ${university} sejak ${startYear}, dan banyak hal saya pelajari lewat proyek mata kuliah.`,
+      en: `I started Informatics in ${startYear}, and course projects are where I learn the most. I like that each one starts with something I haven't used before.`,
+      id: `Saya mulai kuliah Informatika pada ${startYear}, dan saya paling banyak belajar dari proyek kuliah. Saya suka karena setiap proyek dimulai dengan sesuatu yang belum pernah saya pakai.`,
     },
     {
-      en: "Those projects have gone in different directions: a Laravel platform built with a three-person team, an RFID door lock running on an ESP32, a Tableau dashboard built on BPS workforce data, and an OCR project on AWS EC2.",
-      id: "Arah proyeknya beragam: platform Laravel yang dibuat bersama tim tiga orang, kunci pintu RFID yang berjalan di ESP32, dashboard Tableau dari data ketenagakerjaan BPS, dan proyek OCR di AWS EC2.",
+      en: "EduConnect has taught me the most so far. Three of us built it in Laravel, kept the code on GitHub, and planned our work in Jira using Scrum. I learned as much about working in a team as about writing code.",
+      id: "Sejauh ini, EduConnect yang paling banyak mengajari saya. Kami bertiga membuatnya dengan Laravel, menyimpan kodenya di GitHub, dan merencanakan pekerjaan di Jira dengan Scrum. Saya belajar tentang kerja tim sama banyaknya dengan menulis kode.",
     },
     {
-      en: "Outside of class, I'm part of HMIF, the Informatics student association. I currently head its PSDA division, where I help run student development programs and activities.",
-      id: "Di luar kelas, saya bergabung di HMIF, himpunan mahasiswa Informatika. Saat ini saya memimpin divisi PSDA dan membantu menjalankan program serta kegiatan pengembangan mahasiswa.",
+      en: "This site is my current project. I'm using it to learn Next.js and TypeScript.",
+      id: "Situs ini proyek saya saat ini. Saya memakainya untuk belajar Next.js dan TypeScript.",
     },
   ],
   portraitAlt: { en: `Portrait of ${name} outdoors`, id: `Foto ${name} di luar ruangan` },
