@@ -69,7 +69,7 @@ Colors are semantic CSS custom properties in `app/globals.css`. Components never
 | Token | Light | Dark |
 |---|---|---|
 | Background (the desk) | #EBE6D9 | #0E1411 |
-| Panel (widgets, windows, dock) | #F8F5EC | #161E19 |
+| Panel (widgets, windows, and the menu bar and dock at 76%) | #F8F5EC | #161E19 |
 | Surface (hover, selected, title bars) | #E3DDCD | #202A24 |
 | Border | #D0C8B5 | #2D3A32 |
 | Foreground | #1B211D | #EBE8DA |
@@ -206,9 +206,12 @@ Prefer separation through spacing, typography, and background contrast.
 Workspace surfaces:
 
 - Panels: panel background, 1px border, 14px radius, no shadow.
-- Dock: the same surface, floating, with one soft shadow. On mobile it is a flush bar with a top border. Solid, never blurred.
-- Windows: the same surface. The front window has a stronger border and a deeper shadow; the others recede.
-- Paper: no radius and no border. Notes have a cut corner, and the photo is slightly rotated.
+- Desktop widgets: solid panels with a 22px radius and a faint shadow.
+- Menu bar and dock: glass, the only two places with it. The panel color at 76%, `blur(20px) saturate(1.8)`, and a thin light edge. The dock floats with a 24px radius and a soft shadow; on mobile it is a flush bar.
+- Text on glass reaches 4.5:1 over black and over white, so also over everything between. Its muted color is stronger for that (`--glass-muted`), and accent-colored text doesn't belong there. A test checks this. Below 76% it would fail.
+- The glass is a solid panel when the visitor asks for less transparency or more contrast, and in browsers without `backdrop-filter`. Chrome and Edge can tell about reduced transparency; where a browser can't, more contrast does the same.
+- Windows: the same solid surface. The front window has a stronger border and a much deeper shadow; the others recede.
+- Paper: no border. Notes have a cut corner, on the desktop with the other three rounded like the widgets, and the photo is slightly rotated.
 - App icons: a square tile with a 23% corner radius and a hairline edge.
 
 ## 7. Navigation and Shell
@@ -290,7 +293,7 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 | Currently working on: the current work, then up to two repositories | 2 × 1 | 1,3 | `currentWork` in `data/profile.ts`, GitHub |
 | Clock: time, date, Jambi (WIB), and the weather there | 2 × 1 | 3,1 | The visitor's device clock, Open-Meteo |
 | Quick notes: a note from the owner, and the visitor's own | 2 × 2 | 3,2 | `welcomeNote` in `data/profile.ts`, and the visitor's text, saved in their browser |
-| GitHub activity: total and heatmap of the last 17 weeks, and the total of the year | 3 × 1 | 5,1 | GitHub API |
+| GitHub activity: total and heatmap of the last 17 weeks, and the total of the year when it is higher | 3 × 1 | 5,1 | GitHub API |
 | Songs I listen to, or Currently learning while there are no songs. Not on six columns, which are full | 3 × 1 | 5,2 | `data/songs.ts`, `data/learning.ts` |
 | Pinned projects: three or four, as a list | 3 × 1 | 5,3 | `data/projects.ts` |
 
@@ -326,7 +329,7 @@ Every item shows real information or does something useful. Anything without ver
 
 - Only the confirmed account (`RizkyyRmdhnAlf`).
 - With a server-side `GITHUB_TOKEN`, the official contribution calendar for the last year. Without one, public events from the last 90 days, labelled "public events" and never "contributions".
-- The desktop widget shows 17 weeks, and its number counts only those. Weeks the source doesn't cover are dashed outlines, not zeros.
+- The desktop widget shows 17 weeks, and its number counts only those. The total of the year is below it when that is a different number. Weeks the source doesn't cover are dashed outlines, not zeros.
 - Never fabricate, pad, or estimate counts. When there is nothing to show, because loading failed or there was no activity, the widget has a short message and a "View on GitHub" button in the middle, without a number or a chart.
 - The current work stays when GitHub is down.
 - The server log names only the endpoint and the status of a failed request.
@@ -625,7 +628,7 @@ Before approving a design, verify:
 
 - No generic purple-blue gradient.
 - No excessive neon glow.
-- No unnecessary glassmorphism.
+- No glass besides the menu bar and the dock (section 6).
 - No repetitive rounded cards.
 - No unnecessary bento grid. Every widget earns its place with real data.
 - No filler widgets (quotes, stocks) without a reason to exist. The weather is part of the clock, because it tells about Jambi, and the songs are the owner's own.

@@ -59,6 +59,15 @@ test("the current work comes first, then the latest repositories, and the calend
   expect(await page.content()).not.toContain("not-a-real-token");
 });
 
+test("the total of the year is left out when it is the same as that of the 17 weeks", async ({ page }) => {
+  await answer("recent");
+  await openDesk(page);
+  const activity = widget(page, "github");
+  await expect(activity.locator("strong")).toHaveText("12");
+  await expect(activity).toContainText("contributions in the last 17 weeks");
+  await expect(activity).not.toContainText("in the last year");
+});
+
 test("a rejected token is left out, so the public data still shows", async ({ page }) => {
   await answer("badToken");
   await openDesk(page);

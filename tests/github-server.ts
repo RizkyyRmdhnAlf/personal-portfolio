@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 
 // Stands in for the GitHub API and Open-Meteo in the tests. `node tests/github-server.ts 3211` starts it, and
 // PUT /state/<name> picks how it answers. Everything in it is made up.
-export type State = "working" | "badToken" | "empty" | "failing";
+export type State = "working" | "recent" | "badToken" | "empty" | "failing";
 
 let state: State = "failing";
 const DAY = 24 * 60 * 60 * 1000;
@@ -19,16 +19,16 @@ const events = [1, 2, 3].map((days) => ({
   repo: { name: `${owner}/sample-one` }, payload: { ref: "refs/heads/main" },
 }));
 
-// 53 weeks up to today, starting on a Sunday like GitHub's own. `count` yesterday and four times as many
-// half a year ago, or none.
-function calendar(count: number) {
+// 53 weeks up to today, starting on a Sunday like GitHub's own. `count` yesterday and `before` half
+// a year ago.
+function calendar(count: number, before: number) {
   const days = 52 * 7 + new Date().getUTCDay() + 1;
   const all = Array.from({ length: days }, (_, index) => ({
     date: daysAgo(days - 1 - index).slice(0, 10),
-    contributionCount: index === days - 2 ? count : index === days - 180 ? count * 4 : 0,
+    contributionCount: index === days - 2 ? count : index === days - 180 ? before : 0,
   }));
   const weeks = Array.from({ length: Math.ceil(days / 7) }, (_, week) => ({ contributionDays: all.slice(week * 7, week * 7 + 7) }));
-  return { data: { user: { contributionsCollection: { contributionCalendar: { totalContributions: count * 5, weeks } } } } };
+  return { data: { user: { contributionsCollection: { contributionCalendar: { totalContributions: count + before, weeks } } } } };
 }
 
 createServer((request, response) => {
@@ -44,7 +44,7 @@ createServer((request, response) => {
   // The main site of the tests asks for /none, and never gets an answer.
   if (state === "failing" || path.startsWith("/none/")) return answer(503);
   if (state === "badToken" && request.headers.authorization) return answer(401);
-  if (path === "/graphql") return request.headers.authorization ? answer(200, calendar(state === "empty" ? 0 : 12)) : answer(401);
+  if (path === "/graphql") return request.headers.authorization ? answer(200, calendar(state === "empty" ? 0 : 12, state === "working" ? 48 : 0)) : answer(401);
   if (path === "/v1/forecast") return answer(200, { current: { temperature_2m: 27.6, weather_code: 2, is_day: 1 } });
   if (path.endsWith("/repos")) return answer(200, state === "empty" ? [] : repositories);
   if (path.endsWith("/events/public")) return answer(200, state === "empty" ? [] : events);

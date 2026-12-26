@@ -91,7 +91,7 @@ function MinimizedWindows({ shift }: { shift: MotionValue<number> | undefined })
   if (!minimized.length) return null;
 
   return (
-    <motion.ul aria-label={text.minimizedWindows} style={shift && { x: shift }} className="relative ml-3 flex gap-2.5 border-l border-border pl-3">
+    <motion.ul aria-label={text.minimizedWindows} style={shift && { x: shift }} className="relative ml-2.5 flex gap-1.5 border-l border-border pl-2.5">
       {minimized.map(({ id, detail }) => {
         const label = getApp(id).label[language];
         return (
@@ -151,7 +151,7 @@ export function Dock() {
       <motion.div aria-hidden="true" className="dock-base" style={magnify ? { left: stretch, right: stretch } : undefined} />
       <ul
         ref={list}
-        className="relative grid grid-cols-5 md:flex md:gap-2.5"
+        className="relative grid grid-cols-5 md:flex md:gap-1.5"
         onPointerMove={(event) => {
           if (magnify && event.pointerType === "mouse") follow(event.clientX);
         }}

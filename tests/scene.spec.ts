@@ -320,3 +320,100 @@ test("the theme by time of day can be chosen again, and the button in the bar sw
   await expect(themes.getByRole("radio", { name: "Time of day" })).toBeChecked();
   await expect(body(page)).toHaveCSS("background-color", dark);
 });
+
+const glass = ".menu-bar, .dock-base";
+
+for (const [width, height] of [[1440, 780], [390, 844]]) {
+  test(`text on the menu bar and the dock can be read over anything at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(root(page)).toHaveAttribute("data-scene", /./);
+    if (width >= 1024) {
+      // The words for arranging widgets lie on the menu bar as well.
+      await openDesk(page);
+      await page.mouse.click(1250, 650, { button: "right" });
+      await page.getByRole("menuitem", { name: "Arrange widgets" }).click();
+    }
+    // Every color a scene, a window, or a photo can have lies between black and white, and so does
+    // the contrast over it.
+    const { count, unreadable } = await page.evaluate(() => {
+      const root = document.documentElement;
+      const parse = (color: string) => color.match(/[\d.]+/g)!.map(Number);
+      const luminance = (color: number[]) => {
+        const [r, g, b] = color.map((part) => part / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const texts = [...document.querySelectorAll(".menu-bar *, .dock *, .arrange-bar *")].filter((element) =>
+        element.checkVisibility({ opacityProperty: true }) && !element.closest(".sr-only, .skip-link, [role=status]")
+        && getComputedStyle(element).backgroundColor === "rgba(0, 0, 0, 0)"
+        && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()));
+      const unreadable: string[] = [];
+      for (const theme of ["light", "dark"]) for (const scene of ["morning", "day", "night"]) for (const accent of ["forest", "ochre", "clay", "lake"]) {
+        Object.assign(root.dataset, { theme, scene, accent });
+        for (const element of texts) {
+          const [r, g, b, alpha = 1] = parse(getComputedStyle(document.querySelector(element.closest(".dock") ? ".dock-base" : ".menu-bar")!).backgroundColor);
+          for (const behind of [0, 255]) {
+            const surface = luminance([r, g, b].map((part) => part * alpha + behind * (1 - alpha)));
+            const [light, dark] = [luminance(parse(getComputedStyle(element).color).slice(0, 3)), surface].sort((a, b) => b - a);
+            const ratio = (light + 0.05) / (dark + 0.05);
+            if (ratio < 4.5) unreadable.push(`"${element.textContent}" ${ratio.toFixed(2)}: ${theme} theme, ${accent}, over ${behind}`);
+          }
+        }
+      }
+      return { count: texts.length, unreadable };
+    });
+    expect(count).toBeGreaterThan(5);
+    expect(unreadable).toEqual([]);
+  });
+}
+
+test("the menu bar and the dock are glass, and solid where that is not wanted or not possible", async ({ page, browserName }) => {
+  await saveTheme(page, "light");
+  await openDesk(page);
+  const surfaces = () => page.locator(glass).evaluateAll((all) => all.map((element) => {
+    const { backgroundColor, backdropFilter } = getComputedStyle(element);
+    return `${backgroundColor} ${backdropFilter}`;
+  }));
+  const clear = "rgba(248, 245, 236, 0.76) blur(20px) saturate(1.8)";
+  const solid = "rgb(248, 245, 236) none";
+  expect(await surfaces()).toEqual([clear, clear]);
+  // Widgets stay solid.
+  await expect(widget(page, "clock").locator(".tile")).toHaveCSS("background-color", "rgb(248, 245, 236)");
+
+  await page.emulateMedia({ contrast: "more" });
+  expect(await surfaces()).toEqual([solid, solid]);
+  await page.emulateMedia({ contrast: "no-preference" });
+  if (browserName === "chromium") {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+    expect(await surfaces()).toEqual([solid, solid]);
+    await session.send("Emulation.setEmulatedMedia", { features: [] });
+  }
+  expect(await surfaces()).toEqual([clear, clear]);
+
+  // A browser without the filter skips the rules that depend on it.
+  await page.evaluate(() => {
+    function drop(parent: CSSStyleSheet | CSSGroupingRule) {
+      for (const rule of [...parent.cssRules].reverse()) {
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes("backdrop-filter")) parent.deleteRule([...parent.cssRules].indexOf(rule));
+        else if (rule instanceof CSSGroupingRule) drop(rule);
+      }
+    }
+    for (const sheet of document.styleSheets) drop(sheet);
+  });
+  expect(await surfaces()).toEqual([solid, solid]);
+});
+
+test("the window in front has a deeper shadow than the ones behind it", async ({ page }) => {
+  await openDesk(page);
+  await page.locator('[data-dock="projects"]').click();
+  await page.locator('[data-dock="contact"]').click();
+  await expect(windowOf(page, "contact")).toBeVisible();
+  const depth = (id: string) => windowOf(page, id).evaluate((element) => {
+    const node = element.matches(".window") ? element : element.querySelector(".window") ?? element.closest(".window")!;
+    // The blur of the largest layer.
+    return Math.max(...[...getComputedStyle(node).boxShadow.matchAll(/-?[\d.]+px -?[\d.]+px ([\d.]+)px/g)].map(([, blur]) => Number(blur)));
+  });
+  expect(await depth("contact")).toBeGreaterThan(3 * (await depth("projects")));
+});

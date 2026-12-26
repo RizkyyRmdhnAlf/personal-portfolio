@@ -102,7 +102,7 @@ export async function NowTile({ className }: { className?: string }) {
   );
 }
 
-// The last weeks, with the whole year below when the source goes back that far.
+// The last weeks, with the whole year below when it had more.
 async function Activity() {
   const calendar = await loadCalendar();
   if (!calendar?.total) return <ActivityNotice calendar={calendar} />;
@@ -117,7 +117,8 @@ async function Activity() {
           {contributions ? text.contributionsInWeeks(recent.total === 1, WEEKS) : <>{text.publicEvents}<br />{text.since(formatDay(calendar.from, language))}</>}
           <span className="sr-only">. {describeCalendar(recent, language, contributions ? text.lastWeeks(WEEKS) : undefined)}</span>
         </p>
-        {contributions && <p className="mt-1 text-xs">{text.inLastYear(formatNumber(calendar.total, language))}</p>}
+        {/* Only when it adds something. */}
+        {contributions && calendar.total !== recent.total && <p className="mt-1 text-xs">{text.inLastYear(formatNumber(calendar.total, language))}</p>}
       </div>
       {/* On the desk, seven days and the months fill the height next to the title, and the width follows from that. */}
       <Heatmap calendar={recent} className="max-w-none shrink-0 desk:-mt-5.5 desk:w-[calc((var(--cell)*0.784-2.625rem)/7*17+3rem)]" />
