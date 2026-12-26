@@ -67,7 +67,9 @@ The Music app plays the songs in `data/songs.ts` through YouTube's own player an
 6. Check `/sitemap.xml`, `/robots.txt`, and `/og/en/home.png` on the live site, and send yourself a link to see its picture.
 7. Optional: add the site to [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`.
 
-From then on, a push to `main` updates the site, and every pull request gets its own preview. When the address or a token changes, redeploy. When the token expires, the GitHub data shows as unavailable until you replace or remove it.
+From then on, a push to `main` updates the site: `.github/workflows/deploy.yml` sends it to Vercel. It needs a [Vercel token](https://vercel.com/account/settings/tokens) as the secret `VERCEL_TOKEN` in the GitHub repository, and the ids of the Vercel project in that file. Don't connect the repository on Vercel as well, or every push is deployed twice.
+
+When the address or a token changes, redeploy with "Run workflow" on the Actions page. When the token expires, the GitHub data shows as unavailable until you replace or remove it.
 
 ## Dependencies
 

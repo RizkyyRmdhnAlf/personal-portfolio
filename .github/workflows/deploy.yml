@@ -1,0 +1,45 @@
+name: Deploy
+
+# Puts every push to main online. "Run workflow" on the Actions page does the same without a push, for
+# example after changing a variable on Vercel.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One at a time. Of the pushes that wait, only the newest goes online.
+concurrency:
+  group: deploy
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # They say which project, and give no access to it.
+      VERCEL_ORG_ID: team_btrwkUWIK5RyGt2HKG5Bfs9e
+      VERCEL_PROJECT_ID: prj_QE2ALkjVGZ6tt7ekVUGvfBTpdaTc
+      VERCEL_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+      # Vercel builds the site, with the variables set there. If the build fails, the site stays as it was.
+      # Without .git, the names and email addresses in the history are not sent along.
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Add VERCEL_TOKEN under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+          rm -rf .git
+          npx --yes vercel@69.10.0 deploy --prod --yes --token "$VERCEL_TOKEN"
