@@ -119,14 +119,3 @@ export function AppIcon({ id, className }: { id: AppId; className?: string }) {
     </svg>
   );
 }
-
-// The system mark: an R cut from three pieces of paper.
-export function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path d="M4 3h5v18H4z" fill="currentColor" />
-      <path d="M10 3h3.500a5 5 0 0 1 0 10H10z" fill="var(--accent)" />
-      <path d="M10 14h4l6 7h-6z" fill="var(--art-ochre)" />
-    </svg>
-  );
-}

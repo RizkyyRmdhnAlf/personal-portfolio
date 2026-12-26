@@ -83,6 +83,44 @@ test("one click on a desktop icon opens its window, and so does Enter", async ({
   await expect(page).toHaveURL("/");
 });
 
+test("the logo has the color of the bar's text and a gold sun", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [time, color] of [["07:00", "rgb(27, 33, 29)"], ["13:00", "rgb(27, 33, 29)"], ["21:00", "rgb(235, 232, 218)"]]) {
+    await page.clock.setFixedTime(new Date(`2026-07-25T${time}:00+07:00`));
+    await openDesk(page);
+    const link = page.getByRole("banner").getByRole("link", { name: "Rizky OS, go to the desktop" });
+    await expect(link).toHaveAttribute("href", "/");
+    const logo = link.locator("svg");
+    await expect(logo).toHaveCSS("color", color);
+    await expect(page.getByRole("banner").getByRole("menuitem", { name: "File" })).toHaveCSS("color", color);
+    await expect(logo.locator("circle")).toHaveCSS("fill", "rgb(219, 165, 72)");
+    // 22px, and level with the words next to it.
+    const box = (await logo.boundingBox())!;
+    const text = (await page.getByRole("banner").getByRole("menuitem", { name: "File" }).boundingBox())!;
+    expect([box.width, box.height]).toEqual([22, 22]);
+    expect(Math.abs(box.y + box.height / 2 - text.y - text.height / 2)).toBeLessThanOrEqual(0.5);
+  }
+});
+
+// Not with the fixed clock of the test above: it can hold up animations for seconds.
+test("the logo leads to the desktop", async ({ page }) => {
+  await openDesk(page);
+  await dockItem(page, "projects").click();
+  await expect(windowOf(page, "projects").locator(".window")).toBeVisible();
+  await page.getByRole("banner").getByRole("link", { name: "Rizky OS, go to the desktop" }).click();
+  await expect(windowOf(page, "projects").locator(".window")).toBeHidden();
+});
+
+test("the tab icon has the same shapes as the logo", async ({ page, request }) => {
+  await openDesk(page);
+  const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  const svg = await (await request.get(icon!)).text();
+  const shapes = await page.getByRole("banner").getByRole("link", { name: /^Rizky OS/ }).locator("path").evaluateAll((all) => all.map((path) => path.getAttribute("d")!));
+  expect(shapes).toHaveLength(2);
+  for (const shape of shapes) expect(svg).toContain(`d="${shape}"`);
+  expect(svg).toContain('<circle cx="34.5" cy="24.5" r="8.5" fill="#dba548"/>');
+});
+
 test("the menu bar names the app in front, and nothing on the empty desk", async ({ page }) => {
   await openDesk(page);
   const name = page.getByRole("banner").getByRole("paragraph").first();

@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { ProjectArt } from "@/components/projects/project-art";
-import { AppIcon, Mark } from "@/components/workspace/app-icon";
+import { AppIcon } from "@/components/workspace/app-icon";
+import { Logo } from "@/components/workspace/logo";
 import { apps } from "@/data/apps";
 import { bio, profile } from "@/data/profile";
 import type { Language } from "@/lib/language";
@@ -54,7 +55,7 @@ function Desk({ children }: { children: ReactNode }) {
           backgroundColor: color("panel"), borderBottom: `1px solid ${color("border")}`,
         }}
       >
-        <div style={{ display: "flex", color: color("foreground") }}>{painted(Mark({}), 30)}</div>
+        <div style={{ display: "flex", color: color("foreground") }}>{painted(Logo({}), 30)}</div>
         Rizky OS
       </div>
       {children}

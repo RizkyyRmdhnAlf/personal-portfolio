@@ -11,8 +11,8 @@ Rizky OS: a personal operating system, set like an editorial page and cut from p
 
 The homepage is a desk. Real information lies on it, a dock launches apps, and apps open as windows. Three ideas make it this site and not another desktop clone:
 
-1. **Paper-cut artwork.** App icons, the R mark, the favicon, and the project covers are flat shapes in one fixed palette (section 3.3). Notes and the portrait are paper objects lying on the desk.
-2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. By default the lines sway slowly and glints of light travel downstream. They stay still on small screens, with reduced motion, and on computers that draw them slowly. The cursor light redraws those lines in the color of the glints. The sky behind them follows the time of day in Jambi (section 3.4).
+1. **Paper-cut artwork.** App icons, the logo, the favicon, and the project covers are flat shapes in one fixed palette (section 3.3). Notes and the portrait are paper objects lying on the desk.
+2. **River lines.** The wallpaper is a field of contour lines, a nod to the Batang Hari in Jambi. By default the lines sway slowly and glints of light travel downstream. They stay still on small screens, with reduced motion, and on computers that draw them slowly. The cursor light redraws those lines in the color of the glints. The sky behind them follows the time of day in Jambi (section 3.5).
 3. **One screen, one page.** The desktop is a single screen that never scrolls. The editorial version, with the large name and the full text, is the Summary page.
 
 The architecture and milestones are in `WORKSPACE_PLAN.md`.
@@ -98,7 +98,15 @@ The heatmap mixes the accent into the panel color in four steps (one hue). Its t
 
 Ink #17201B, forest #2F5F42, pine #1F4330, moss #9BBF95, bone #EFE8D6, ochre #DBA548, clay #C2603F, lake #4D7F7C, stone #4A564E. Used only for icons, covers, and paper objects. Like printed objects, they are the same in both themes. Note paper is the exception: pale yellow on the light desk and bone on the dark one, so it always stands apart.
 
-### 3.4 Time of day
+### 3.4 Logo
+
+A letter R with a gold sun in its bowl. The shapes are fixed: don't redraw them or change their numbers.
+
+- `components/workspace/logo.tsx` is the only drawing in the code. The menu bar and the pictures for shared links use it. `app/icon.svg` holds the same shapes in bone on a pine tile, for the browser tab.
+- The R takes the color of the text around it, so in the menu bar it is dark in the morning and by day and light at night. The sun is always ochre, #DBA548.
+- It is decorative. The link around it carries the name, "Rizky OS, go to the desktop".
+
+### 3.5 Time of day
 
 The background has three scenes, by the clock in Jambi (`profile.timeZone`), the same as the clock widget. The background changes, and so does the theme for visitors who keep it on "Time of day" (section 18).
 
@@ -223,9 +231,9 @@ Every app is a real page with its own URL. Windows are an enhancement: on the de
 ### 7.1 Menu Bar
 
 - Fixed and solid. 32px on the desktop, 48px on small screens.
-- Left: the R mark, the active app's name in bold (nothing on the empty desk), then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
+- Left: the logo at 22px, the active app's name in bold (nothing on the empty desk), then File, Edit, View, Window, and Help. The menus follow the active app. Items that would do nothing in the current context are left out, never shown as dead entries.
 - Right: Summary, search, language, theme, and the visitor's own date and time.
-- Small screens show the mark, the page's name (none on Home), Summary, language, and theme, and tablets search as well. Phones search from More in the tab bar. On phones, every page but Home has a back arrow in place of the mark: to Projects from a case study, otherwise to Home.
+- Small screens show the logo, the page's name (none on Home), Summary, language, and theme, and tablets search as well. Phones search from More in the tab bar. On phones, every page but Home has a back arrow in place of the logo: to Projects from a case study, otherwise to Home.
 - The language button shows both languages, ID / EN, with the current one brighter.
 - The first Tab stop is "Skip to content".
 - Keyboard: arrows move between menus and items, a letter jumps to an item, Escape closes.
@@ -547,7 +555,7 @@ Support:
 - Light theme
 - Dark theme
 - System preference
-- Time of day: light in the morning and during the day, dark at night, by the scene of section 3.4. The default for visitors who never chose a theme. Choices made before it existed stay.
+- Time of day: light in the morning and during the day, dark at night, by the scene of section 3.5. The default for visitors who never chose a theme. Choices made before it existed stay.
 
 Use next-themes. It writes the choice to `data-theme`; for the time of day, `data-time-theme` says which of the two it is, set together with the scene.
 
