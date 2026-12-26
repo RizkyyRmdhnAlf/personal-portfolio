@@ -118,7 +118,7 @@ export const bio = content<Bio>({
 
 export const welcomeNote = content<readonly NoteLine[]>([
   { text: { en: `Hi, I'm ${shortName}. Welcome!`, id: `Hai, saya ${shortName}. Selamat datang!` } },
-  { text: { en: "In a hurry? Open Ringkasan.", id: "Buru-buru? Buka Ringkasan." }, word: "Ringkasan", href: "/ringkasan" },
+  { text: { en: "In a hurry? Open Summary.", id: "Buru-buru? Buka Ringkasan." }, word: { en: "Summary", id: "Ringkasan" }, href: "/ringkasan" },
   { text: { en: "Curious? Start with EduConnect.", id: "Penasaran? Mulai dari EduConnect." }, word: "EduConnect", href: "/projects/educonnect" },
   { text: { en: "Love shortcuts? Press Ctrl+K.", id: "Suka pintasan? Tekan Ctrl+K." }, word: "Ctrl+K", where: "mouse" },
   { text: { en: "Drag things around. You can't break anything.", id: "Geser saja semuanya. Tidak akan ada yang rusak." }, where: "desk" },

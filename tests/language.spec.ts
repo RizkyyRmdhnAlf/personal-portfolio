@@ -11,7 +11,7 @@ test("the site starts in English, and the choice in the menu bar is kept", async
   await openDesk(page, "/?open=about");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("link", { name: "Summary", exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Summary", exact: true })).toBeVisible();
   await expect(windowOf(page, "about").getByText("I'm an Informatics student")).toBeVisible();
 
   await page.getByRole("button", { name: /Ganti ke Bahasa Indonesia/ }).click();

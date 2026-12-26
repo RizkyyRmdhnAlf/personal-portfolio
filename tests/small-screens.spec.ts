@@ -20,7 +20,7 @@ test("the note from Rizky leaves out what a touch screen can't do", async ({ pag
   await page.goto("/");
   const note = widget(page, "notes").getByRole("tabpanel", { name: "From Rizky" });
   await expect(note.getByRole("paragraph").filter({ visible: true })).toHaveText([
-    "Hi, I'm Rizky. Welcome!", "In a hurry? Open Ringkasan.", "Curious? Start with EduConnect.",
+    "Hi, I'm Rizky. Welcome!", "In a hurry? Open Summary.", "Curious? Start with EduConnect.",
   ]);
   await note.getByRole("link", { name: "EduConnect" }).tap();
   await expect(page).toHaveURL(/\/projects\/educonnect$/);

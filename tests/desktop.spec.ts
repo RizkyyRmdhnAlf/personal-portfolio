@@ -119,13 +119,13 @@ test("the note from Rizky links to the summary, a project, and the search", asyn
   const note = widget(page, "notes").getByRole("tabpanel", { name: "From Rizky" });
   await expect(note.getByRole("paragraph")).toHaveText([
     "Hi, I'm Rizky. Welcome!",
-    "In a hurry? Open Ringkasan.",
+    "In a hurry? Open Summary.",
     "Curious? Start with EduConnect.",
     "Love shortcuts? Press Ctrl+K.",
     "Drag things around. You can't break anything.",
   ]);
   // Only these words can be clicked, and they look like links.
-  await expect(note.locator("a, button")).toHaveText(["Ringkasan", "EduConnect", "Ctrl+K"]);
+  await expect(note.locator("a, button")).toHaveText(["Summary", "EduConnect", "Ctrl+K"]);
   for (const word of await note.locator("a, button").all()) await expect(word).toHaveCSS("text-decoration-line", "underline");
 
   await note.getByRole("button", { name: "Ctrl+K" }).click();
@@ -137,7 +137,7 @@ test("the note from Rizky links to the summary, a project, and the search", asyn
   await expect(windowOf(page, "projects").getByRole("heading", { name: "EduConnect", exact: true })).toBeVisible();
   await windowOf(page, "projects").getByRole("button", { name: "Close Projects" }).click();
 
-  await note.getByRole("link", { name: "Ringkasan" }).click();
+  await note.getByRole("link", { name: "Summary" }).click();
   await expect(page).toHaveURL(/\/ringkasan$/);
   // There, the paper is only for the visitor.
   await expect(page.getByRole("textbox", { name: "Quick notes" })).toBeVisible();
